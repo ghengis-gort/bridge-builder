@@ -4,7 +4,11 @@ A side-view bridge building physics game that runs in the browser. Lay road, woo
 
 ## Play
 
-Open `index.html` in Chrome. It's one self-contained file with nothing to install.
+**Play online:** https://ghengis-gort.github.io/bridge-builder/
+
+Or download `index.html` and open it in Chrome. It's one self-contained file with nothing to install.
+
+The website is served from the `gh-pages` branch, so push the same commit there to update it.
 
 ## How to play
 
@@ -53,6 +57,7 @@ The car weighs 700 kg and drives at 3.4 m/s. The truck weighs 2,400 kg and drive
 | File | What it is |
 | --- | --- |
 | `index.html` | The built game. It's generated, so don't edit it by hand. |
+| `logo.svg` | The game's logo, also built into `index.html` as the browser tab icon |
 | `src/physics.js` | Physics engine: beams, cables, breaking, vehicles |
 | `src/levels.js` | Level data |
 | `src/game.js` | Editor, drawing, sound and menus |
