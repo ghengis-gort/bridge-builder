@@ -4,11 +4,11 @@ A side-view bridge building physics game that runs in the browser. Lay road, woo
 
 ## Play
 
-**Play online:** https://ghengis-gort.github.io/bridge-builder/
+**Play online:** https://ghengis-gort.github.io/math/bridge-builder/ (on Gort Arcade)
 
 Or download `index.html` and open it in Chrome. It's one self-contained file with nothing to install.
 
-The website is served from the `gh-pages` branch, so push the same commit there to update it.
+The online copy lives in the `math` repo's `bridge-builder/` folder. Copy `index.html` there after you change the game.
 
 ## How to play
 
