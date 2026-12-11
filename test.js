@@ -1,0 +1,153 @@
+// Headless tests: reference designs must cross every level; lazy designs must fail.
+const P = require('./src/physics.js');
+const LEVELS = require('./src/levels.js');
+const byId = Object.fromEntries(LEVELS.map(l => [l.id, l]));
+
+function Design(level) {
+  const d = { joints: [], beams: [] };
+  const map = new Map();
+  let n = 0;
+  const onGrid = v => Math.abs(v / P.GRID - Math.round(v / P.GRID)) < 1e-9;
+  function J(x, y) {
+    const ai = level.anchors.findIndex(a => Math.abs(a[0] - x) < 1e-9 && Math.abs(a[1] - y) < 1e-9);
+    if (ai >= 0) return 'A' + ai;
+    if (!onGrid(x) || !onGrid(y)) throw new Error(`off-grid joint ${x},${y}`);
+    const k = x.toFixed(3) + ',' + y.toFixed(3);
+    if (!map.has(k)) { const id = 'J' + (++n); map.set(k, id); d.joints.push({ id, x, y }); }
+    return map.get(k);
+  }
+  const api = {
+    beam(x1, y1, x2, y2, mat) {
+      const L = Math.hypot(x2 - x1, y2 - y1);
+      if (L > P.MATERIALS[mat].maxLen + 1e-9) throw new Error(`${mat} too long ${L.toFixed(2)} (${x1},${y1})-(${x2},${y2})`);
+      d.beams.push({ id: 'B' + d.beams.length, a: J(x1, y1), b: J(x2, y2), mat });
+    },
+    path(pts, mat) { for (let i = 0; i + 1 < pts.length; i++) api.beam(...pts[i], ...pts[i + 1], mat); },
+    design: d
+  };
+  return api;
+}
+
+// Warren truss under a straight road
+function warren(D, x0, x1, y, dep, web, chord, road = 'road') {
+  const xs = [];
+  for (let x = x0; x <= x1 + 1e-9; x += 2) xs.push(x);
+  D.path(xs.map(x => [x, y]), road);
+  const bot = [];
+  for (let i = 0; i + 1 < xs.length; i++) {
+    const bx = (xs[i] + xs[i + 1]) / 2, by = y - dep;
+    bot.push([bx, by]);
+    D.beam(xs[i], y, bx, by, web);
+    D.beam(bx, by, xs[i + 1], y, web);
+  }
+  D.path(bot, chord);
+  return bot;
+}
+
+const solutions = {
+  creek(L) {
+    const D = Design(L);
+    const b = warren(D, -4, 4, 0, 1, 'wood', 'wood');
+    D.beam(...b[0], -4, -2, 'wood'); D.beam(...b[b.length - 1], 4, -2, 'wood');
+    return D.design;
+  },
+  ravine(L) {
+    const D = Design(L);
+    const b = warren(D, -6, 6, 0, 1.5, 'wood', 'wood');
+    D.beam(...b[0], -6, -2, 'wood'); D.beam(...b[b.length - 1], 6, -2, 'wood');
+    return D.design;
+  },
+  hauler(L) {
+    const D = Design(L);
+    // wood truss, but the four end diagonals (highest shear) are steel
+    D.path([[-5, 0], [-3, 0], [-1, 0], [1, 0], [3, 0], [5, 0]], 'road');
+    const bot = [[-4, -2], [-2, -2], [0, -2], [2, -2], [4, -2]];
+    const top = [-5, -3, -1, 1, 3, 5];
+    bot.forEach(([bx, by], i) => {
+      const end = i === 0 || i === bot.length - 1;
+      D.beam(top[i], 0, bx, by, end ? 'steel' : 'wood');
+      D.beam(bx, by, top[i + 1], 0, end ? 'steel' : 'wood');
+    });
+    D.path(bot, 'wood');
+    D.beam(-4, -2, -5, -2, 'wood'); D.beam(4, -2, 5, -2, 'wood');
+    D.beam(-4, -2, -5, -4, 'wood'); D.beam(4, -2, 5, -4, 'wood');
+    return D.design;
+  },
+  hill(L) {
+    const D = Design(L);
+    const R = [[-6, -1], [-4.5, -0.5], [-3, 0], [-1.5, 0.5], [0, 1], [2, 1], [4, 1], [6, 1]];
+    const Bt = [[-5, -2.5], [-3.5, -2], [-2, -1.5], [-0.5, -1], [1, -0.5], [3, -0.5], [5, -0.5]];
+    D.path(R, 'road');
+    for (let i = 0; i < Bt.length; i++) { D.beam(...R[i], ...Bt[i], 'wood'); D.beam(...Bt[i], ...R[i + 1], 'wood'); }
+    D.path(Bt, 'wood');
+    D.beam(...Bt[0], -6, -3, 'wood'); D.beam(...Bt[Bt.length - 1], 6, -1, 'wood');
+    return D.design;
+  },
+  island(L) {
+    const D = Design(L);
+    const l = warren(D, -9, -1, 0, 1.5, 'wood', 'wood');
+    const r = warren(D, 1, 9, 0, 1.5, 'wood', 'wood');
+    D.beam(-1, 0, 1, 0, 'road');
+    D.beam(...l[0], -9, -2, 'wood'); D.beam(...l[l.length - 1], -1, -2, 'wood');
+    D.beam(...r[0], 1, -2, 'wood'); D.beam(...r[r.length - 1], 9, -2, 'wood');
+    D.beam(-1, -2, -1, 0, 'wood'); D.beam(1, -2, 1, 0, 'wood');
+    return D.design;
+  },
+  gap(L) {
+    const D = Design(L);
+    const b = warren(D, -11, 11, 0, 1.5, 'wood', 'wood');
+    D.beam(...b[0], -11, -2, 'wood'); D.beam(...b[b.length - 1], 11, -2, 'wood');
+    for (const x of [-9, -7, -5]) D.beam(-12, 6, x, 0, 'cable');
+    for (const x of [9, 7, 5]) D.beam(12, 6, x, 0, 'cable');
+    return D.design;
+  }
+};
+
+const lazy = {
+  'creek: flat road only'(L) { const D = Design(L); D.path([[-4, 0], [-2, 0], [0, 0], [2, 0], [4, 0]], 'road'); return D.design; },
+  'hauler: all wood'(L) {
+    const D = Design(L); const b = warren(D, -5, 5, 0, 2, 'wood', 'wood');
+    D.beam(...b[0], -5, -2, 'wood'); D.beam(...b[b.length - 1], 5, -2, 'wood'); return D.design;
+  },
+  'gap: truss without cables'(L) {
+    const D = Design(L); const b = warren(D, -11, 11, 0, 1.5, 'wood', 'wood');
+    D.beam(...b[0], -11, -2, 'wood'); D.beam(...b[b.length - 1], 11, -2, 'wood'); return D.design;
+  },
+  'creek: nothing built'(L) { return Design(L).design; }
+};
+
+function run(level, design) {
+  const w = new P.World(level, design);
+  const t0 = Date.now();
+  while (w.status === 'running') w.step();
+  const after = w.time + 1.5;               // keep going a little: does it stay up?
+  while (w.time < after) w.step();
+  const mb = w.maxBeam;
+  return {
+    status: w.status, reason: w.reason, t: w.endTime.toFixed(1),
+    peak: w.maxStress.toFixed(2), peakMat: mb ? mb.key : '-', broke: w.broke,
+    cost: P.designCost(level, design), budget: level.budget, ms: Date.now() - t0
+  };
+}
+
+const only = process.argv[2];
+let bad = 0;
+console.log('--- reference designs (must succeed under budget) ---');
+for (const [id, fn] of Object.entries(solutions)) {
+  if (only && !id.includes(only)) continue;
+  const L = byId[id], r = run(L, fn(L));
+  const ok = r.status === 'success' && r.cost <= L.budget;
+  if (!ok) bad++;
+  console.log(`${ok ? 'PASS' : 'FAIL'} ${id.padEnd(8)} ${r.status}${r.reason ? '/' + r.reason : ''} t=${r.t}s peak=${r.peak} (${r.peakMat}) broke=${r.broke} cost=$${r.cost}/${r.budget} sim=${r.ms}ms`);
+}
+console.log('--- lazy designs (must fail) ---');
+for (const [name, fn] of Object.entries(lazy)) {
+  const id = name.split(':')[0];
+  if (only && !id.includes(only)) continue;
+  const L = byId[id], r = run(L, fn(L));
+  const ok = r.status !== 'success';
+  if (!ok) bad++;
+  console.log(`${ok ? 'PASS' : 'FAIL'} ${name.padEnd(30)} ${r.status}${r.reason ? '/' + r.reason : ''} t=${r.t}s peak=${r.peak} (${r.peakMat}) broke=${r.broke} cost=$${r.cost}`);
+}
+console.log(bad ? `${bad} problem(s)` : 'all good');
+process.exitCode = bad ? 1 : 0;
