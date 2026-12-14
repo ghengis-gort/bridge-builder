@@ -1,4 +1,4 @@
-// Headless tests: reference designs must clear every level; lazy designs must not.
+// Headless tests: reference designs must clear every level (with all three stars); lazy designs must not.
 const P = require('./src/physics.js');
 const LEVELS = require('./src/levels.js');
 const byId = Object.fromEntries(LEVELS.map(l => [l.id, l]));
@@ -17,14 +17,17 @@ function Design(level) {
     return map.get(k);
   }
   const api = {
-    beam(x1, y1, x2, y2, mat, mode) {
+    beam(x1, y1, x2, y2, mat, mode, grp) {
       const L = Math.hypot(x2 - x1, y2 - y1);
       if (L > P.MATERIALS[mat].maxLen + 1e-9) throw new Error(`${mat} too long ${L.toFixed(2)} (${x1},${y1})-(${x2},${y2})`);
+      if (level.mats && !level.mats.includes(mat)) throw new Error(`${mat} isn't allowed on ${level.id}`);
       const b = { id: 'B' + d.beams.length, a: J(x1, y1), b: J(x2, y2), mat };
       if (mode) b.mode = mode;
+      if (grp > 1) b.grp = grp;
       d.beams.push(b);
     },
     path(pts, mat) { for (let i = 0; i + 1 < pts.length; i++) api.beam(...pts[i], ...pts[i + 1], mat); },
+    split(x, y) { const id = J(x, y); d.joints.find(j => j.id === id).split = true; },
     design: d
   };
   return api;
@@ -162,8 +165,64 @@ const solutions = {
     for (const x of [-7, -5, -3]) D.beam(-10, 6, x, 0, 'cable');
     for (const x of [7, 5, 3]) D.beam(10, 6, x, 0, 'cable');
     return D.design;
+  },
+  rope(L) {
+    // a rope strung between the tower tops, with the road hung from it
+    const D = Design(L);
+    D.path([-8, -6, -4, -2, 0, 2, 4, 6, 8].map(x => [x, 0]), 'road');
+    const top = [[-6, 3], [-4, 2], [-2, 1.5], [0, 1], [2, 1.5], [4, 2], [6, 3]];
+    D.path([[-9, 5], ...top, [9, 5]], 'rope');
+    for (const [x, y] of top) D.beam(x, y, x, 0, 'rope');
+    return D.design;
+  },
+  twin(L) {
+    const D = Design(L);
+    twinLeaf(D, 1); twinLeaf(D, -1);
+    D.split(0, 0);
+    return D.design;
+  },
+  heavy(L) {
+    const D = Design(L);
+    stayed(D, 'rroad');
+    return D.design;
+  },
+  lower(L) {
+    const D = Design(L);
+    raisedLeaf(D, 1); raisedLeaf(D, -1);
+    return D.design;
   }
 };
+
+// Twin Leaf: one half of the bridge, hinged at the cliff, lifted by a piston from below; s = 1 left, -1 right
+function twinLeaf(D, s, road = 'road') {
+  const p = (x, y) => [s * x, y];
+  const R = [p(-5, 0), p(-3, 0), p(-1, 0), p(0, 0)], B = [p(-4, -1.5), p(-2, -1.5)];
+  D.path(R, road);
+  D.beam(...R[0], ...B[0], 'wood'); D.beam(...B[0], ...R[1], 'wood'); D.beam(...R[1], ...B[1], 'wood'); D.beam(...B[1], ...R[2], 'wood');
+  D.beam(...B[1], ...R[3], 'wood');
+  D.path(B, 'steel');
+  D.beam(...p(-5, -4), ...p(-4, -1.5), 'hydro');
+}
+// Heavy Load: road hung from both levels of each tower
+function stayed(D, road) {
+  const xs = [-7, -5, -3, -1, 1, 3, 5, 7];
+  D.path(xs.map(x => [x, 0]), road);
+  for (const x of xs.slice(1, -1)) {
+    const tx = x < 0 ? -8 : 8;
+    D.beam(tx, 6, x, 0, 'cable');
+    if (Math.abs(x) < 6) D.beam(tx, 3, x, 0, 'cable');
+  }
+}
+// Lower the Bridge: half a bridge built raised at 45 degrees, lowered by a pull piston at the checkpoint
+function raisedLeaf(D, s, piston = true) {
+  const p = (x, y) => [s * x, y];
+  const R = [p(-4, 0), p(-3, 1), p(-2, 2), p(-1, 3)], B = [p(-3, 0), p(-2, 1), p(-1, 2)];
+  D.path(R, 'road');
+  D.beam(...R[0], ...B[0], 'wood'); D.beam(...B[0], ...R[1], 'wood'); D.beam(...R[1], ...B[1], 'wood');
+  D.beam(...B[1], ...R[2], 'wood'); D.beam(...R[2], ...B[2], 'wood'); D.beam(...B[2], ...R[3], 'wood');
+  D.path(B, 'steel');
+  if (piston) D.beam(...p(-4, -1.5), ...B[0], 'hydro', 'pull');
+}
 
 const lazy = {
   'creek: flat road only'(L) { const D = Design(L); D.path([[-4, 0], [-2, 0], [0, 0], [2, 0], [4, 0]], 'road'); return D.design; },
@@ -200,7 +259,15 @@ const lazy = {
     const D = Design(L); const b = warren(D, -4, 4, 0, 1, 'wood', 'wood');
     D.beam(...b[0], -4, -2, 'wood'); D.beam(...b[b.length - 1], 4, -2, 'wood'); return D.design;
   },
-  'quarry: the truck-level bridge'(L) { return solutions.hauler(L); }
+  'quarry: the truck-level bridge'(L) { return solutions.hauler(L); },
+  'rope: wood truss, no ropes'(L) {
+    const D = Design(L); const b = warren(D, -8, 8, 0, 1.5, 'wood', 'wood');
+    D.beam(...b[0], -8, -2, 'wood'); D.beam(...b[b.length - 1], 8, -2, 'wood'); return D.design;
+  },
+  'twin: halves joined in the middle'(L) { const D = Design(L); twinLeaf(D, 1); twinLeaf(D, -1); return D.design; },
+  'heavy: plain road'(L) { const D = Design(L); stayed(D, 'road'); return D.design; },
+  'lower: built flat'(L) { return solutions.creek({ ...L, anchors: L.anchors }); },
+  'lower: raised, no pistons'(L) { const D = Design(L); raisedLeaf(D, 1, false); raisedLeaf(D, -1, false); return D.design; }
 };
 
 function run(level, design) {
@@ -223,9 +290,10 @@ console.log('--- reference designs (must clear the level) ---');
 for (const [id, fn] of Object.entries(solutions)) {
   if (only && !id.includes(only)) continue;
   const L = byId[id], r = run(L, fn(L));
-  const ok = r.status === 'success' && r.cost <= L.budget;
+  // every star must be within reach: across, under budget, under the challenge price, nothing broken
+  const ok = r.status === 'success' && r.cost <= L.budget && (L.par == null || r.cost <= L.par) && r.broke === 0;
   if (!ok) bad++;
-  console.log(`${ok ? 'PASS' : 'FAIL'} ${id.padEnd(8)} ${r.status}${r.reason ? '/' + r.reason : ''} t=${r.t}s peak=${r.peak} (${r.peakMat}) broke=${r.broke} cost=$${r.cost}/${r.budget} sim=${r.ms}ms`);
+  console.log(`${ok ? 'PASS' : 'FAIL'} ${id.padEnd(8)} ${r.status}${r.reason ? '/' + r.reason : ''} t=${r.t}s peak=${r.peak} (${r.peakMat}) broke=${r.broke} cost=$${r.cost}/${r.budget} par=${L.par} sim=${r.ms}ms`);
 }
 console.log('--- lazy designs (must not clear the level) ---');
 for (const [name, fn] of Object.entries(lazy)) {

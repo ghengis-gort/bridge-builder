@@ -1,8 +1,10 @@
 /* Bridge Builder physics.
    XPBD "small steps" solver: pin-jointed beams with real axial forces,
-   tension-only cables, hydraulic pistons, beams that snap when overloaded,
-   soft-body vehicles whose wheels drive on road beams, and a tall ship that
-   needs the bridge out of its way. Units: metres, kg, N, seconds (y up). */
+   tension-only cables and ropes, springs, hydraulic pistons in up to three
+   phases, split joints, beams that snap when overloaded, soft-body vehicles
+   whose wheels drive on road beams, checkpoint gates where traffic waits for
+   the hydraulics, and a tall ship that needs the bridge out of its way.
+   Units: metres, kg, N, seconds (y up). */
 (function (root) {
   'use strict';
 
@@ -10,13 +12,18 @@
   var ROAD_HALF = 0.12;   // half thickness of the road deck and the ground skin (m)
   var GRID = 0.5;         // build grid (m)
   var PUSH = 1.6, PULL = 0.6, STROKE_TIME = 1.6;   // hydraulic stroke and its duration (s)
+  var PHASES = 3;         // hydraulic phases (piston groups)
 
+  /* damp scales the axial damping: springs keep most of their bounce. */
   var MATERIALS = {
-    road:  { key: 'road',  name: 'Road',      cost: 100, maxLen: 2.0, density: 60, compliance: 2.5e-7, strength: 32000, tensionOnly: false, drivable: true },
-    wood:  { key: 'wood',  name: 'Wood',      cost: 50,  maxLen: 2.5, density: 15, compliance: 5e-7,   strength: 18000, tensionOnly: false, drivable: false },
-    steel: { key: 'steel', name: 'Steel',     cost: 150, maxLen: 3.0, density: 30, compliance: 1.2e-7, strength: 55000, tensionOnly: false, drivable: false },
-    cable: { key: 'cable', name: 'Cable',     cost: 60,  maxLen: 10,  density: 4,  compliance: 2.5e-7, strength: 45000, tensionOnly: true,  drivable: false },
-    hydro: { key: 'hydro', name: 'Hydraulic', cost: 200, maxLen: 3.0, density: 40, compliance: 1.2e-7, strength: 50000, tensionOnly: false, drivable: false, piston: true }
+    road:   { key: 'road',   name: 'Road',            cost: 100, maxLen: 2.0, density: 60, compliance: 2.5e-7, strength: 32000, tensionOnly: false, drivable: true },
+    rroad:  { key: 'rroad',  name: 'Reinforced road', cost: 180, maxLen: 2.0, density: 80, compliance: 1.3e-7, strength: 64000, tensionOnly: false, drivable: true },
+    wood:   { key: 'wood',   name: 'Wood',            cost: 50,  maxLen: 2.5, density: 15, compliance: 5e-7,   strength: 18000, tensionOnly: false, drivable: false },
+    steel:  { key: 'steel',  name: 'Steel',           cost: 150, maxLen: 3.0, density: 30, compliance: 1.2e-7, strength: 55000, tensionOnly: false, drivable: false },
+    rope:   { key: 'rope',   name: 'Rope',            cost: 25,  maxLen: 10,  density: 2.5, compliance: 7e-7,  strength: 20000, tensionOnly: true,  drivable: false },
+    cable:  { key: 'cable',  name: 'Cable',           cost: 60,  maxLen: 10,  density: 4,  compliance: 2.5e-7, strength: 45000, tensionOnly: true,  drivable: false },
+    spring: { key: 'spring', name: 'Spring',          cost: 80,  maxLen: 2.5, density: 18, compliance: 3e-5,   strength: 30000, tensionOnly: false, drivable: false, spring: true, damp: 0.1 },
+    hydro:  { key: 'hydro',  name: 'Hydraulic',       cost: 200, maxLen: 3.0, density: 40, compliance: 1.2e-7, strength: 50000, tensionOnly: false, drivable: false, piston: true }
   };
 
   var VEHICLES = {
@@ -131,11 +138,24 @@
     this.broke = 0;
     this.firstBreak = null;
     this.finishX = level.right.edge + 3.5;
-    this.hyd = 0;            // hydraulic phase, 0 = as built, 1 = fully stroked
-    this.hydTarget = 0;
+    this.hyd = [0, 0, 0];        // each phase: 0 = as built, 1 = fully stroked
+    this.hydTarget = [0, 0, 0];
+    this.phases = [false, false, false];   // which phases have pistons
     this.pistons = [];
     this.ship = null;
+    this.cps = checkpoints(level);
+    this.cp = 0;             // next checkpoint
+    this.hold = null;        // traffic waiting at a checkpoint
     this.build(design);
+  }
+
+  /* Checkpoint gates, left to right. Reaching gate i works phase i (unless it says otherwise). */
+  function checkpoints(level) {
+    return (level.checkpoints || []).map(function (c, i) {
+      var o = typeof c === 'number' ? { x: c } : c;
+      var p = o.phase != null ? o.phase - 1 : i;
+      return { x: +o.x, phase: p < 0 ? 0 : p >= PHASES ? PHASES - 1 : p };
+    }).filter(function (c) { return isFinite(c.x); }).sort(function (a, b) { return a.x - b.x; });
   }
 
   World.prototype.addNode = function (x, y, m, kind) {
@@ -168,17 +188,35 @@
   };
 
   World.prototype.build = function (design) {
-    var lv = this.level, self = this, map = {};
+    var lv = this.level, self = this, map = {}, split = {};
     lv.anchors.forEach(function (a, i) { map['A' + i] = self.addNode(a[0], a[1], 0, 'anchor'); });
-    design.joints.forEach(function (j) { if (!map[j.id]) map[j.id] = self.addNode(j.x, j.y, 0, 'joint'); });
+    design.joints.forEach(function (j) {
+      if (map[j.id] || split[j.id]) return;
+      if (j.split) split[j.id] = j;            // every beam gets its own pin here
+      else map[j.id] = self.addNode(j.x, j.y, 0, 'joint');
+    });
+    var known = function (id) { return !!(map[id] || split[id]); };
+    var pos = function (id) { return split[id] || map[id]; };
+    /* A split joint comes apart into a left half and a right half: beams heading left
+       of it stay pinned together, and so do beams heading right (straight up or down counts as left). */
+    var halves = {};
+    var node = function (id, other) {
+      var j = split[id];
+      if (!j) return map[id];
+      var o = pos(other), side = o.x > j.x + 1e-9 ? 'r' : 'l';
+      var h = halves[id] || (halves[id] = {});
+      return h[side] || (h[side] = self.addNode(j.x, j.y, 0, 'split'));
+    };
     design.beams.forEach(function (d) {
-      var A = map[d.a], B = map[d.b];
-      if (!A || !B || A === B || !MATERIALS[d.mat]) return;
+      if (!known(d.a) || !known(d.b) || d.a === d.b || !MATERIALS[d.mat]) return;
+      var A = node(d.a, d.b), B = node(d.b, d.a);
       var b = self.addBeam(A, B, d.mat);
       b.ref = d.id;
       if (b.mat.piston) {
         b.mode = d.mode === 'pull' ? 'pull' : 'push';
         b.factor = b.mode === 'pull' ? PULL : PUSH;
+        b.grp = d.grp === 2 ? 1 : d.grp === 3 ? 2 : 0;
+        self.phases[b.grp] = true;
         self.pistons.push(b);
       }
       var m = MATERIALS[d.mat].density * b.rest;
@@ -212,7 +250,11 @@
 
     if (lv.boat) {
       var mast = lv.boat.mast || SHIP.mast;
-      this.ship = { z: SHIP.start, mast: mast, shapes: shipShapes(lv, mast), opened: false, closing: false, cleared: false, hit: false };
+      this.ship = {
+        z: lv.boat.start != null ? lv.boat.start : SHIP.start, mast: mast, shapes: shipShapes(lv, mast),
+        auto: lv.boat.auto !== false,       // false: the ship doesn't work the pistons for you
+        opened: false, closing: false, cleared: false, hit: false
+      };
     }
   };
 
@@ -284,6 +326,7 @@
       if (len < 1e-9) continue;
       dx /= len; dy /= len;
       var J = ((B.vx - A.vx) * dx + (B.vy - A.vy) * dy) * d / ws;
+      if (beams && c.mat.damp != null) J *= c.mat.damp;
       A.vx += A.w * J * dx; A.vy += A.w * J * dy;
       B.vx -= B.w * J * dx; B.vy -= B.w * J * dy;
     }
@@ -306,8 +349,32 @@
     this.events.push({ type: 'break', x: (A.x + B.x) / 2, y: (A.y + B.y) / 2, key: b.key });
   };
 
-  World.prototype.toggleHydraulics = function () {
-    if (this.pistons.length) this.hydTarget = this.hydTarget > 0.5 ? 0 : 1;
+  /* Work one phase of pistons (0-2), or every phase together when g is left out. */
+  World.prototype.toggleHydraulics = function (g) {
+    if (!this.pistons.length) return;
+    if (g == null) {
+      var up = this.hydTarget.some(function (v, k) { return v > 0.5 && this.phases[k]; }, this);
+      this.setHydraulics(up ? 0 : 1);
+      return;
+    }
+    if (!this.phases[g]) return;
+    this.hydTarget[g] = this.hydTarget[g] > 0.5 ? 0 : 1;
+    this.events.push({ type: 'lift', phase: g, up: this.hydTarget[g] > 0.5 });
+  };
+
+  World.prototype.setHydraulics = function (v) {
+    var changed = false;
+    for (var g = 0; g < PHASES; g++) {
+      if (!this.phases[g] || this.hydTarget[g] === v) continue;
+      this.hydTarget[g] = v; changed = true;
+    }
+    if (changed) this.events.push({ type: 'lift', phase: -1, up: v > 0.5 });
+  };
+
+  World.prototype.hydMoving = function (g) {
+    if (g != null) return this.hyd[g] !== this.hydTarget[g];
+    for (var k = 0; k < PHASES; k++) if (this.hyd[k] !== this.hydTarget[k]) return true;
+    return false;
   };
 
   World.prototype.substep = function (h) {
@@ -315,14 +382,17 @@
     var h2 = h * h, i, n, b, A, B, dx, dy, len, ws, C, dl, nx, ny;
     var r = Math.min(1, this.time / 0.6), gBridge = G * r * r * (3 - 2 * r);
 
-    if (this.pistons.length && this.hyd !== this.hydTarget) {
-      var step = h / STROKE_TIME;
-      this.hyd = this.hydTarget > this.hyd ? Math.min(this.hydTarget, this.hyd + step) : Math.max(this.hydTarget, this.hyd - step);
-      var e = smooth(this.hyd);
+    if (this.pistons.length && this.hydMoving()) {
+      var step = h / STROKE_TIME, e = [0, 0, 0];
+      for (var g = 0; g < PHASES; g++) {
+        var at = this.hyd[g], to = this.hydTarget[g];
+        if (at !== to) this.hyd[g] = to > at ? Math.min(to, at + step) : Math.max(to, at - step);
+        e[g] = smooth(this.hyd[g]);
+      }
       for (i = 0; i < this.pistons.length; i++) {
         b = this.pistons[i];
         if (b.broken) continue;
-        b.rest = b.base * (1 + (b.factor - 1) * e);
+        b.rest = b.base * (1 + (b.factor - 1) * e[b.grp]);
         b.comp = b.mat.compliance * b.rest;
       }
     }
@@ -424,13 +494,41 @@
     var s = this.ship;
     if (!s) return;
     if (!s.hit && this.time > 0.3) s.z -= SHIP.speed * dt;
-    if (!s.opened && s.z < SHIP.openAt) { s.opened = true; if (this.pistons.length) this.hydTarget = 1; }
-    if (!s.closing && s.z < SHIP.closeAt) { s.closing = true; if (this.pistons.length) this.hydTarget = 0; }
-    if (s.closing && this.hyd < 0.01) s.cleared = true;
+    if (!s.opened && s.z < SHIP.openAt) { s.opened = true; if (s.auto) this.setHydraulics(1); }
+    if (!s.closing && s.z < SHIP.closeAt) { s.closing = true; if (s.auto) this.setHydraulics(0); }
+    if (s.closing && (!s.auto || Math.max.apply(null, this.hyd) < 0.01)) s.cleared = true;
     if (!s.hit && Math.abs(s.z) < SHIP.len / 2 && this.shipHit()) {
       s.hit = true;
       this.events.push({ type: 'ship', x: s.shapes.x, y: s.shapes.y + 2 });
       this.fail('ship');
+    }
+  };
+
+  /* Traffic stops at each checkpoint gate. Once the leading vehicle has pulled up,
+     that gate's phase of pistons works; traffic moves on when they finish. */
+  World.prototype.updateCheckpoint = function (front, speed) {
+    var t = this.time, h = this.hold;
+    if (!h) {
+      var c = this.cps[this.cp];
+      if (c && this.status === 'running' && front >= c.x - 0.6) {
+        this.hold = { c: c, i: this.cp, t0: t, fired: -1 };
+        this.events.push({ type: 'checkpoint', i: this.cp, x: c.x });
+      }
+      return;
+    }
+    var g = h.c.phase, live = this.phases[g];
+    if (h.fired < 0) {
+      if (speed < 0.25 || t - h.t0 > 2) {
+        h.fired = t;
+        if (live) this.toggleHydraulics(g);
+      }
+      return;
+    }
+    if (live && this.hyd[g] !== this.hydTarget[g]) return;
+    if (t - h.fired > (live ? STROKE_TIME + 0.35 : 0.6)) {
+      this.hold = null;
+      this.cp++;
+      this.events.push({ type: 'go', i: h.i });
     }
   };
 
@@ -446,7 +544,13 @@
         if (p.x > maxX) maxX = p.x;
         if (p.y < minY) minY = p.y;
       }
-      v.driving = t > 0.8 && green;
+      if (i === 0 && this.cps.length) {
+        var sp = 0, W = v.spec.wheelX;
+        for (j = 0; j < v.wheels.length; j++) sp += v.wheels[j].vx / v.wheels.length;
+        // the front bumper sits this far ahead of the front wheel
+        this.updateCheckpoint(maxX + v.spec.length / 2 - (W[W.length - 1] - W[0]) / 2, Math.abs(sp));
+      }
+      v.driving = t > 0.8 && green && !this.hold;
       if (minY < lv.water + 0.1 && !v.splashed) {
         v.splashed = true;
         if (this.status === 'running') this.fail('splash', v);
@@ -457,10 +561,10 @@
       if (v.driving && !v.done) {
         if (maxX > v.best + 0.25) { v.best = maxX; v.bestTime = t; }
         else if (t - v.bestTime > 4) this.fail('stuck', v);
-      }
+      } else v.bestTime = t;     // waiting is not being stuck
     }
     if (all && this.status === 'running') { this.status = 'success'; this.endTime = t; }
-    if (t > 75) this.fail('timeout');
+    if (t > 90) this.fail('timeout');
   };
 
   World.prototype.step = function (dt) {
@@ -473,7 +577,8 @@
 
   var api = {
     World: World, MATERIALS: MATERIALS, VEHICLES: VEHICLES, SHIP: SHIP, GRID: GRID, ROAD_HALF: ROAD_HALF, G: G,
-    PUSH: PUSH, PULL: PULL, jointPos: jointPos, beamLength: beamLength, designCost: designCost, shipShapes: shipShapes, dist: dist
+    PUSH: PUSH, PULL: PULL, PHASES: PHASES, STROKE_TIME: STROKE_TIME, checkpoints: checkpoints,
+    jointPos: jointPos, beamLength: beamLength, designCost: designCost, shipShapes: shipShapes, dist: dist
   };
   root.BridgePhysics = api;
   if (typeof module === 'object' && module.exports) module.exports = api;

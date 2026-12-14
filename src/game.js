@@ -26,13 +26,26 @@ const NIGHT = {
 };
 const PAINT = '#ffc52e', RED = '#e5483b', GREEN = '#43d675';
 const STYLE = {
-  road:  { fill: '#3b3e45', edge: '#17191c', lite: '#5d626b', w: 0.26 },
-  wood:  { fill: '#d39a5a', edge: '#6a3f1d', lite: '#f3c48d', w: 0.16 },
-  steel: { fill: '#a3b8cc', edge: '#3c4b5a', lite: '#eef5fb', w: 0.15 },
-  cable: { fill: '#26292e', edge: '#26292e', lite: '#26292e', w: 0.055 },
-  hydro: { fill: '#c9452e', edge: '#4a1a10', lite: '#f19a86', w: 0.22, rod: '#dfe6ee' }
+  road:   { fill: '#3b3e45', edge: '#17191c', lite: '#5d626b', w: 0.26 },
+  rroad:  { fill: '#34373e', edge: '#121417', lite: '#5d626b', w: 0.3, under: '#9bb0c4' },
+  wood:   { fill: '#d39a5a', edge: '#6a3f1d', lite: '#f3c48d', w: 0.16 },
+  steel:  { fill: '#a3b8cc', edge: '#3c4b5a', lite: '#eef5fb', w: 0.15 },
+  rope:   { fill: '#c9a46a', edge: '#6b4a22', lite: '#ecd3a2', w: 0.07 },
+  cable:  { fill: '#26292e', edge: '#26292e', lite: '#26292e', w: 0.055 },
+  spring: { fill: '#9ad94a', edge: '#2f4a12', lite: '#d4f5a8', w: 0.2 },
+  hydro:  { fill: '#c9452e', edge: '#4a1a10', lite: '#f19a86', w: 0.22, rod: '#dfe6ee' }
 };
-const TOOLS = ['road', 'wood', 'steel', 'cable', 'hydro', 'erase'];
+const MATS = ['road', 'rroad', 'wood', 'steel', 'rope', 'cable', 'spring', 'hydro'];
+const TOOLS = MATS.concat(['split', 'erase']);
+const PHASE_COL = ['#d0452e', '#2f7fe0', '#a05ad8'];     // piston phases 1-3
+const TIPS = {
+  rroad: 'Reinforced road: drivable like road, twice as strong, and pricier.',
+  rope: 'Rope is cheap and reaches far, but it only pulls and snaps sooner than cable.',
+  cable: 'Cable only pulls. It goes slack instead of pushing.',
+  spring: 'Springs squash and stretch, then bounce back. Good for soaking up bumps.',
+  hydro: 'Pistons push out when they work. Tap one to make it pull, or to put it in phase 2 or 3.',
+  split: 'Tap a joint to split it. The beams to its left and right come apart there. Tap again to join.'
+};
 const VEH_KEYS = ['car', 'truck', 'bus', 'moto', 'dump'];
 const DEPTH = 24;   // how far the camera sits from the bridge, for the ship's perspective (m)
 
@@ -40,9 +53,9 @@ const S = {
   li: 0, L: LEVELS[0], cid: null, design: { joints: [], beams: [] }, jm: new Map(), nid: 1,
   tool: 'road', mode: 'build', world: null, acc: 0,
   hist: [], fut: [], hover: null, drag: null, erasing: 0,
-  stress: false, slow: false, sound: true,
-  save: { li: 0, cid: null, done: {}, designs: {}, custom: [], sound: true },
-  parts: [], shake: 0, endAt: 0, shown: false,
+  stress: false, slow: false, paused: false, sound: true, mirror: false,
+  save: { li: 0, cid: null, done: {}, stars: {}, designs: {}, custom: [], sound: true, mirror: false },
+  parts: [], shake: 0, endAt: 0, shown: false, snap: null, pop: null, cpFlash: [],
   v: { s: 30, ox: 0, oy: 0, w: 1, h: 1, dpr: 1 }, base: null, scene: null, night: false,
   ptrs: new Map(), gesture: null, edit: null
 };
@@ -89,21 +102,28 @@ function readSave() {
   catch (e) { return null; }
 }
 function writeSave() { try { localStorage.setItem(KEY, JSON.stringify(S.save)); } catch (e) { /* storage unavailable */ } }
+const allowed = (L, k) => !!M[k] && (!L.mats || L.mats.includes(k));
 function cleanDesign(d, L) {
   if (!d || !Array.isArray(d.joints) || !Array.isArray(d.beams)) return null;
   const joints = d.joints
     .filter(j => j && /^J\d+$/.test(j.id) && isFinite(j.x) && isFinite(j.y))
-    .map(j => ({ id: j.id, x: +j.x, y: +j.y }));
+    .map(j => { const o = { id: j.id, x: +j.x, y: +j.y }; if (j.split) o.split = true; return o; });
   const ids = new Set(joints.map(j => j.id));
   L.anchors.forEach((a, i) => ids.add('A' + i));
   const beams = d.beams
-    .filter(b => b && /^B\d+$/.test(b.id) && ids.has(b.a) && ids.has(b.b) && b.a !== b.b && M[b.mat])
-    .map(b => { const o = { id: b.id, a: b.a, b: b.b, mat: b.mat }; if (b.mat === 'hydro' && b.mode === 'pull') o.mode = 'pull'; return o; });
-  return { joints, beams };
+    .filter(b => b && /^B\d+$/.test(b.id) && ids.has(b.a) && ids.has(b.b) && b.a !== b.b && allowed(L, b.mat))
+    .map(b => {
+      const o = { id: b.id, a: b.a, b: b.b, mat: b.mat };
+      if (b.mat === 'hydro') { if (b.mode === 'pull') o.mode = 'pull'; if (b.grp === 2 || b.grp === 3) o.grp = b.grp; }
+      return o;
+    });
+  const used = new Set();
+  beams.forEach(b => { used.add(b.a); used.add(b.b); });
+  return { joints: joints.filter(j => used.has(j.id)), beams };
 }
 
 /* ---------- levels you make ---------- */
-const newParams = () => ({ name: '', gap: 12, lh: 0, rh: 0, depth: 6, budget: null, veh: ['car'], ship: false, anchors: [], pillars: [], towers: [] });
+const newParams = () => ({ name: '', gap: 12, lh: 0, rh: 0, depth: 6, budget: null, veh: ['car'], ship: false, anchors: [], pillars: [], towers: [], cps: [], mats: null });
 function cleanParams(p) {
   if (!p || typeof p !== 'object') return null;
   const num = (v, a, b, d) => { v = +v; return isFinite(v) ? clamp(v, a, b) : d; };
@@ -111,6 +131,10 @@ function cleanParams(p) {
     ? arr.filter(q => Array.isArray(q) && isFinite(q[0]) && isFinite(q[1])).slice(0, max).map(q => [snap(clamp(+q[0], -40, 40)), snap(clamp(+q[1], -20, 20))])
     : [];
   const veh = Array.isArray(p.veh) ? p.veh.filter(k => VEH_KEYS.includes(k)).slice(0, 4) : [];
+  let mats = Array.isArray(p.mats) ? MATS.filter(k => p.mats.includes(k)) : null;
+  if (mats && !mats.includes('road') && !mats.includes('rroad')) mats.unshift('road');
+  if (mats && mats.length === MATS.length) mats = null;
+  const cps = Array.isArray(p.cps) ? [...new Set(p.cps.filter(x => isFinite(x)).map(x => snap(clamp(+x, -40, 40))))].sort((a, b) => a - b).slice(0, 3) : [];
   return {
     name: String(p.name == null ? '' : p.name).slice(0, 30),
     gap: Math.round(num(p.gap, 4, 30, 12)),
@@ -119,7 +143,7 @@ function cleanParams(p) {
     budget: p.budget == null || p.budget === '' ? null : Math.round(num(p.budget, 0, 1e6, 5000)),
     veh: veh.length ? veh : ['car'],
     ship: !!p.ship,
-    anchors: pts(p.anchors, 40), pillars: pts(p.pillars, 4), towers: pts(p.towers, 4)
+    anchors: pts(p.anchors, 40), pillars: pts(p.pillars, 4), towers: pts(p.towers, 4), cps, mats
   };
 }
 function compileLevel(p, id) {
@@ -142,6 +166,9 @@ function compileLevel(p, id) {
     budget: p.budget == null ? Infinity : p.budget, vehicles: p.veh.slice()
   };
   if (p.ship) L.boat = { mast: Math.max(5.2, Math.max(p.lh, p.rh) + 0.8 - water) };
+  const cps = (p.cps || []).filter(x => x >= le - 6 && x <= re + 2.5);
+  if (cps.length) L.checkpoints = cps;
+  if (p.mats) L.mats = p.mats.slice();
   return L;
 }
 const b64e = s => { let bin = ''; new TextEncoder().encode(s).forEach(b => { bin += String.fromCharCode(b); }); return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
@@ -166,10 +193,12 @@ function reindex() {
 }
 function commit() {
   S.save.designs[S.L.id] = S.design;
+  S.snap = null;
   writeSave();
   reindex();
   refreshBudget();
   refreshButtons();
+  if (S.pop) syncPop();
 }
 function change(fn, push = true) {
   if (push) {
@@ -279,11 +308,48 @@ function endPoint(from, wx, wy) {
   if (blocked(x, y)) return { ok: false, x, y, len, why: 'Joints can’t go inside rock, water or off the map' };
   return { ok: true, x, y, len, joint: null, clamped };
 }
+/* ---------- mirror: whatever you build on one side appears on the other ---------- */
+const axis = () => (S.L.left.edge + S.L.right.edge) / 2;
+const onGrid = v => Math.abs(v / GRID - Math.round(v / GRID)) < 1e-6;
+function jp(id) {
+  if (id[0] === 'A') { const a = S.L.anchors[+id.slice(1)]; return a ? { x: a[0], y: a[1], anchor: true } : null; }
+  return S.design.joints.find(j => j.id === id) || null;
+}
+function findJoint(x, y) {
+  const i = S.L.anchors.findIndex(a => Math.abs(a[0] - x) < 1e-6 && Math.abs(a[1] - y) < 1e-6);
+  if (i >= 0) return 'A' + i;
+  const j = S.design.joints.find(q => Math.abs(q.x - x) < 1e-6 && Math.abs(q.y - y) < 1e-6);
+  return j ? j.id : null;
+}
+const mirrorJoint = id => { const J = jp(id); return J ? findJoint(2 * axis() - J.x, J.y) : null; };
+/* Adds the mirror image of beam a-b, making joints as needed. Returns false when it can't. */
+function mirrorBeam(a, b, mat, extra) {
+  const A = jp(a), B = jp(b), ax = axis();
+  if (!A || !B) return false;
+  const pa = [2 * ax - A.x, A.y], pb = [2 * ax - B.x, B.y];
+  if (same(pa, [A.x, A.y]) && same(pb, [B.x, B.y])) return false;     // it sits on the middle line
+  if (same(pa, [B.x, B.y]) && same(pb, [A.x, A.y])) return false;     // it is its own mirror image
+  const bnd = bounds(S.L), ok = q => onGrid(q[0]) && onGrid(q[1]) && !blocked(q[0], q[1], bnd);
+  let ma = findJoint(...pa), mb = findJoint(...pb);
+  if ((!ma && !ok(pa)) || (!mb && !ok(pb))) return false;
+  if (ma && mb && (ma === mb || hasBeam(ma, mb))) return false;
+  if (!ma) { ma = 'J' + S.nid++; S.design.joints.push({ id: ma, x: pa[0], y: pa[1] }); }
+  if (!mb) { mb = 'J' + S.nid++; S.design.joints.push({ id: mb, x: pb[0], y: pb[1] }); }
+  S.design.beams.push(Object.assign({ id: 'B' + S.nid++, a: ma, b: mb, mat }, extra || {}));
+  return true;
+}
+function mirrorOf(b) {
+  const ma = mirrorJoint(b.a), mb = mirrorJoint(b.b);
+  if (!ma || !mb) return null;
+  return S.design.beams.find(q => q !== b && ((q.a === ma && q.b === mb) || (q.a === mb && q.b === ma))) || null;
+}
+
 function placeBeam(from, end) {
   change(() => {
     let to = end.joint;
     if (!to) { to = 'J' + S.nid++; S.design.joints.push({ id: to, x: end.x, y: end.y }); }
     S.design.beams.push({ id: 'B' + S.nid++, a: from, b: to, mat: S.tool });
+    if (S.mirror) mirrorBeam(from, to, S.tool);
   });
   sfx('place');
 }
@@ -296,31 +362,103 @@ function hitSomething(x, y) { const j = pickJoint(x, y); return (j && j[0] === '
 function eraseAt(x, y) {
   const j = pickJoint(x, y);
   if (j && j[0] === 'J') {
-    change(() => { S.design.beams = S.design.beams.filter(b => b.a !== j && b.b !== j); dropOrphans(); }, S.erasing === 1);
+    const m = S.mirror ? mirrorJoint(j) : null, gone = new Set([j]);
+    if (m && m[0] === 'J') gone.add(m);
+    change(() => { S.design.beams = S.design.beams.filter(b => !gone.has(b.a) && !gone.has(b.b)); dropOrphans(); }, S.erasing === 1);
   } else {
     const b = pickBeam(x, y);
     if (!b) return;
-    change(() => { S.design.beams = S.design.beams.filter(q => q.id !== b); dropOrphans(); }, S.erasing === 1);
+    const m = S.mirror ? mirrorOf(beamById(b)) : null;
+    change(() => { S.design.beams = S.design.beams.filter(q => q.id !== b && q !== m); dropOrphans(); }, S.erasing === 1);
   }
   S.erasing = 2;
   sfx('erase');
 }
-function togglePiston(id) {
-  let mode;
+function toggleSplit(id) {
+  if (!id) return;
+  if (id[0] !== 'J') { toast('Anchors are bolted down, so there is nothing to split'); return; }
+  let on = false;
   change(() => {
-    const b = beamById(id);
-    if (b.mode === 'pull') delete b.mode; else b.mode = 'pull';
-    mode = b.mode || 'push';
+    const j = jp(id);
+    on = !j.split;
+    const set = q => { if (on) q.split = true; else delete q.split; };
+    set(j);
+    const m = S.mirror ? mirrorJoint(id) : null;
+    if (m && m !== id && m[0] === 'J') set(jp(m));
   });
-  toast(mode === 'pull' ? 'This piston now pulls in when it works' : 'This piston now pushes out when it works');
+  toast(on ? 'Split! The beams to the left and the right of this joint can come apart now.' : 'Joined back together');
   sfx('place');
 }
+
+/* ---------- piston settings: push or pull, and which phase ---------- */
+function openPop(id) {
+  if (!beamById(id)) return;
+  S.pop = id; S.drag = null;
+  show('pop');
+  syncPop();
+  placePop();
+}
+function closePop() {
+  if (!S.pop) return;
+  S.pop = null;
+  if ($('pop').contains(document.activeElement)) document.activeElement.blur();
+  hide('pop');
+}
+function syncPop() {
+  const b = S.pop && beamById(S.pop);
+  if (!b || S.mode !== 'build') { closePop(); return; }
+  const mode = b.mode || 'push', grp = b.grp || 1, L = S.L;
+  document.querySelectorAll('#popMode button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.mode === mode)));
+  document.querySelectorAll('#popGrp button').forEach(x => {
+    x.setAttribute('aria-pressed', String(+x.dataset.grp === grp));
+    x.querySelector('.dot').style.background = PHASE_COL[+x.dataset.grp - 1];
+  });
+  const cps = P.checkpoints(L), at = cps.findIndex(c => c.phase === grp - 1);
+  $('popTip').textContent =
+    (mode === 'pull' ? 'Pulls in to 0.6× its length' : 'Pushes out to 1.6× its length') + ' when phase ' + grp + ' works. ' +
+    (L.boat && L.boat.auto !== false ? 'Here the ship works every phase as it comes and goes.'
+      : at >= 0 ? 'That happens when traffic stops at checkpoint ' + (at + 1) + '.'
+      : 'While testing, press Lift ' + grp + ' or the ' + grp + ' key.');
+}
+function placePop() {
+  const b = S.pop && beamById(S.pop);
+  if (!b) return;
+  const A = S.jm.get(b.a), B = S.jm.get(b.b), el = $('pop');
+  if (!A || !B) return;
+  const mx = sx((A.x + B.x) / 2), my = sy((A.y + B.y) / 2), w = el.offsetWidth || 260, h = el.offsetHeight || 220;
+  let x = mx + 26, y = my - h / 2;
+  if (x + w > S.v.w - 8) x = mx - 26 - w;
+  el.style.left = clamp(x, 8, Math.max(8, S.v.w - w - 8)) + 'px';
+  el.style.top = clamp(y, 8, Math.max(8, S.v.h - h - 8)) + 'px';
+}
+function setPiston(patch) {
+  if (!S.pop) return;
+  change(() => {
+    const b = beamById(S.pop);
+    if (!b) return;
+    if (patch.mode) { if (patch.mode === 'pull') b.mode = 'pull'; else delete b.mode; }
+    if (patch.grp) { if (patch.grp > 1) b.grp = patch.grp; else delete b.grp; }
+    const m = S.mirror ? mirrorOf(b) : null;
+    if (m && m.mat === 'hydro') { if (b.mode) m.mode = b.mode; else delete m.mode; if (b.grp) m.grp = b.grp; else delete m.grp; }
+  });
+  sfx('place');
+}
+
+const tipped = new Set();
 function setTool(t) {
   if (!TOOLS.includes(t) || S.mode !== 'build') return;
+  if (MATS.includes(t) && !allowed(S.L, t)) { toast(M[t].name + ' isn’t allowed on this level'); return; }
   S.tool = t;
   S.drag = null;
+  closePop();
   refreshButtons();
-  if (t === 'hydro') toast('Pistons push out when they work. Tap a piston to make it pull instead.');
+  if (TIPS[t] && !tipped.has(t)) { tipped.add(t); toast(TIPS[t]); }
+}
+function toggleMirror() {
+  if (S.mode !== 'build') return;
+  S.mirror = !S.mirror; S.save.mirror = S.mirror; writeSave();
+  refreshButtons();
+  toast(S.mirror ? 'Mirror on: what you build on one side appears on the other' : 'Mirror off');
 }
 
 /* ---------- levels ---------- */
@@ -329,7 +467,8 @@ function loadLevel(L, card = true) {
   S.mode = 'build'; S.edit = null; hide('editor');
   S.L = L;
   S.design = cleanDesign(S.save.designs[L.id], L) || { joints: [], beams: [] };
-  S.hist = []; S.fut = []; S.drag = null; S.hover = null; S.tool = 'road';
+  S.hist = []; S.fut = []; S.drag = null; S.hover = null; S.tool = 'road'; S.snap = null;
+  closePop();
   reindex();
   fit();
   writeSave();
@@ -351,6 +490,19 @@ function setCustom(id, card = true) {
   S.cid = id; S.save.cid = id;
   loadLevel(compileLevel(c.p, id), card);
 }
+/* ---------- stars: get across, nothing snaps, come in under the challenge price ---------- */
+const STAR = { clear: 1, safe: 2, cheap: 4 };
+function goalsOf(L) {
+  if (L.budget === Infinity && !L.custom) return [];          // the sandbox has no goals
+  const list = L.vehicles || ['car'], g = [['clear', 'Get ' + (list.length > 1 ? 'every vehicle' : 'the ' + vehName(list[0]).toLowerCase()) + ' across' + (L.budget === Infinity ? '' : ' under budget')], ['safe', 'Don’t let a single beam snap']];
+  if (L.par != null && L.budget !== Infinity) g.push(['cheap', 'Spend ' + money(L.par) + ' or less']);
+  return g;
+}
+const starsOf = id => (S.save.stars[id] | 0) | (S.save.done[id] != null ? STAR.clear : 0);
+function starText(L, have) {
+  const g = goalsOf(L);
+  return g.map(([k]) => have & STAR[k] ? '★' : '☆').join('');
+}
 function showHint() {
   const L = S.L, best = S.save.done[L.id];
   $('cardNo').textContent = L.custom ? 'A level you made' : 'Level ' + (S.li + 1) + ' of ' + LEVELS.length;
@@ -359,10 +511,21 @@ function showHint() {
   $('cardBudget').textContent = L.budget === Infinity ? 'No limit' : money(L.budget);
   $('cardVeh').textContent = (L.vehicles || ['car']).map(vehName).join(' + ') + (L.boat ? ' + ship' : '');
   $('cardBest').textContent = best != null ? 'Cleared for ' + money(best) : 'Not cleared yet';
+  const ul = $('cardGoals'), have = starsOf(L.id), goals = goalsOf(L);
+  ul.textContent = '';
+  for (const [k, text] of goals) {
+    const li = document.createElement('li'), i = document.createElement('i');
+    const got = !!(have & STAR[k]);
+    li.className = got ? 'got' : '';
+    i.textContent = got ? '★' : '☆';
+    li.append(i, text);
+    ul.append(li);
+  }
+  ul.hidden = !goals.length;
   $('cardEdit').hidden = !L.custom;
   show('card');
 }
-function levelButton(name, sub, badge, cls, data) {
+function levelButton(name, sub, badge, cls, data, stars) {
   const b = document.createElement('button');
   b.className = 'lv ' + cls;
   Object.assign(b.dataset, data);
@@ -371,17 +534,24 @@ function levelButton(name, sub, badge, cls, data) {
   const nm = document.createElement('b'); nm.textContent = name;
   const sm = document.createElement('small'); sm.textContent = sub;
   t.append(nm, sm);
+  if (stars) {
+    const st = document.createElement('span'); st.className = 'st';
+    st.setAttribute('aria-label', [...stars].filter(c => c === '★').length + ' of ' + stars.length + ' stars');
+    for (const c of stars) { if (c === '★') st.append('★'); else { const e = document.createElement('em'); e.textContent = '★'; st.append(e); } }
+    t.append(st);
+  }
   b.append(n, t);
   return b;
 }
 function openPicker() {
   if (S.mode === 'sim') stopTest();
+  closePop();
   const list = $('levels'), mine = $('mine');
   list.textContent = ''; mine.textContent = '';
   LEVELS.forEach((L, i) => {
     const best = S.save.done[L.id];
     const sub = best != null ? 'Cleared for ' + money(best) : L.budget === Infinity ? 'Free build' : 'Budget ' + money(L.budget);
-    list.append(levelButton(L.name, sub, String(i + 1), (i === S.li && !S.cid ? 'cur' : '') + (best != null ? ' done' : ''), { i }));
+    list.append(levelButton(L.name, sub, String(i + 1), (i === S.li && !S.cid ? 'cur' : '') + (best != null ? ' done' : ''), { i }, starText(L, starsOf(L.id))));
   });
   if (!S.save.custom.length) {
     const p = document.createElement('p'); p.className = 'none';
@@ -392,7 +562,7 @@ function openPicker() {
     const L = compileLevel(c.p, c.id), best = S.save.done[c.id];
     const row = document.createElement('div'); row.className = 'mineRow';
     const sub = (best != null ? 'Cleared for ' + money(best) : L.budget === Infinity ? 'No budget' : 'Budget ' + money(L.budget)) + ' · ' + L.vehicles.map(vehName).join(', ');
-    row.append(levelButton(L.name, sub, L.name.charAt(0).toUpperCase(), (S.cid === c.id ? 'cur' : '') + (best != null ? ' done' : ''), { c: c.id }));
+    row.append(levelButton(L.name, sub, L.name.charAt(0).toUpperCase(), (S.cid === c.id ? 'cur' : '') + (best != null ? ' done' : ''), { c: c.id }, starText(L, starsOf(c.id))));
     const ed = document.createElement('button'); ed.className = 'ghost mini'; ed.dataset.edit = c.id; ed.textContent = 'Edit';
     const del = document.createElement('button'); del.className = 'ghost mini'; del.dataset.del = c.id; del.textContent = 'Delete';
     row.append(ed, del);
@@ -406,6 +576,7 @@ function openPicker() {
 /* ---------- level editor ---------- */
 function openEditor(id) {
   if (S.mode === 'sim') stopTest();
+  closePop();
   hide('picker'); hide('card'); hide('result');
   const c = id ? S.save.custom.find(q => q.id === id) : null;
   S.edit = { id: c ? c.id : null, p: c ? JSON.parse(JSON.stringify(c.p)) : newParams(), tool: 'anchor', back: { li: S.li, cid: S.cid } };
@@ -439,6 +610,7 @@ function syncEditor() {
     b.querySelector('i').textContent = i >= 0 ? i + 1 : '';
   });
   document.querySelectorAll('#edTools button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.et === S.edit.tool)));
+  document.querySelectorAll('#edMats button').forEach(b => b.setAttribute('aria-pressed', String(!p.mats || p.mats.includes(b.dataset.m))));
 }
 function closeEditor() {
   const back = S.edit ? S.edit.back : { li: S.li, cid: null };
@@ -484,7 +656,7 @@ function loadCode() {
 function deleteCustom(id, btn) {
   if (btn.dataset.sure !== '1') { btn.dataset.sure = '1'; btn.textContent = 'Sure?'; setTimeout(() => { btn.dataset.sure = ''; btn.textContent = 'Delete'; }, 2500); return; }
   S.save.custom = S.save.custom.filter(c => c.id !== id);
-  delete S.save.designs[id]; delete S.save.done[id];
+  delete S.save.designs[id]; delete S.save.done[id]; delete S.save.stars[id];
   writeSave();
   if (S.cid === id) setLevel(S.li, false);
   openPicker();
@@ -506,6 +678,13 @@ function editClick(x, y) {
     else if (gy <= water + 0.5 || gy >= Math.min(p.lh, p.rh)) { toast('Click between the water and the road to set how tall the pillar is'); return; }
     else if (p.pillars.length >= 4) { toast('Four pillars at most'); return; }
     else p.pillars.push([gx, gy]);
+  } else if (tool === 'checkpoint') {
+    p.cps = p.cps || [];
+    const i = p.cps.findIndex(c => Math.abs(c - gx) < 1);
+    if (i >= 0) p.cps.splice(i, 1);
+    else if (gx < le - 6 || gx > re + 2.5) { toast('Put checkpoints on the road, between the cars and the flag'); return; }
+    else if (p.cps.length >= 3) { toast('Three checkpoints at most'); return; }
+    else { p.cps.push(gx); p.cps.sort((a, b) => a - b); }
   } else {
     const i = p.towers.findIndex(q => Math.abs(q[0] - gx) < 1.5);
     const ground = gx < 0 ? p.lh : p.rh;
@@ -522,34 +701,46 @@ function editClick(x, y) {
 /* ---------- test mode ---------- */
 function startTest() {
   if (S.mode !== 'build') return;
-  S.drag = null; S.hover = null;
+  S.drag = null; S.hover = null; S.snap = null; S.paused = false;
+  closePop();
   S.world = new P.World(S.L, S.design);
-  S.mode = 'sim'; S.acc = 0; S.parts = []; S.endAt = 0; S.shown = false;
+  S.mode = 'sim'; S.acc = 0; S.parts = []; S.rings = []; S.cpFlash = []; S.endAt = 0; S.shown = false;
   hide('card'); hide('result');
   refreshButtons();
   sfx('go');
 }
 function stopTest() {
   if (S.mode !== 'sim') return;
-  S.mode = 'build'; S.world = null; S.parts = [];
+  const fb = S.world && S.world.firstBreak;
+  S.snap = fb && fb.ref ? { id: fb.ref, key: fb.key } : null;      // show which beam gave way first
+  S.mode = 'build'; S.world = null; S.parts = []; S.rings = []; S.paused = false;
   hide('result');
   refreshButtons();
 }
-function toggleLift() {
+function toggleLift(g) {
   if (S.mode !== 'sim' || !S.world || !S.world.pistons.length) return;
-  S.world.toggleHydraulics();
-  sfx('lift');
+  S.world.toggleHydraulics(g);
+}
+function togglePause() {
+  if (S.mode !== 'sim') return;
+  S.paused = !S.paused;
   refreshButtons();
 }
 function simulate(dt) {
-  const w = S.world, step = w.dt * (S.slow ? 0.25 : 1);
-  const lift = w.hydTarget;
-  S.acc += dt;
-  let n = 0;
-  while (S.acc >= w.dt && n < 8) { w.step(step); S.acc -= w.dt; n++; }
-  if (n === 8) S.acc = 0;
-  if (lift !== w.hydTarget) { refreshButtons(); sfx('lift'); }
+  const w = S.world;
+  if (!S.paused) {
+    const step = w.dt * (S.slow ? 0.25 : 1);
+    S.acc += dt;
+    let n = 0;
+    while (S.acc >= w.dt && n < 8) { w.step(step); S.acc -= w.dt; n++; }
+    if (n === 8) S.acc = 0;
+  }
+  let lift = false;
   for (const e of w.events) {
+    if (e.type === 'lift') lift = true;
+    else if (e.type === 'checkpoint') { S.cpFlash.push({ i: e.i, t: performance.now() }); sfx('ding'); }
+    else if (e.type === 'go') sfx('go');
+    if (e.type === 'break' && w.firstBreak && !S.rings.length) S.rings.push({ x: e.x, y: e.y, t: performance.now() });
     if (e.type === 'break' || e.type === 'ship') {
       const col = e.type === 'ship' ? '#8a5a2b' : STYLE[e.key].fill;
       for (let i = 0; i < (e.type === 'ship' ? 18 : 9); i++) S.parts.push({ k: 'chip', x: e.x + (Math.random() - 0.5), y: e.y, vx: (Math.random() - 0.5) * 6, vy: Math.random() * 4, r: Math.random() * 6, vr: (Math.random() - 0.5) * 20, l: 1.4, c: col });
@@ -561,8 +752,9 @@ function simulate(dt) {
       sfx('splash');
     }
   }
+  if (lift) { sfx('lift'); refreshButtons(); }
   w.events.length = 0;
-  if (w.status !== 'running') {
+  if (w.status !== 'running' && !S.paused) {
     const now = performance.now();
     if (!S.endAt) S.endAt = now;
     else if (!S.shown && now - S.endAt > (w.status === 'success' ? 1200 : 1700)) showResult();
@@ -574,13 +766,31 @@ function showResult() {
   const list = L.vehicles || ['car'], who = whoText(list), one = list.length > 1 ? 'A vehicle' : who;
   let title, text, acts;
   const after = L.custom ? [['edit', 'Edit level'], ['build', 'Keep building']] : null;
+  const goals = goalsOf(L), had = starsOf(L.id), stars = $('resStars');
+  let got = 0;
+  stars.textContent = '';
   if (w.status === 'success' && cost <= L.budget) {
+    got = STAR.clear | (w.broke === 0 ? STAR.safe : 0) | (L.par != null && cost <= L.par ? STAR.cheap : 0);
+    S.save.stars[L.id] = had | got;
     const prev = S.save.done[L.id], better = prev == null || cost < prev;
-    if (better) { S.save.done[L.id] = cost; writeSave(); }
+    if (better) S.save.done[L.id] = cost;
+    writeSave();
     title = 'It holds!';
     text = L.budget === Infinity
       ? who + ' made it across. Total cost ' + money(cost) + '.'
       : who + ' made it across for ' + money(cost) + ' of your ' + money(L.budget) + ' budget.' + (better && prev != null ? ' New best!' : '');
+    const miss = [];
+    if (goals.length && !(got & STAR.safe)) miss.push(w.broke === 1 ? 'One beam snapped, so no star for that one' : w.broke + ' beams snapped, so no star for that one');
+    if (goals.some(q => q[0] === 'cheap') && !(got & STAR.cheap)) miss.push('Spend ' + money(L.par) + ' or less for the challenge star');
+    if (miss.length) text += ' ' + miss.join('. ') + '.';
+    else if (goals.length === 3) text += ' All three stars!';
+    goals.forEach(([k], i) => {
+      const el = document.createElement('i');
+      el.textContent = '★';
+      if (got & STAR[k]) { el.className = 'on' + (had & STAR[k] ? '' : ' new'); el.style.animationDelay = (0.15 + i * 0.18) + 's'; }
+      stars.append(el);
+    });
+    stars.setAttribute('aria-label', goals.filter(([k]) => got & STAR[k]).length + ' of ' + goals.length + ' stars');
     acts = after ? [['build', 'Keep building', 1], ['edit', 'Edit level']]
       : S.li < LEVELS.length - 1 ? [['next', 'Next level', 1], ['build', 'Keep building']] : [['levels', 'All levels', 1], ['build', 'Keep building']];
     sfx('win');
@@ -590,7 +800,10 @@ function showResult() {
     acts = [['build', 'Back to building', 1], ['again', 'Watch again']];
     sfx('meh');
   } else {
-    if (w.reason === 'ship') {
+    if (w.reason === 'ship' && L.boat && L.boat.auto === false) {
+      title = 'Ship hit!';
+      text = 'The ship is moored right where your bridge is. Build the bridge raised so it misses the dashed outline, then let pistons lower it when the car stops at the checkpoint.';
+    } else if (w.reason === 'ship') {
       title = 'Ship hit!';
       text = 'The ship crashed into your bridge. Use hydraulic pistons to swing the middle up out of its way. The dashed outline shows the room it needs.';
     } else if (w.reason === 'splash' && w.broke) {
@@ -606,6 +819,7 @@ function showResult() {
     acts = [['build', 'Back to building', 1], ['again', 'Watch again']];
     sfx('fail');
   }
+  stars.hidden = !stars.childElementCount;
   $('resTitle').textContent = title;
   $('resText').textContent = text;
   const row = $('resActs');
@@ -636,8 +850,11 @@ function refreshBudget() {
 }
 function refreshButtons() {
   const sim = S.mode === 'sim', build = S.mode === 'build';
+  if (MATS.includes(S.tool) && !allowed(S.L, S.tool)) S.tool = MATS.find(k => allowed(S.L, k)) || 'road';
   document.querySelectorAll('.mat').forEach(b => {
-    b.setAttribute('aria-pressed', String(b.dataset.tool === S.tool));
+    const t = b.dataset.tool;
+    b.hidden = MATS.includes(t) && !allowed(S.L, t);
+    b.setAttribute('aria-pressed', String(t === S.tool));
     b.disabled = !build;
   });
   $('undo').disabled = !build || !S.hist.length;
@@ -646,11 +863,28 @@ function refreshButtons() {
   $('test').classList.toggle('stop', sim);
   $('testLabel').textContent = sim ? 'Stop' : 'Test';
   $('simbar').hidden = !sim;
+  $('buildbar').hidden = !build;
+  $('mirrorBtn').setAttribute('aria-pressed', String(S.mirror));
   $('stressBtn').setAttribute('aria-pressed', String(S.stress));
   $('slowBtn').setAttribute('aria-pressed', String(S.slow));
-  const pistons = sim && S.world && S.world.pistons.length;
-  $('liftBtn').hidden = !pistons;
-  if (pistons) $('liftBtn').setAttribute('aria-pressed', String(S.world.hydTarget > 0.5));
+  $('pauseBtn').setAttribute('aria-pressed', String(S.paused));
+  $('pauseBtn').textContent = S.paused ? 'Resume' : 'Pause';
+  const w = sim && S.world, lifts = $('lifts');
+  const used = w ? [0, 1, 2].filter(g => w.phases[g]) : [];
+  const key = used.map(g => g + ':' + (w.hydTarget[g] > 0.5 ? 1 : 0)).join(',');
+  if (lifts.dataset.key !== key) {
+    lifts.dataset.key = key;
+    lifts.textContent = '';
+    for (const g of used) {
+      const b = document.createElement('button');
+      b.className = 'pill'; b.dataset.g = g;
+      b.setAttribute('aria-pressed', String(w.hydTarget[g] > 0.5));
+      b.title = 'Work phase ' + (g + 1) + ' pistons (' + (g + 1) + ')';
+      const dot = document.createElement('i'); dot.className = 'dot'; dot.style.background = PHASE_COL[g];
+      b.append(dot, used.length > 1 ? 'Lift ' + (g + 1) : 'Lift');
+      lifts.append(b);
+    }
+  }
   $('snd').setAttribute('aria-pressed', String(S.sound));
   cv.style.cursor = sim ? 'grab' : 'crosshair';
 }
@@ -920,24 +1154,25 @@ function drawLight() {
   circle(x, base + h + 0.27, 0.15); ctx.fillStyle = go ? GREEN : '#173d24'; ctx.fill();
 }
 
-function piston(ax, ay, bx, by, base, stress, mode) {
+function piston(ax, ay, bx, by, base, stress, mode, grp) {
   const st = STYLE.hydro, len = Math.hypot(bx - ax, by - ay) || 1e-6, ux = (bx - ax) / len, uy = (by - ay) / len;
-  const cyl = Math.min(len, base * 0.55), cx = ax + ux * cyl, cy = ay + uy * cyl;
-  let fill = st.fill;
+  const cyl = Math.min(len, base * 0.55), cx = ax + ux * cyl, cy = ay + uy * cyl, col = PHASE_COL[grp || 0];
+  let fill = col;
   if (S.mode === 'sim') {
     if (S.stress) fill = stressCol(stress);
-    else if (stress > 0.4) fill = mix(st.fill, RED, smooth(0.4, 1, stress) * 0.9);
+    else if (stress > 0.4) fill = mix(col, RED, smooth(0.4, 1, stress) * 0.9);
   }
   const w = Math.max(st.w, px(4.2));
   ctx.lineCap = 'round';
   ctx.strokeStyle = '#4c535c'; ctx.lineWidth = w * 0.45 + px(2); line(cx, cy, bx, by);
   ctx.strokeStyle = st.rod; ctx.lineWidth = w * 0.45; line(cx, cy, bx, by);
-  ctx.strokeStyle = st.edge; ctx.lineWidth = w + Math.max(0.06, px(2.4)); line(ax, ay, cx, cy);
+  ctx.strokeStyle = mix(col, '#000000', 0.62); ctx.lineWidth = w + Math.max(0.06, px(2.4)); line(ax, ay, cx, cy);
   ctx.strokeStyle = fill; ctx.lineWidth = w; line(ax, ay, cx, cy);
   if (!(S.mode === 'sim' && S.stress)) {
-    ctx.strokeStyle = st.lite; ctx.globalAlpha = 0.6; ctx.lineWidth = w * 0.25;
+    ctx.strokeStyle = mix(col, '#ffffff', 0.45); ctx.globalAlpha = 0.6; ctx.lineWidth = w * 0.25;
     line(ax, ay + w * 0.18, cx, cy + w * 0.18); ctx.globalAlpha = 1;
   }
+  if (S.mode !== 'sim' && S.phaseTags) S.labels.push({ x: ax + ux * cyl * 0.5, y: ay + uy * cyl * 0.5, text: String((grp || 0) + 1), col, small: true });
   if (S.mode !== 'sim') {
     const mx = ax + ux * len * 0.5, my = ay + uy * len * 0.5, a = Math.max(0.13, px(5)), dir = mode === 'pull' ? -1 : 1;
     ctx.fillStyle = '#fff';
@@ -952,36 +1187,80 @@ function piston(ax, ay, bx, by, base, stress, mode) {
   }
 }
 
+function coil(ax, ay, bx, by, stress, rest) {
+  const st = STYLE.spring, len = Math.hypot(bx - ax, by - ay) || 1e-6, ux = (bx - ax) / len, uy = (by - ay) / len, nx = -uy, ny = ux;
+  let col = st.fill;
+  if (S.mode === 'sim') {
+    if (S.stress) col = stressCol(stress);
+    else if (stress > 0.4) col = mix(st.fill, RED, smooth(0.4, 1, stress) * 0.9);
+  }
+  const turns = Math.max(3, Math.round((rest || len) * 3)), cap = Math.min(0.22, len * 0.18), amp = Math.max(0.12, px(5)), run = len - cap * 2;
+  ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax + ux * cap, ay + uy * cap);
+  for (let i = 0; i < turns * 2; i++) {
+    const t = cap + run * (i + 0.5) / (turns * 2), sg = i % 2 ? -amp : amp;
+    ctx.lineTo(ax + ux * t + nx * sg, ay + uy * t + ny * sg);
+  }
+  ctx.lineTo(bx - ux * cap, by - uy * cap); ctx.lineTo(bx, by);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const lw = Math.max(0.06, px(2.6));
+  ctx.strokeStyle = st.edge; ctx.lineWidth = lw + Math.max(0.05, px(2)); ctx.stroke();
+  ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.stroke();
+  ctx.lineJoin = 'miter';
+}
+
 function beam(ax, ay, bx, by, key, stress, rest) {
-  const st = STYLE[key], C = S.night ? NIGHT : DAY, cable = key === 'cable';
-  const base = cable ? C.cable : st.fill;
+  if (key === 'spring') { coil(ax, ay, bx, by, stress, rest); return; }
+  const st = STYLE[key], C = S.night ? NIGHT : DAY, cable = key === 'cable', rope = key === 'rope', road = key === 'road' || key === 'rroad';
+  const base = cable ? C.cable : st.fill, plain = !(S.mode === 'sim' && S.stress);
   let fill = base;
   if (S.mode === 'sim') {
     if (S.stress) fill = stressCol(stress);
     else if (stress > 0.4) fill = mix(base, RED, smooth(0.4, 1, stress) * 0.92);
   }
-  const w = Math.max(st.w, px(cable ? 1.8 : 3.2));
+  const w = Math.max(st.w, px(cable ? 1.8 : rope ? 2.3 : 3.2));
   ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(ax, ay);
   const len = Math.hypot(bx - ax, by - ay);
-  if (cable && rest && len < rest - 0.002) {
+  if ((cable || rope) && rest && len < rest - 0.002) {
     const sag = Math.sqrt(rest * rest - len * len) * 0.45;
     ctx.quadraticCurveTo((ax + bx) / 2, (ay + by) / 2 - sag, bx, by);
   } else ctx.lineTo(bx, by);
-  if (!cable) { ctx.strokeStyle = st.edge; ctx.lineWidth = w + Math.max(0.06, px(2.4)); ctx.stroke(); }
+  if (!cable) { ctx.strokeStyle = st.edge; ctx.lineWidth = w + Math.max(rope ? 0.03 : 0.06, px(rope ? 1.4 : 2.4)); ctx.stroke(); }
   ctx.strokeStyle = fill; ctx.lineWidth = w; ctx.stroke();
-  if (key === 'road') {
-    ctx.strokeStyle = PAINT; ctx.lineWidth = Math.max(0.035, px(1.2)); ctx.setLineDash([0.32, 0.28]);
+  if (rope && plain) {      // twisted strands
+    ctx.strokeStyle = st.lite; ctx.lineWidth = w * 0.42; ctx.lineCap = 'butt';
+    ctx.setLineDash([w * 1.1, w * 1.2]); ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = 'round';
+  }
+  if (road) {
+    if (key === 'rroad' && len > 1e-6) {      // steel plate under the deck
+      let nx = -(by - ay) / len, ny = (bx - ax) / len;
+      if (ny > 0) { nx = -nx; ny = -ny; }
+      const o = w * 0.36;
+      ctx.strokeStyle = plain ? st.under : fill; ctx.lineWidth = w * 0.26; ctx.lineCap = 'butt';
+      line(ax + nx * o, ay + ny * o, bx + nx * o, by + ny * o);
+      ctx.lineCap = 'round';
+    }
+    ctx.strokeStyle = PAINT; ctx.lineWidth = Math.max(0.035, px(1.2)); ctx.setLineDash(key === 'rroad' ? [0.16, 0.12] : [0.32, 0.28]);
     line(ax, ay, bx, by); ctx.setLineDash([]);
-  } else if (!cable && !(S.mode === 'sim' && S.stress)) {
+  } else if (!cable && !rope && plain) {
     const o = w * 0.2;
     ctx.strokeStyle = st.lite; ctx.globalAlpha = 0.7; ctx.lineWidth = w * 0.26;
     line(ax, ay + o, bx, by + o); ctx.globalAlpha = 1;
   }
 }
 
-function joint(x, y, anchor, ring) {
+function joint(x, y, anchor, ring, split) {
   const r = anchor ? Math.max(0.2, px(6)) : Math.max(0.11, px(4.2));
+  if (split && !anchor) {        // two half pins with a gap: this joint comes apart
+    const g = r * 0.38, R = r * 1.12;
+    ctx.lineWidth = Math.max(0.035, px(1.6)); ctx.strokeStyle = '#202226'; ctx.fillStyle = '#f7f3e8';
+    ctx.beginPath(); ctx.arc(x - g, y, R, Math.PI / 2, Math.PI * 1.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x + g, y, R, -Math.PI / 2, Math.PI / 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = PAINT; ctx.lineWidth = Math.max(0.03, px(1.4));
+    line(x, y - R * 1.25, x, y + R * 1.25);
+    if (ring) { circle(x, y, R + g + px(5)); ctx.strokeStyle = ring; ctx.lineWidth = px(2.5); ctx.stroke(); }
+    return;
+  }
   circle(x, y, r);
   ctx.fillStyle = anchor ? '#e2483d' : '#f7f3e8'; ctx.fill();
   ctx.lineWidth = Math.max(0.035, px(1.6)); ctx.strokeStyle = anchor ? '#7a1c14' : '#202226'; ctx.stroke();
@@ -989,30 +1268,39 @@ function joint(x, y, anchor, ring) {
   if (ring) { circle(x, y, r + px(5)); ctx.strokeStyle = ring; ctx.lineWidth = px(2.5); ctx.stroke(); }
 }
 
-function drawBridge() {
+function drawBridge(t) {
   const sim = S.mode === 'sim' && S.world;
   const del = !sim && S.mode === 'build' && S.tool === 'erase' && S.hover;
   const hotJ = del && S.hover.type === 'joint' ? S.hover.id : null;
   const hotB = del && S.hover.type === 'beam' ? S.hover.id : null;
-  const hotP = !sim && S.tool === 'hydro' && S.hover && S.hover.type === 'beam' ? S.hover.id : null;
-  const order = ['cable', 'wood', 'steel', 'hydro', 'road'];
+  const hotP = !sim && S.hover && S.hover.type === 'beam' && S.tool !== 'erase' ? S.hover.id : null;
+  const order = ['rope', 'cable', 'spring', 'wood', 'steel', 'hydro', 'road', 'rroad'];
+  S.phaseTags = !sim && (P.checkpoints(S.L).length > 0 || S.design.beams.some(b => b.grp > 1));
+  if (!sim && S.snap) {         // the beam that gave way first last time
+    const b = beamById(S.snap.id), A = b && S.jm.get(b.a), B = b && S.jm.get(b.b);
+    if (A && B) {
+      const pulse = reduced.matches ? 0.6 : 0.45 + 0.3 * Math.sin(t * 5);
+      ctx.strokeStyle = 'rgba(229,72,59,' + pulse.toFixed(3) + ')'; ctx.lineWidth = Math.max(0.42, px(13)); ctx.lineCap = 'round';
+      line(A.x, A.y, B.x, B.y);
+    } else S.snap = null;
+  }
   for (const key of order) {
     if (sim) {
       for (const b of S.world.beams) {
         if (b.broken || b.key !== key) continue;
-        if (key === 'hydro') piston(b.a.x, b.a.y, b.b.x, b.b.y, b.debris ? b.rest : b.base, b.stress, b.mode);
-        else beam(b.a.x, b.a.y, b.b.x, b.b.y, key, b.stress, key === 'cable' ? b.rest : 0);
+        if (key === 'hydro') piston(b.a.x, b.a.y, b.b.x, b.b.y, b.debris ? b.rest : b.base, b.stress, b.mode, b.grp);
+        else beam(b.a.x, b.a.y, b.b.x, b.b.y, key, b.stress, key === 'cable' || key === 'rope' || key === 'spring' ? b.rest : 0);
       }
     } else {
       for (const b of S.design.beams) {
         if (b.mat !== key) continue;
         const A = S.jm.get(b.a), B = S.jm.get(b.b);
-        if (key === 'hydro') piston(A.x, A.y, B.x, B.y, Math.hypot(B.x - A.x, B.y - A.y), 0, b.mode);
+        if (key === 'hydro') piston(A.x, A.y, B.x, B.y, Math.hypot(B.x - A.x, B.y - A.y), 0, b.mode, (b.grp || 1) - 1);
         else beam(A.x, A.y, B.x, B.y, key, 0, 0);
         if (b.id === hotB || (hotJ && (b.a === hotJ || b.b === hotJ))) {
           ctx.strokeStyle = 'rgba(229,72,59,0.75)'; ctx.lineWidth = Math.max(0.3, px(8));
           line(A.x, A.y, B.x, B.y);
-        } else if (b.id === hotP) {
+        } else if (b.id === hotP || b.id === S.pop) {
           ctx.strokeStyle = 'rgba(255,197,46,0.6)'; ctx.lineWidth = Math.max(0.34, px(9));
           line(A.x, A.y, B.x, B.y);
         }
@@ -1020,7 +1308,7 @@ function drawBridge() {
     }
   }
   if (sim) {
-    for (const n of S.world.nodes) if (n.kind === 'joint') joint(n.x, n.y, false);
+    for (const n of S.world.nodes) if (n.kind === 'joint' || n.kind === 'split') joint(n.x, n.y, false);
     S.L.anchors.forEach(a => joint(a[0], a[1], true));
   } else {
     const ring = id => {
@@ -1029,7 +1317,60 @@ function drawBridge() {
       if (!S.drag && S.hover && S.hover.type === 'joint' && S.hover.id === id) return S.tool === 'erase' ? RED : PAINT;
       return null;
     };
-    for (const [id, j] of S.jm) joint(j.x, j.y, !!j.anchor, S.mode === 'build' ? ring(id) : null);
+    for (const [id, j] of S.jm) joint(j.x, j.y, !!j.anchor, S.mode === 'build' ? ring(id) : null, j.split);
+  }
+}
+
+/* Checkpoint flags: traffic stops here while that phase of pistons works. */
+function drawCheckpoints(t) {
+  const L = S.L, cps = P.checkpoints(L);
+  if (!cps.length) return;
+  const w = S.mode === 'sim' && S.world, now = performance.now();
+  cps.forEach((c, i) => {
+    const x = c.x, top0 = x <= L.left.edge ? L.left.top : x >= L.right.edge ? L.right.top : Math.max(L.left.top, L.right.top);
+    const base = top0 + RH, top = base + 2.3, done = w && w.cp > i, wait = w && w.hold && w.hold.i === i;
+    const col = done ? GREEN : PHASE_COL[c.phase];
+    ctx.save();
+    ctx.setLineDash([0.18, 0.14]); ctx.lineCap = 'butt';
+    ctx.strokeStyle = wait ? 'rgba(255,255,255,0.95)' : done ? 'rgba(67,214,117,0.5)' : 'rgba(255,255,255,0.55)';
+    ctx.lineWidth = Math.max(0.05, px(2)); line(x, base, x, top - 0.7);
+    ctx.restore();
+    ctx.strokeStyle = '#1d1f23'; ctx.lineWidth = 0.1; ctx.lineCap = 'round'; line(x, top - 0.8, x, top);
+    ctx.strokeStyle = '#eceae3'; ctx.lineWidth = 0.055; line(x, top - 0.8, x, top);
+    const wave = reduced.matches ? 0 : Math.sin(t * 4 + i) * 0.06;
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.moveTo(x + 0.03, top); ctx.lineTo(x + 1.05, top - 0.31 + wave); ctx.lineTo(x + 0.03, top - 0.66); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = Math.max(0.025, px(1)); ctx.stroke();
+    S.labels.push({ x: x + 0.36, y: top - 0.33, text: done ? '✓' : String(c.phase + 1), col: null });
+    const f = S.cpFlash.find(q => q.i === i);
+    if (f) {
+      const a = (now - f.t) / 900;
+      if (a < 1) { circle(x + 0.4, top - 0.33, 0.4 + a * 1.4); ctx.strokeStyle = 'rgba(255,255,255,' + (1 - a).toFixed(3) + ')'; ctx.lineWidth = px(3); ctx.stroke(); }
+    }
+  });
+}
+
+function drawMirrorLine() {
+  if (S.mode !== 'build' || !S.mirror) return;
+  const ax = axis(), b = bounds(S.L);
+  ctx.save();
+  ctx.setLineDash([0.3, 0.22]); ctx.lineCap = 'butt';
+  ctx.strokeStyle = 'rgba(255,197,46,0.8)'; ctx.lineWidth = Math.max(0.04, px(2));
+  line(ax, S.L.water + 0.1, ax, b.y1 + 1);
+  ctx.restore();
+}
+
+function drawRings() {
+  const now = performance.now();
+  for (const r of S.rings || []) {
+    const a = (now - r.t) / 1600;
+    if (a >= 1) continue;
+    for (const k of [0, 0.35]) {
+      const q = a - k;
+      if (q < 0) continue;
+      circle(r.x, r.y, 0.25 + q * 1.6);
+      ctx.strokeStyle = 'rgba(229,72,59,' + Math.max(0, 1 - q).toFixed(3) + ')'; ctx.lineWidth = px(3.5); ctx.stroke();
+    }
   }
 }
 
@@ -1281,8 +1622,14 @@ function drawEditor() {
   circle(A.x, A.y, mat.maxLen); ctx.stroke();
   ctx.setLineDash([]);
   ctx.globalAlpha = 0.85;
-  if (S.tool === 'hydro') piston(A.x, A.y, E.x, E.y, Math.hypot(E.x - A.x, E.y - A.y), 0, 'push');
+  if (S.tool === 'hydro') piston(A.x, A.y, E.x, E.y, Math.hypot(E.x - A.x, E.y - A.y), 0, 'push', 0);
   else beam(A.x, A.y, E.x, E.y, S.tool, 0, 0);
+  if (S.mirror) {          // a faint preview of the mirrored beam
+    const ax = axis();
+    ctx.globalAlpha = 0.35;
+    if (S.tool === 'hydro') piston(2 * ax - A.x, A.y, 2 * ax - E.x, E.y, Math.hypot(E.x - A.x, E.y - A.y), 0, 'push', 0);
+    else beam(2 * ax - A.x, A.y, 2 * ax - E.x, E.y, S.tool, 0, 0);
+  }
   ctx.globalAlpha = 1;
   if (!E.ok) {
     ctx.strokeStyle = 'rgba(229,72,59,0.85)'; ctx.lineWidth = Math.max(0.22, px(6));
@@ -1301,9 +1648,24 @@ function pill(text, x, y, bad) {
 }
 function drawLabels() {
   const L = S.L;
+  ctx.font = '800 12px Overpass, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const q of S.labels) {
+    const X = sx(q.x), Y = sy(q.y);
+    if (q.small) {
+      const r = 8;
+      ctx.beginPath(); ctx.arc(X, Y, r, 0, 7); ctx.fillStyle = '#fff'; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = q.col; ctx.stroke();
+      ctx.fillStyle = '#1b1c1f'; ctx.fillText(q.text, X, Y + 0.5);
+    } else { ctx.fillStyle = '#fff'; ctx.font = '800 13px Overpass, system-ui, sans-serif'; ctx.fillText(q.text, X, Y + 0.5); }
+  }
+  ctx.textAlign = 'left';
   if (L.boat && S.mode !== 'sim') {
     const sh = P.shipShapes(L, L.boat.mast || P.SHIP.mast);
-    pill('The ship needs this space', sx(sh.x) - 95, sy(sh.y + L.boat.mast) - 40);
+    pill(L.boat.auto === false ? 'The ship is moored here' : 'The ship needs this space', sx(sh.x) - 95, sy(sh.y + L.boat.mast) - 40);
+  }
+  if (S.snap && S.mode === 'build' && !S.drag) {
+    const b = beamById(S.snap.id), A = b && S.jm.get(b.a), B = b && S.jm.get(b.b);
+    if (A && B) pill('This ' + (M[b.mat] ? M[b.mat].name.toLowerCase() : 'beam') + ' snapped first', sx((A.x + B.x) / 2) + 14, sy((A.y + B.y) / 2) - 44, true);
   }
   const d = S.drag;
   if (!d || !d.end || d.end.x == null || d.end.len == null) return;
@@ -1318,6 +1680,7 @@ let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
+  S.labels = [];
   if (S.mode === 'sim' && S.world) simulate(dt);
   const t = now / 1000, C = (S.night = isNight()) ? NIGHT : DAY;
   screenT();
@@ -1333,17 +1696,21 @@ function frame(now) {
   drawTowers();
   drawGround(C);
   if (S.mode !== 'sim') drawGrid(C);
+  drawMirrorLine();
   drawFlag(t);
   drawLight();
-  drawBridge();
+  drawCheckpoints(t);
+  drawBridge(t);
   drawVehicles(C);
   if (ship && ship.z <= 0) drawShip(ship.z, false);
   if (S.L.boat && S.mode !== 'sim') drawShip(0, true);
   drawWater(C, t, true);
-  drawParticles(dt);
+  drawParticles(S.paused && S.mode === 'sim' ? 0 : dt);
+  drawRings();
   if (S.mode === 'build') drawEditor();
   screenT();
   drawLabels();
+  if (S.pop) placePop();
   requestAnimationFrame(frame);
 }
 
@@ -1392,6 +1759,8 @@ function sfx(n) {
     else if (n === 'win') [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.24, 'triangle', 0.07, i * 0.09));
     else if (n === 'fail') { tone(392, 0.2, 'triangle', 0.06); tone(277, 0.36, 'triangle', 0.06, 0.16); }
     else if (n === 'meh') { tone(523, 0.16, 'triangle', 0.06); tone(494, 0.28, 'triangle', 0.06, 0.13); }
+    else if (n === 'ding') { tone(1175, 0.35, 'sine', 0.06); tone(1568, 0.5, 'sine', 0.05, 0.12); }
+    else if (n === 'split') { tone(880, 0.05, 'square', 0.03); tone(660, 0.07, 'square', 0.03, 0.05); }
   } catch (e) { /* audio refused */ }
 }
 
@@ -1403,9 +1772,9 @@ function hoverAt(x, y) {
   if (S.tool === 'erase') {
     if (j && j[0] === 'J') S.hover = { type: 'joint', id: j };
     else { const b = pickBeam(x, y); S.hover = b ? { type: 'beam', id: b } : null; }
-  } else if (j) S.hover = { type: 'joint', id: j };
-  else if (S.tool === 'hydro') { const b = pickBeam(x, y, 'hydro'); S.hover = b ? { type: 'beam', id: b } : null; }
-  else S.hover = null;
+  } else if (S.tool === 'split') S.hover = j && j[0] === 'J' ? { type: 'joint', id: j } : null;
+  else if (j) S.hover = { type: 'joint', id: j };
+  else { const b = pickBeam(x, y, 'hydro'); S.hover = b ? { type: 'beam', id: b } : null; }   // tap a piston to set it up
   cv.style.cursor = S.hover ? 'pointer' : 'crosshair';
 }
 function pinchInfo() {
@@ -1413,8 +1782,13 @@ function pinchInfo() {
   return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 };
 }
 function tapEmpty(x, y) {
-  if (S.mode === 'edit') editClick(x, y);
-  else if (S.mode === 'build' && S.tool !== 'erase') toast('Start from a joint: a red anchor or a white dot. Drag empty space to look around.');
+  if (S.mode === 'edit') { editClick(x, y); return; }
+  if (S.mode !== 'build') return;
+  if (S.pop) { closePop(); return; }
+  const pb = S.tool !== 'erase' && pickBeam(x, y, 'hydro');
+  if (pb) openPop(pb);
+  else if (S.tool === 'split') toast('Tap a white joint to split it');
+  else if (S.tool !== 'erase') toast('Start from a joint: a red anchor or a white dot. Drag empty space to look around.');
 }
 cv.addEventListener('pointerdown', e => {
   audio();
@@ -1435,8 +1809,9 @@ cv.addEventListener('pointerdown', e => {
       if (e.button === 2) return;
     } else if (e.button === 0) {
       const j = pickJoint(x, y);
-      if (j) { S.drag = { from: j, end: endPoint(j, x, y) }; S.hover = null; hide('card'); return; }
-      if (S.tool === 'hydro') { const b = pickBeam(x, y, 'hydro'); if (b) { togglePiston(b); return; } }
+      if (S.tool === 'split') { if (j) { toggleSplit(j); hide('card'); return; } }
+      else if (j) { closePop(); S.drag = { from: j, end: endPoint(j, x, y) }; S.hover = null; hide('card'); return; }
+      else if (S.tool === 'hydro') { const b = pickBeam(x, y, 'hydro'); if (b) { openPop(b); return; } }
     }
   }
   if (e.button === 0 || e.pointerType !== 'mouse') S.gesture = { type: 'pan', sx: lx, sy: ly, ox: S.v.ox, oy: S.v.oy, moved: false };
@@ -1498,9 +1873,10 @@ cv.addEventListener('wheel', e => {
 document.querySelectorAll('.mat').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
 document.querySelectorAll('.mat small').forEach(el => {
   const m = M[el.dataset.info];
-  if (m) el.textContent = '$' + m.cost + '/m · ' + m.maxLen + ' m';
+  if (m) el.textContent = '$' + m.cost + '/m';
 });
 $('undo').addEventListener('click', undo);
+document.querySelectorAll('.mat small[data-info]').forEach(el => { const m = M[el.dataset.info]; if (m) el.closest('.mat').title += ' · $' + m.cost + '/m, up to ' + m.maxLen + ' m'; });
 $('clear').addEventListener('click', clearAll);
 $('test').addEventListener('click', () => { audio(); S.mode === 'sim' ? stopTest() : startTest(); });
 $('lvl').addEventListener('click', openPicker);
@@ -1512,7 +1888,12 @@ $('snd').addEventListener('click', () => {
 });
 $('stressBtn').addEventListener('click', () => { S.stress = !S.stress; refreshButtons(); });
 $('slowBtn').addEventListener('click', () => { S.slow = !S.slow; refreshButtons(); });
-$('liftBtn').addEventListener('click', toggleLift);
+$('pauseBtn').addEventListener('click', togglePause);
+$('lifts').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) toggleLift(+b.dataset.g); });
+$('mirrorBtn').addEventListener('click', toggleMirror);
+$('popClose').addEventListener('click', closePop);
+$('popMode').addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (b) setPiston({ mode: b.dataset.mode }); });
+$('popGrp').addEventListener('click', e => { const b = e.target.closest('[data-grp]'); if (b) setPiston({ grp: +b.dataset.grp }); });
 $('fitBtn').addEventListener('click', () => fit());
 $('go').addEventListener('click', () => hide('card'));
 $('cardEdit').addEventListener('click', () => openEditor(S.cid));
@@ -1562,7 +1943,20 @@ $('edTools').addEventListener('click', e => {
   if (!b) return;
   S.edit.tool = b.dataset.et;
   syncEditor();
-  toast({ anchor: 'Click the map to add or remove an anchor', pillar: 'Click in the gap to add or remove a rock pillar. Where you click sets its height.', tower: 'Click above the land to add or remove a tower. Where you click sets its height.' }[S.edit.tool]);
+  toast({ anchor: 'Click the map to add or remove an anchor', pillar: 'Click in the gap to add or remove a rock pillar. Where you click sets its height.', tower: 'Click above the land to add or remove a tower. Where you click sets its height.', checkpoint: 'Click to add or remove a checkpoint. Traffic stops there while that phase of pistons works: the first checkpoint works phase 1, the next phase 2.' }[S.edit.tool]);
+});
+$('edMats').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const p = S.edit.p, k = b.dataset.m;
+  let list = p.mats ? p.mats.slice() : MATS.slice();
+  if (list.includes(k)) {
+    const left = list.filter(m => m !== k);
+    if (!left.some(m => M[m].drivable)) { toast('Keep a road material, or the cars have nothing to drive on'); return; }
+    list = left;
+  } else list.push(k);
+  p.mats = list.length === MATS.length ? null : MATS.filter(m => list.includes(m));
+  syncEditor(); previewEdit(false);
 });
 
 addEventListener('keydown', e => {
@@ -1573,6 +1967,7 @@ addEventListener('keydown', e => {
   if (mod || e.altKey) return;
   if (k === 'Escape') {
     if (S.drag) S.drag = null;
+    else if (S.pop) closePop();
     else if (!$('picker').hidden) hide('picker');
     else if (S.mode === 'edit') closeEditor();
     else if (!$('result').hidden) stopTest();
@@ -1584,12 +1979,15 @@ addEventListener('keydown', e => {
   const focusKey = e.target instanceof HTMLButtonElement && e.target.matches(':focus-visible');
   if (k === ' ' && !focusKey) { e.preventDefault(); audio(); S.mode === 'sim' ? stopTest() : startTest(); return; }
   if (S.mode === 'build') {
-    const i = '123456'.indexOf(k);
+    const i = '123456789'.indexOf(k);
     if (i >= 0) setTool(TOOLS[i]);
     else if (k === 'x' || k === 'Delete' || k === 'Backspace') setTool('erase');
+    else if (k === 'm') toggleMirror();
   } else if (k === 's') { S.stress = !S.stress; refreshButtons(); }
   else if (k === 'm') { S.slow = !S.slow; refreshButtons(); }
+  else if (k === 'p') togglePause();
   else if (k === 'l') toggleLift();
+  else if (k === '1' || k === '2' || k === '3') toggleLift(+k - 1);
 });
 
 /* ---------- boot ---------- */
@@ -1599,17 +1997,21 @@ function start(data) {
     li: +base.li || 0,
     cid: typeof base.cid === 'string' ? base.cid : null,
     done: base.done && typeof base.done === 'object' ? base.done : {},
+    stars: base.stars && typeof base.stars === 'object' ? base.stars : {},
     designs: base.designs && typeof base.designs === 'object' ? base.designs : {},
     custom: Array.isArray(base.custom) ? base.custom.map(c => c && typeof c.id === 'string' && /^c[0-9a-z]+$/.test(c.id) ? { id: c.id, p: cleanParams(c.p) } : null).filter(c => c && c.p) : [],
-    sound: base.sound !== false
+    sound: base.sound !== false,
+    mirror: base.mirror === true
   };
   S.sound = S.save.sound;
+  S.mirror = S.save.mirror;
   S.li = clamp(S.save.li | 0, 0, LEVELS.length - 1);
   const ro = new ResizeObserver(() => fit(true));
   ro.observe(stage);
   if (S.save.cid && S.save.custom.some(c => c.id === S.save.cid)) setCustom(S.save.cid, true); else setLevel(S.li, true);
   requestAnimationFrame(t => { last = t; frame(t); });
 }
+if (/[?&]debug\b/.test(location.search)) window.__bb = { S, P, LEVELS, setLevel, setCustom, startTest, stopTest, commit, reindex, openPicker, openEditor, showHint, refreshButtons, fit, sx, sy };
 try { window.claude?.hot?.snapshot?.(() => S.save); } catch (e) { /* no hot reload */ }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 })();

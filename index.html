@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bridge Builder</title>
-<meta name="claude:search" content="A side-view bridge building physics game. Drag road, wood, steel and cable beams between red anchors to span a canyon river on a budget, then press Test to watch a car or truck drive across while the beams flex, glow red under stress and snap. Includes drawbridges with hydraulic pistons, a motorcycle jump, a level editor with share codes, and zoom and pan. Similar to Poly Bridge and classic bridge construction puzzle games, with eleven levels and a sandbox.">
+<meta name="claude:search" content="A side-view bridge building physics game. Drag road, wood, steel and cable beams between red anchors to span a canyon river on a budget, then press Test to watch a car or truck drive across while the beams flex, glow red under stress and snap. Includes reinforced road, rope and springs, split joints, hydraulic pistons in three phases, checkpoints, a mirror tool, three-star challenges, a level editor with share codes, and zoom and pan. Similar to Poly Bridge and classic bridge construction puzzle games, with fifteen levels and a sandbox.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"%3E %3Cdefs%3E %3ClinearGradient id="sky" x1="0" y1="0" x2="0" y2="1"%3E%3Cstop offset="0" stop-color="%232f86d6"/%3E%3Cstop offset="1" stop-color="%23a6d8f2"/%3E%3C/linearGradient%3E %3ClinearGradient id="river" x1="0" y1="0" x2="0" y2="1"%3E%3Cstop offset="0" stop-color="%232b96b8"/%3E%3Cstop offset="1" stop-color="%230e4a63"/%3E%3C/linearGradient%3E %3C/defs%3E %3Crect width="512" height="512" fill="url(%23sky)"/%3E %3Ccircle cx="404" cy="104" r="44" fill="%23fff3c2"/%3E %3Crect y="408" width="512" height="104" fill="url(%23river)"/%3E %3Cpath d="M40 440h70M300 462h90M180 486h60" stroke="%23d2f2fb" stroke-width="7" stroke-linecap="round" opacity=".55"/%3E %3Crect x="0" y="276" width="122" height="236" fill="%23c4623a"/%3E %3Crect x="390" y="276" width="122" height="236" fill="%23c4623a"/%3E %3Cpath d="M0 334h122M0 396h122M390 334h122M390 396h122" stroke="%239d4627" stroke-width="18" opacity=".6"/%3E %3Cpath d="M98 276h24v236H98Z" fill="%23e8996a" opacity=".8"/%3E %3Cpath d="M390 276h22v236h-22Z" fill="%237e3519" opacity=".75"/%3E %3Cpath d="M120 290L154 348L188 290L222 348L256 290L290 348L324 290L358 348L392 290M154 348H358M120 290L122 360M392 290L390 360" fill="none" stroke="%236a3f1d" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/%3E %3Cpath d="M120 290L154 348L188 290L222 348L256 290L290 348L324 290L358 348L392 290M154 348H358" fill="none" stroke="%23d39a5a" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/%3E %3Crect x="0" y="262" width="512" height="30" fill="%233b3e45"/%3E %3Crect x="0" y="262" width="512" height="5" fill="%235d626b"/%3E %3Cpath d="M8 278H504" stroke="%23ffc52e" stroke-width="5" stroke-dasharray="26 18"/%3E %3Cg transform="translate(196 186)"%3E %3Cpath d="M6 74H110Q120 74 120 66V58Q119 50 108 49L88 46L72 26Q66 19 56 19H28Q20 19 15 26L4 46Q0 52 0 60V68Q0 74 6 74Z" fill="%232f7fe0"/%3E %3Cpath d="M22 44L31 28H48V44ZM54 28H62Q66 28 70 33L78 44H54Z" fill="%23cfe9f7"/%3E %3Crect x="0" y="62" width="120" height="12" rx="4" fill="%231e5db8"/%3E %3Ccircle cx="28" cy="74" r="15" fill="%231b1d21"/%3E%3Ccircle cx="28" cy="74" r="7" fill="%23cdd2da"/%3E %3Ccircle cx="94" cy="74" r="15" fill="%231b1d21"/%3E%3Ccircle cx="94" cy="74" r="7" fill="%23cdd2da"/%3E %3C/g%3E %3Ccircle cx="120" cy="277" r="15" fill="%23e2483d" stroke="%237a1c14" stroke-width="5"/%3E %3Ccircle cx="392" cy="277" r="15" fill="%23e2483d" stroke="%237a1c14" stroke-width="5"/%3E %3Cg fill="%23f7f3e8" stroke="%23202226" stroke-width="4"%3E %3Ccircle cx="154" cy="348" r="9"/%3E%3Ccircle cx="222" cy="348" r="9"/%3E%3Ccircle cx="290" cy="348" r="9"/%3E%3Ccircle cx="358" cy="348" r="9"/%3E %3C/g%3E %3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -56,7 +56,10 @@ h2,p{margin:0}
 <style>
 #stage{position:relative;flex:1;min-height:0;overflow:hidden;background:var(--sky)}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
-#simbar{position:absolute;top:12px;left:12px;display:flex;flex-wrap:wrap;gap:8px}
+#simbar,#buildbar{position:absolute;top:12px;left:12px;right:150px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}
+#simbar>*,#buildbar>*{pointer-events:auto}
+.pill .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px;box-shadow:0 0 0 1.5px rgba(255,255,255,.75)}
+#mirrorBtn svg{display:inline-block;width:18px;height:18px;margin-right:6px;vertical-align:-4px}
 .pill{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(30,32,36,.82);font-weight:600;font-size:15px}
 .pill[aria-pressed=true]{background:var(--sign);border-color:var(--sign);color:#1b1c1f}
 #toast{position:absolute;top:12px;left:50%;max-width:calc(100% - 24px);padding:10px 18px;border-radius:999px;background:rgba(30,32,36,.94);font-size:15px;text-align:center;opacity:0;transform:translate(-50%,-6px);transition:opacity .2s,transform .2s;pointer-events:none}
@@ -75,6 +78,23 @@ h2,p{margin:0}
 .ghost{border:1px solid var(--line);background:transparent;font-weight:600;font-size:16px}
 #result{left:50%;top:50%;width:420px;transform:translate(-50%,-50%)}
 #result p{margin-bottom:18px}
+.stars{display:flex;gap:6px;margin:-2px 0 12px;font-size:34px;line-height:1;letter-spacing:0}
+.stars i{font-style:normal;color:#5a5e66}
+.stars i.on{color:var(--sign);text-shadow:0 0 14px rgba(255,197,46,.45)}
+.stars i.new{animation:pop .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes pop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+.goals{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:4px;font-size:15px;color:var(--mut)}
+.goals li{display:flex;gap:8px;align-items:baseline}
+.goals i{font-style:normal;color:#5a5e66;font-size:17px}
+.goals li.got{color:var(--ink)}.goals li.got i{color:var(--sign)}
+#pop{width:260px;padding:14px 16px 16px;display:grid;gap:8px}
+#pop .head{margin:0}#pop .head b{font-size:19px}
+#pop .icon{width:40px;height:40px}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bar2);font-weight:700;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--sign);border-color:var(--sign);color:#1b1c1f}
+.seg button .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+#popTip{font-size:14px;color:var(--mut);line-height:1.35}
 #picker{position:absolute;inset:0;display:grid;place-items:center;padding:12px;background:rgba(8,10,14,.6)}
 #picker .card{position:relative;width:min(660px,100%);max-height:100%;overflow:auto}
 .head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
@@ -83,6 +103,8 @@ h2,p{margin:0}
 .lv .n{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:8px;background:var(--sign);color:#1b1c1f;font-weight:800;font-size:18px}
 .lv b{display:block;font-size:17px}
 .lv small{color:var(--mut);font-size:14px}
+.lv .st{display:block;color:var(--sign);font-size:15px;letter-spacing:1px;line-height:1.2}
+.lv .st em{font-style:normal;color:#5a5e66}
 .lv.done .n{background:#e9e5d9}
 .lv.cur{border-color:var(--sign);box-shadow:inset 0 0 0 1px var(--sign)}
 #fitBtn{position:absolute;top:12px;right:12px}
@@ -116,7 +138,8 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border
 </style>
 <main id="stage">
   <canvas id="cv" aria-label="Bridge building area. Drag from a joint to place beams."></canvas>
-  <div id="simbar" hidden><button id="stressBtn" class="pill" aria-pressed="false">Stress view</button><button id="slowBtn" class="pill" aria-pressed="false">Slow motion</button><button id="liftBtn" class="pill" aria-pressed="false" hidden>Lift</button></div>
+  <div id="simbar" hidden><button id="stressBtn" class="pill" aria-pressed="false">Stress view</button><button id="slowBtn" class="pill" aria-pressed="false">Slow motion</button><button id="pauseBtn" class="pill" aria-pressed="false">Pause</button><span id="lifts" style="display:contents"></span></div>
+  <div id="buildbar"><button id="mirrorBtn" class="pill" aria-pressed="false" title="Build both sides at once (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.5"/><path d="M9 6 3 17h6zM15 6l6 11h-6z" fill="currentColor"/></svg>Mirror</button></div>
   <button id="fitBtn" class="pill" hidden>Reset view</button>
   <div id="toast" role="status" aria-live="polite"></div>
   <section id="card" class="card" hidden aria-labelledby="cardTitle">
@@ -124,11 +147,20 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border
     <h2 id="cardTitle">Creek Crossing</h2>
     <p id="cardHint">Drag from a red anchor to lay road all the way across.</p>
     <div class="facts"><div>Budget<b id="cardBudget">$2,250</b></div><div>Vehicle<b id="cardVeh">Car</b></div><div>Best<b id="cardBest">Not cleared yet</b></div></div>
-    <p class="keys">Drag from a joint to build. Drag empty space to look around, and scroll or pinch to zoom. Right-click or the Delete tool removes. Space runs the test.</p>
+    <ul id="cardGoals" class="goals"></ul>
+    <p class="keys">Drag from a joint to build. Drag empty space to look around, and scroll or pinch to zoom. Right-click or the Delete tool removes. M turns on Mirror. Space runs the test.</p>
     <div class="row"><button id="go" class="go">Start building</button><button id="cardEdit" class="ghost" hidden>Edit level</button></div>
+  </section>
+  <section id="pop" class="card" hidden aria-labelledby="popTitle">
+    <div class="head"><b id="popTitle">Piston</b><button id="popClose" class="icon" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
+    <div id="popMode" class="seg" role="group" aria-label="When it works"><button data-mode="push">Push out</button><button data-mode="pull">Pull in</button></div>
+    <p class="lbl">Phase</p>
+    <div id="popGrp" class="seg" role="group" aria-label="Phase"><button data-grp="1"><i class="dot"></i>1</button><button data-grp="2"><i class="dot"></i>2</button><button data-grp="3"><i class="dot"></i>3</button></div>
+    <p id="popTip"></p>
   </section>
   <section id="result" class="card" hidden role="dialog" aria-labelledby="resTitle">
     <h2 id="resTitle">It holds!</h2>
+    <div id="resStars" class="stars" role="img"></div>
     <p id="resText"></p>
     <div id="resActs" class="row"></div>
   </section>
@@ -148,8 +180,10 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border
     <p class="lbl">Vehicles, in the order they drive</p>
     <div id="edVeh" class="chips"><button data-veh="car"><i></i>Car</button><button data-veh="truck"><i></i>Truck</button><button data-veh="bus"><i></i>Bus</button><button data-veh="moto"><i></i>Motorcycle</button><button data-veh="dump"><i></i>Dump truck</button></div>
     <label class="chk"><input type="checkbox" id="edShip"> A tall ship sails through, so the bridge has to open</label>
+    <p class="lbl">Materials you can build with</p>
+    <div id="edMats" class="chips"><button data-m="road">Road</button><button data-m="rroad">Reinforced</button><button data-m="wood">Wood</button><button data-m="steel">Steel</button><button data-m="rope">Rope</button><button data-m="cable">Cable</button><button data-m="spring">Spring</button><button data-m="hydro">Piston</button></div>
     <p class="lbl">Tap the map to add or remove</p>
-    <div id="edTools" class="chips"><button data-et="anchor">Anchors</button><button data-et="pillar">Rock pillars</button><button data-et="tower">Towers</button></div>
+    <div id="edTools" class="chips"><button data-et="anchor">Anchors</button><button data-et="pillar">Rock pillars</button><button data-et="tower">Towers</button><button data-et="checkpoint">Checkpoints</button></div>
     <div class="row"><button id="edPlay" class="go">Build on it</button><button id="edShare" class="ghost">Share code</button></div>
     <p id="edCode" class="code" hidden></p>
   </section>
@@ -157,14 +191,17 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border
 
 <style>
 #dock{flex:none;display:flex;align-items:center;gap:10px;padding:10px max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:var(--bar);border-top:1px solid #000}
-.mats{flex:1;display:flex;gap:6px}
-.mat{flex:1 1 0;max-width:200px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:10px;min-height:56px;padding:7px 12px;text-align:left;background:var(--bar2);border:1px solid var(--line);border-radius:12px}
-.mat .sw,.mat svg{grid-row:span 2}
+.mats{flex:1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:1px;margin:-1px}
+.mats::-webkit-scrollbar{display:none}
+.mat{flex:1 1 0;min-width:76px;max-width:130px;display:grid;justify-items:center;align-content:center;row-gap:5px;min-height:62px;padding:7px 5px;text-align:center;background:var(--bar2);border:1px solid var(--line);border-radius:12px}
 .mat .sw{width:30px;height:10px;border-radius:5px}
-.mat svg{width:30px;height:22px}
-.mat span{font-weight:800;font-size:16px;line-height:1.1}
-.mat small{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mat svg{width:30px;height:16px}
+.mat span{font-weight:800;font-size:14px;line-height:1.1;white-space:nowrap}
+.mat small{color:var(--mut);font-size:12px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .mat[aria-pressed=true]{background:#34373e;border-color:var(--sign);box-shadow:inset 0 0 0 1px var(--sign)}
+.mats .sep{flex:none;width:1px;margin:6px 2px;background:var(--line)}
+.sw.rroad{background:linear-gradient(90deg,var(--sign) 50%,transparent 0) 0 35%/8px 2px repeat-x,linear-gradient(#3b3e45 0 62%,#9bb0c4 62%);outline:1px solid #000}
+.mat .sw.rope{height:5px;background:repeating-linear-gradient(60deg,#e0bd84 0 3px,#9a7240 3px 6px)}
 .sw.road{background:linear-gradient(90deg,var(--sign) 50%,transparent 0) 0 50%/8px 2px repeat-x,#3b3e45;outline:1px solid #000}
 .sw.wood{background:#d39a5a;border:2px solid #6a3f1d}
 .sw.steel{background:linear-gradient(#eef5fb,#a3b8cc 55%,#3c4b5a)}
@@ -175,16 +212,22 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border
 #test .stopi,#test.stop .playi{display:none}
 #test.stop .stopi{display:block}
 #test.stop{background:var(--red);color:#fff}
-@media(max-width:820px){#dock{flex-wrap:wrap}.mats{flex-basis:100%}.mat{grid-template-columns:1fr;justify-items:center;row-gap:6px;padding:8px 4px;text-align:center;max-width:none}.mat .sw,.mat svg{grid-row:auto}.mat small{display:none}.acts{flex:1;justify-content:flex-end}.acts .ghost span{display:none}#test{flex:1;max-width:260px}}
+@media(max-width:1180px){#dock{flex-wrap:wrap}.mats{flex-basis:100%}.mat{max-width:none}.acts{flex:1;justify-content:flex-end}#test{flex:1;max-width:260px}}
+@media(max-width:820px){.mat{flex:0 0 80px;min-width:80px;min-height:54px}.mat span{font-size:13px}.mat small{display:none}.acts .ghost span{display:none}}
 </style>
 <footer id="dock">
   <div class="mats" role="toolbar" aria-label="Building tools">
-    <button class="mat" data-tool="road" aria-pressed="true"><i class="sw road"></i><span>Road</span><small data-info="road"></small></button>
-    <button class="mat" data-tool="wood" aria-pressed="false"><i class="sw wood"></i><span>Wood</span><small data-info="wood"></small></button>
-    <button class="mat" data-tool="steel" aria-pressed="false"><i class="sw steel"></i><span>Steel</span><small data-info="steel"></small></button>
-    <button class="mat" data-tool="cable" aria-pressed="false"><i class="sw cable"></i><span>Cable</span><small data-info="cable"></small></button>
-    <button class="mat" data-tool="hydro" aria-pressed="false" aria-label="Hydraulic piston"><i class="sw hydro"></i><span>Piston</span><small data-info="hydro"></small></button>
-    <button class="mat" data-tool="erase" aria-pressed="false"><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M4 15.5 13.5 6l9 9-5.5 5.5H9z" fill="#e5483b"/><path d="M4 15.5 13.5 6l9 9-5.5 5.5H9zM9 10.5l9 9M12 20.5h14" fill="none" stroke="#f3f0e7" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Delete</span><small>or right-click</small></button>
+    <button class="mat" data-tool="road" aria-pressed="true" title="Road (1)"><i class="sw road"></i><span>Road</span><small data-info="road"></small></button>
+    <button class="mat" data-tool="rroad" aria-pressed="false" aria-label="Reinforced road" title="Reinforced road (2)"><i class="sw rroad"></i><span>Reinforced</span><small data-info="rroad"></small></button>
+    <button class="mat" data-tool="wood" aria-pressed="false" title="Wood (3)"><i class="sw wood"></i><span>Wood</span><small data-info="wood"></small></button>
+    <button class="mat" data-tool="steel" aria-pressed="false" title="Steel (4)"><i class="sw steel"></i><span>Steel</span><small data-info="steel"></small></button>
+    <button class="mat" data-tool="rope" aria-pressed="false" title="Rope (5)"><i class="sw rope"></i><span>Rope</span><small data-info="rope"></small></button>
+    <button class="mat" data-tool="cable" aria-pressed="false" title="Cable (6)"><i class="sw cable"></i><span>Cable</span><small data-info="cable"></small></button>
+    <button class="mat" data-tool="spring" aria-pressed="false" title="Spring (7)"><svg viewBox="0 0 30 16" aria-hidden="true"><path d="M1 8h4l2.2-6 3.2 12 3.2-12 3.2 12 3.2-12 3.2 12L25 8h4" fill="none" stroke="#9ad94a" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg><span>Spring</span><small data-info="spring"></small></button>
+    <button class="mat" data-tool="hydro" aria-pressed="false" aria-label="Hydraulic piston" title="Hydraulic piston (8)"><i class="sw hydro"></i><span>Piston</span><small data-info="hydro"></small></button>
+    <i class="sep" aria-hidden="true"></i>
+    <button class="mat" data-tool="split" aria-pressed="false" aria-label="Split joints" title="Split a joint (9)"><svg viewBox="0 0 30 16" aria-hidden="true"><path d="M13.6 1.5a6.5 6.5 0 0 0 0 13z" fill="#f7f3e8" stroke="#202226" stroke-width="1.4"/><path d="M16.4 1.5a6.5 6.5 0 0 1 0 13z" fill="#f7f3e8" stroke="#202226" stroke-width="1.4"/><path d="M1 8h9M20 8h9" stroke="#ffc52e" stroke-width="2.4" stroke-linecap="round"/></svg><span>Split</span><small>joints</small></button>
+    <button class="mat" data-tool="erase" aria-pressed="false" title="Delete (X)"><svg viewBox="0 0 30 22" aria-hidden="true" style="height:18px"><path d="M4 15.5 13.5 6l9 9-5.5 5.5H9z" fill="#e5483b"/><path d="M4 15.5 13.5 6l9 9-5.5 5.5H9zM9 10.5l9 9M12 20.5h14" fill="none" stroke="#f3f0e7" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Delete</span><small>or right-click</small></button>
   </div>
   <div class="acts">
     <button id="undo" class="ghost" aria-label="Undo"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5 4 10l5 5M4 10h10a5.5 5.5 0 0 1 0 11h-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Undo</span></button>
@@ -195,9 +238,11 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border
 <script>
 /* Bridge Builder physics.
    XPBD "small steps" solver: pin-jointed beams with real axial forces,
-   tension-only cables, hydraulic pistons, beams that snap when overloaded,
-   soft-body vehicles whose wheels drive on road beams, and a tall ship that
-   needs the bridge out of its way. Units: metres, kg, N, seconds (y up). */
+   tension-only cables and ropes, springs, hydraulic pistons in up to three
+   phases, split joints, beams that snap when overloaded, soft-body vehicles
+   whose wheels drive on road beams, checkpoint gates where traffic waits for
+   the hydraulics, and a tall ship that needs the bridge out of its way.
+   Units: metres, kg, N, seconds (y up). */
 (function (root) {
   'use strict';
 
@@ -205,13 +250,18 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border
   var ROAD_HALF = 0.12;   // half thickness of the road deck and the ground skin (m)
   var GRID = 0.5;         // build grid (m)
   var PUSH = 1.6, PULL = 0.6, STROKE_TIME = 1.6;   // hydraulic stroke and its duration (s)
+  var PHASES = 3;         // hydraulic phases (piston groups)
 
+  /* damp scales the axial damping: springs keep most of their bounce. */
   var MATERIALS = {
-    road:  { key: 'road',  name: 'Road',      cost: 100, maxLen: 2.0, density: 60, compliance: 2.5e-7, strength: 32000, tensionOnly: false, drivable: true },
-    wood:  { key: 'wood',  name: 'Wood',      cost: 50,  maxLen: 2.5, density: 15, compliance: 5e-7,   strength: 18000, tensionOnly: false, drivable: false },
-    steel: { key: 'steel', name: 'Steel',     cost: 150, maxLen: 3.0, density: 30, compliance: 1.2e-7, strength: 55000, tensionOnly: false, drivable: false },
-    cable: { key: 'cable', name: 'Cable',     cost: 60,  maxLen: 10,  density: 4,  compliance: 2.5e-7, strength: 45000, tensionOnly: true,  drivable: false },
-    hydro: { key: 'hydro', name: 'Hydraulic', cost: 200, maxLen: 3.0, density: 40, compliance: 1.2e-7, strength: 50000, tensionOnly: false, drivable: false, piston: true }
+    road:   { key: 'road',   name: 'Road',            cost: 100, maxLen: 2.0, density: 60, compliance: 2.5e-7, strength: 32000, tensionOnly: false, drivable: true },
+    rroad:  { key: 'rroad',  name: 'Reinforced road', cost: 180, maxLen: 2.0, density: 80, compliance: 1.3e-7, strength: 64000, tensionOnly: false, drivable: true },
+    wood:   { key: 'wood',   name: 'Wood',            cost: 50,  maxLen: 2.5, density: 15, compliance: 5e-7,   strength: 18000, tensionOnly: false, drivable: false },
+    steel:  { key: 'steel',  name: 'Steel',           cost: 150, maxLen: 3.0, density: 30, compliance: 1.2e-7, strength: 55000, tensionOnly: false, drivable: false },
+    rope:   { key: 'rope',   name: 'Rope',            cost: 25,  maxLen: 10,  density: 2.5, compliance: 7e-7,  strength: 20000, tensionOnly: true,  drivable: false },
+    cable:  { key: 'cable',  name: 'Cable',           cost: 60,  maxLen: 10,  density: 4,  compliance: 2.5e-7, strength: 45000, tensionOnly: true,  drivable: false },
+    spring: { key: 'spring', name: 'Spring',          cost: 80,  maxLen: 2.5, density: 18, compliance: 3e-5,   strength: 30000, tensionOnly: false, drivable: false, spring: true, damp: 0.1 },
+    hydro:  { key: 'hydro',  name: 'Hydraulic',       cost: 200, maxLen: 3.0, density: 40, compliance: 1.2e-7, strength: 50000, tensionOnly: false, drivable: false, piston: true }
   };
 
   var VEHICLES = {
@@ -326,11 +376,24 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border
     this.broke = 0;
     this.firstBreak = null;
     this.finishX = level.right.edge + 3.5;
-    this.hyd = 0;            // hydraulic phase, 0 = as built, 1 = fully stroked
-    this.hydTarget = 0;
+    this.hyd = [0, 0, 0];        // each phase: 0 = as built, 1 = fully stroked
+    this.hydTarget = [0, 0, 0];
+    this.phases = [false, false, false];   // which phases have pistons
     this.pistons = [];
     this.ship = null;
+    this.cps = checkpoints(level);
+    this.cp = 0;             // next checkpoint
+    this.hold = null;        // traffic waiting at a checkpoint
     this.build(design);
+  }
+
+  /* Checkpoint gates, left to right. Reaching gate i works phase i (unless it says otherwise). */
+  function checkpoints(level) {
+    return (level.checkpoints || []).map(function (c, i) {
+      var o = typeof c === 'number' ? { x: c } : c;
+      var p = o.phase != null ? o.phase - 1 : i;
+      return { x: +o.x, phase: p < 0 ? 0 : p >= PHASES ? PHASES - 1 : p };
+    }).filter(function (c) { return isFinite(c.x); }).sort(function (a, b) { return a.x - b.x; });
   }
 
   World.prototype.addNode = function (x, y, m, kind) {
@@ -363,17 +426,35 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border
   };
 
   World.prototype.build = function (design) {
-    var lv = this.level, self = this, map = {};
+    var lv = this.level, self = this, map = {}, split = {};
     lv.anchors.forEach(function (a, i) { map['A' + i] = self.addNode(a[0], a[1], 0, 'anchor'); });
-    design.joints.forEach(function (j) { if (!map[j.id]) map[j.id] = self.addNode(j.x, j.y, 0, 'joint'); });
+    design.joints.forEach(function (j) {
+      if (map[j.id] || split[j.id]) return;
+      if (j.split) split[j.id] = j;            // every beam gets its own pin here
+      else map[j.id] = self.addNode(j.x, j.y, 0, 'joint');
+    });
+    var known = function (id) { return !!(map[id] || split[id]); };
+    var pos = function (id) { return split[id] || map[id]; };
+    /* A split joint comes apart into a left half and a right half: beams heading left
+       of it stay pinned together, and so do beams heading right (straight up or down counts as left). */
+    var halves = {};
+    var node = function (id, other) {
+      var j = split[id];
+      if (!j) return map[id];
+      var o = pos(other), side = o.x > j.x + 1e-9 ? 'r' : 'l';
+      var h = halves[id] || (halves[id] = {});
+      return h[side] || (h[side] = self.addNode(j.x, j.y, 0, 'split'));
+    };
     design.beams.forEach(function (d) {
-      var A = map[d.a], B = map[d.b];
-      if (!A || !B || A === B || !MATERIALS[d.mat]) return;
+      if (!known(d.a) || !known(d.b) || d.a === d.b || !MATERIALS[d.mat]) return;
+      var A = node(d.a, d.b), B = node(d.b, d.a);
       var b = self.addBeam(A, B, d.mat);
       b.ref = d.id;
       if (b.mat.piston) {
         b.mode = d.mode === 'pull' ? 'pull' : 'push';
         b.factor = b.mode === 'pull' ? PULL : PUSH;
+        b.grp = d.grp === 2 ? 1 : d.grp === 3 ? 2 : 0;
+        self.phases[b.grp] = true;
         self.pistons.push(b);
       }
       var m = MATERIALS[d.mat].density * b.rest;
@@ -407,7 +488,11 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border
 
     if (lv.boat) {
       var mast = lv.boat.mast || SHIP.mast;
-      this.ship = { z: SHIP.start, mast: mast, shapes: shipShapes(lv, mast), opened: false, closing: false, cleared: false, hit: false };
+      this.ship = {
+        z: lv.boat.start != null ? lv.boat.start : SHIP.start, mast: mast, shapes: shipShapes(lv, mast),
+        auto: lv.boat.auto !== false,       // false: the ship doesn't work the pistons for you
+        opened: false, closing: false, cleared: false, hit: false
+      };
     }
   };
 
@@ -479,6 +564,7 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border
       if (len < 1e-9) continue;
       dx /= len; dy /= len;
       var J = ((B.vx - A.vx) * dx + (B.vy - A.vy) * dy) * d / ws;
+      if (beams && c.mat.damp != null) J *= c.mat.damp;
       A.vx += A.w * J * dx; A.vy += A.w * J * dy;
       B.vx -= B.w * J * dx; B.vy -= B.w * J * dy;
     }
@@ -501,8 +587,32 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border
     this.events.push({ type: 'break', x: (A.x + B.x) / 2, y: (A.y + B.y) / 2, key: b.key });
   };
 
-  World.prototype.toggleHydraulics = function () {
-    if (this.pistons.length) this.hydTarget = this.hydTarget > 0.5 ? 0 : 1;
+  /* Work one phase of pistons (0-2), or every phase together when g is left out. */
+  World.prototype.toggleHydraulics = function (g) {
+    if (!this.pistons.length) return;
+    if (g == null) {
+      var up = this.hydTarget.some(function (v, k) { return v > 0.5 && this.phases[k]; }, this);
+      this.setHydraulics(up ? 0 : 1);
+      return;
+    }
+    if (!this.phases[g]) return;
+    this.hydTarget[g] = this.hydTarget[g] > 0.5 ? 0 : 1;
+    this.events.push({ type: 'lift', phase: g, up: this.hydTarget[g] > 0.5 });
+  };
+
+  World.prototype.setHydraulics = function (v) {
+    var changed = false;
+    for (var g = 0; g < PHASES; g++) {
+      if (!this.phases[g] || this.hydTarget[g] === v) continue;
+      this.hydTarget[g] = v; changed = true;
+    }
+    if (changed) this.events.push({ type: 'lift', phase: -1, up: v > 0.5 });
+  };
+
+  World.prototype.hydMoving = function (g) {
+    if (g != null) return this.hyd[g] !== this.hydTarget[g];
+    for (var k = 0; k < PHASES; k++) if (this.hyd[k] !== this.hydTarget[k]) return true;
+    return false;
   };
 
   World.prototype.substep = function (h) {
@@ -510,14 +620,17 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border
     var h2 = h * h, i, n, b, A, B, dx, dy, len, ws, C, dl, nx, ny;
     var r = Math.min(1, this.time / 0.6), gBridge = G * r * r * (3 - 2 * r);
 
-    if (this.pistons.length && this.hyd !== this.hydTarget) {
-      var step = h / STROKE_TIME;
-      this.hyd = this.hydTarget > this.hyd ? Math.min(this.hydTarget, this.hyd + step) : Math.max(this.hydTarget, this.hyd - step);
-      var e = smooth(this.hyd);
+    if (this.pistons.length && this.hydMoving()) {
+      var step = h / STROKE_TIME, e = [0, 0, 0];
+      for (var g = 0; g < PHASES; g++) {
+        var at = this.hyd[g], to = this.hydTarget[g];
+        if (at !== to) this.hyd[g] = to > at ? Math.min(to, at + step) : Math.max(to, at - step);
+        e[g] = smooth(this.hyd[g]);
+      }
       for (i = 0; i < this.pistons.length; i++) {
         b = this.pistons[i];
         if (b.broken) continue;
-        b.rest = b.base * (1 + (b.factor - 1) * e);
+        b.rest = b.base * (1 + (b.factor - 1) * e[b.grp]);
         b.comp = b.mat.compliance * b.rest;
       }
     }
@@ -619,13 +732,41 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border
     var s = this.ship;
     if (!s) return;
     if (!s.hit && this.time > 0.3) s.z -= SHIP.speed * dt;
-    if (!s.opened && s.z < SHIP.openAt) { s.opened = true; if (this.pistons.length) this.hydTarget = 1; }
-    if (!s.closing && s.z < SHIP.closeAt) { s.closing = true; if (this.pistons.length) this.hydTarget = 0; }
-    if (s.closing && this.hyd < 0.01) s.cleared = true;
+    if (!s.opened && s.z < SHIP.openAt) { s.opened = true; if (s.auto) this.setHydraulics(1); }
+    if (!s.closing && s.z < SHIP.closeAt) { s.closing = true; if (s.auto) this.setHydraulics(0); }
+    if (s.closing && (!s.auto || Math.max.apply(null, this.hyd) < 0.01)) s.cleared = true;
     if (!s.hit && Math.abs(s.z) < SHIP.len / 2 && this.shipHit()) {
       s.hit = true;
       this.events.push({ type: 'ship', x: s.shapes.x, y: s.shapes.y + 2 });
       this.fail('ship');
+    }
+  };
+
+  /* Traffic stops at each checkpoint gate. Once the leading vehicle has pulled up,
+     that gate's phase of pistons works; traffic moves on when they finish. */
+  World.prototype.updateCheckpoint = function (front, speed) {
+    var t = this.time, h = this.hold;
+    if (!h) {
+      var c = this.cps[this.cp];
+      if (c && this.status === 'running' && front >= c.x - 0.6) {
+        this.hold = { c: c, i: this.cp, t0: t, fired: -1 };
+        this.events.push({ type: 'checkpoint', i: this.cp, x: c.x });
+      }
+      return;
+    }
+    var g = h.c.phase, live = this.phases[g];
+    if (h.fired < 0) {
+      if (speed < 0.25 || t - h.t0 > 2) {
+        h.fired = t;
+        if (live) this.toggleHydraulics(g);
+      }
+      return;
+    }
+    if (live && this.hyd[g] !== this.hydTarget[g]) return;
+    if (t - h.fired > (live ? STROKE_TIME + 0.35 : 0.6)) {
+      this.hold = null;
+      this.cp++;
+      this.events.push({ type: 'go', i: h.i });
     }
   };
 
@@ -641,7 +782,13 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border
         if (p.x > maxX) maxX = p.x;
         if (p.y < minY) minY = p.y;
       }
-      v.driving = t > 0.8 && green;
+      if (i === 0 && this.cps.length) {
+        var sp = 0, W = v.spec.wheelX;
+        for (j = 0; j < v.wheels.length; j++) sp += v.wheels[j].vx / v.wheels.length;
+        // the front bumper sits this far ahead of the front wheel
+        this.updateCheckpoint(maxX + v.spec.length / 2 - (W[W.length - 1] - W[0]) / 2, Math.abs(sp));
+      }
+      v.driving = t > 0.8 && green && !this.hold;
       if (minY < lv.water + 0.1 && !v.splashed) {
         v.splashed = true;
         if (this.status === 'running') this.fail('splash', v);
@@ -652,10 +799,10 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border
       if (v.driving && !v.done) {
         if (maxX > v.best + 0.25) { v.best = maxX; v.bestTime = t; }
         else if (t - v.bestTime > 4) this.fail('stuck', v);
-      }
+      } else v.bestTime = t;     // waiting is not being stuck
     }
     if (all && this.status === 'running') { this.status = 'success'; this.endTime = t; }
-    if (t > 75) this.fail('timeout');
+    if (t > 90) this.fail('timeout');
   };
 
   World.prototype.step = function (dt) {
@@ -668,14 +815,18 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border
 
   var api = {
     World: World, MATERIALS: MATERIALS, VEHICLES: VEHICLES, SHIP: SHIP, GRID: GRID, ROAD_HALF: ROAD_HALF, G: G,
-    PUSH: PUSH, PULL: PULL, jointPos: jointPos, beamLength: beamLength, designCost: designCost, shipShapes: shipShapes, dist: dist
+    PUSH: PUSH, PULL: PULL, PHASES: PHASES, STROKE_TIME: STROKE_TIME, checkpoints: checkpoints,
+    jointPos: jointPos, beamLength: beamLength, designCost: designCost, shipShapes: shipShapes, dist: dist
   };
   root.BridgePhysics = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
 <script>
-/* Bridge Builder levels. Coordinates in metres, y up. Anchors are the fixed red bolts. */
+/* Bridge Builder levels. Coordinates in metres, y up. Anchors are the fixed red bolts.
+   par is the challenge price for the third star. mats limits the materials a level allows.
+   checkpoints are x positions where traffic stops while a phase of pistons works.
+   boat.start puts the ship somewhere else on the river; boat.auto false means it won't work your pistons. */
 (function (root) {
   'use strict';
   var LEVELS = [
@@ -684,28 +835,28 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border
       hint: 'Drag from a red anchor to lay road all the way across. A flat road sags and snaps, so brace it with triangles underneath.',
       left: { edge: -4, top: 0 }, right: { edge: 4, top: 0 }, water: -5,
       anchors: [[-4, 0], [4, 0], [-4, -2], [4, -2]],
-      budget: 2250, vehicles: ['car']
+      budget: 2250, par: 1850, vehicles: ['car']
     },
     {
       id: 'ravine', name: 'Wide Ravine',
       hint: 'A longer gap and a tighter budget. Deeper triangles carry more load for the same wood.',
       left: { edge: -6, top: 0 }, right: { edge: 6, top: 0 }, water: -6,
       anchors: [[-6, 0], [6, 0], [-6, -2], [6, -2], [-6, -4], [6, -4]],
-      budget: 3500, vehicles: ['car']
+      budget: 3500, par: 2900, vehicles: ['car']
     },
     {
       id: 'hauler', name: 'Heavy Hauler',
       hint: 'This truck weighs over three times as much as the car. Steel costs more but holds far more, so use it where the stress runs red.',
       left: { edge: -5, top: 0 }, right: { edge: 5, top: 0 }, water: -6,
       anchors: [[-5, 0], [5, 0], [-5, -2], [5, -2], [-5, -4], [5, -4]],
-      budget: 4500, vehicles: ['truck']
+      budget: 4500, par: 3750, vehicles: ['truck']
     },
     {
       id: 'hill', name: 'Up the Hill',
       hint: 'The far side sits 2 m higher. Climb in small steps and keep the slope gentle.',
       left: { edge: -6, top: -1 }, right: { edge: 6, top: 1 }, water: -6,
       anchors: [[-6, -1], [6, 1], [-6, -3], [6, -1]],
-      budget: 3750, vehicles: ['car']
+      budget: 3750, par: 3200, vehicles: ['car']
     },
     {
       id: 'island', name: 'Island Hop',
@@ -713,7 +864,7 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border
       left: { edge: -9, top: 0 }, right: { edge: 9, top: 0 }, water: -6,
       pillars: [{ x: 0, hw: 1, top: -2 }],
       anchors: [[-9, 0], [9, 0], [-9, -2], [9, -2], [-1, -2], [1, -2]],
-      budget: 5000, vehicles: ['car']
+      budget: 5000, par: 4300, vehicles: ['car']
     },
     {
       id: 'school', name: 'School Run',
@@ -721,28 +872,28 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border
       left: { edge: -7, top: 0 }, right: { edge: 7, top: 0 }, water: -6,
       pillars: [{ x: 0, hw: 1, top: -3 }],
       anchors: [[-7, 0], [7, 0], [-7, -2], [7, -2], [-1, -3], [1, -3]],
-      budget: 7000, vehicles: ['car', 'bus']
+      budget: 7000, par: 6250, vehicles: ['car', 'bus']
     },
     {
       id: 'jump', name: 'Jump!',
       hint: 'There’s no money for a whole bridge. The motorcycle is fast, so build a ramp and let it fly across.',
       left: { edge: -6, top: 1 }, right: { edge: 6, top: -1 }, water: -6,
       anchors: [[-6, 1], [6, -1], [-6, -1], [-6, -3], [6, -3]],
-      budget: 2250, vehicles: ['moto']
+      budget: 2250, par: 1950, vehicles: ['moto']
     },
     {
       id: 'draw', name: 'Drawbridge',
       hint: 'A tall ship is coming down the river. Hydraulic pistons push when it gets close and pull back once it has passed, so build halves that swing up out of its way.',
       left: { edge: -4, top: 0 }, right: { edge: 4, top: 0 }, water: -5,
       anchors: [[-4, 0], [4, 0], [-4, -2], [4, -2], [-4, -4], [4, -4]],
-      budget: 5000, vehicles: ['car'], boat: { mast: 5.8 }
+      budget: 5000, par: 4600, vehicles: ['car'], boat: { mast: 5.8 }
     },
     {
       id: 'quarry', name: 'Rock Quarry',
       hint: 'Six tonnes of rock in one truck. Go deep, go steel, and use every anchor you have.',
       left: { edge: -5, top: 0 }, right: { edge: 5, top: 0 }, water: -6,
       anchors: [[-5, 0], [5, 0], [-5, -2], [5, -2], [-5, -4], [5, -4]],
-      budget: 7500, vehicles: ['dump']
+      budget: 7500, par: 6550, vehicles: ['dump']
     },
     {
       id: 'gap', name: 'The Big Gap',
@@ -750,7 +901,7 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border
       left: { edge: -11, top: 0 }, right: { edge: 11, top: 0 }, water: -7,
       towers: [{ x: -12, top: 6 }, { x: 12, top: 6 }],
       anchors: [[-11, 0], [11, 0], [-11, -2], [11, -2], [-12, 6], [12, 6]],
-      budget: 9500, vehicles: ['car']
+      budget: 9500, par: 8150, vehicles: ['car']
     },
     {
       id: 'convoy', name: 'Convoy',
@@ -759,11 +910,41 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border
       pillars: [{ x: 0, hw: 1, top: -3 }],
       towers: [{ x: -10, top: 6 }, { x: 10, top: 6 }],
       anchors: [[-9, 0], [9, 0], [-9, -2], [9, -2], [-1, -3], [1, -3], [-10, 6], [10, 6]],
-      budget: 12000, vehicles: ['car', 'bus', 'truck']
+      budget: 12000, par: 10800, vehicles: ['car', 'bus', 'truck']
+    },
+    {
+      id: 'rope', name: 'Rope Bridge',
+      hint: 'Rope is cheap and long, but it can only pull and it snaps under big loads. String a rope between the towers and hang the road from it, like a real suspension bridge.',
+      left: { edge: -8, top: 0 }, right: { edge: 8, top: 0 }, water: -7,
+      towers: [{ x: -9, top: 5 }, { x: 9, top: 5 }],
+      anchors: [[-8, 0], [8, 0], [-8, -2], [8, -2], [-9, 5], [9, 5]],
+      budget: 3000, par: 2450, vehicles: ['moto', 'car'], mats: ['road', 'wood', 'rope']
+    },
+    {
+      id: 'twin', name: 'Twin Leaf',
+      hint: 'Two halves that meet in the middle. Pick the Split tool and tap the middle joint, so the halves can part for the ship and then meet again flush for the car.',
+      left: { edge: -5, top: 0 }, right: { edge: 5, top: 0 }, water: -5,
+      anchors: [[-5, 0], [5, 0], [-5, -2], [5, -2], [-5, -4], [5, -4]],
+      budget: 4500, par: 3700, vehicles: ['car'], boat: { mast: 5.8 }
+    },
+    {
+      id: 'heavy', name: 'Heavy Load',
+      hint: 'The river is too shallow for a deep truss, so hang the road from the towers. Plain road crumples under a dump truck. Reinforced road costs more, but it holds twice as much.',
+      left: { edge: -7, top: 0 }, right: { edge: 7, top: 0 }, water: -2,
+      towers: [{ x: -8, top: 6 }, { x: 8, top: 6 }],
+      anchors: [[-7, 0], [7, 0], [-7, -1.5], [7, -1.5], [-8, 6], [8, 6], [-8, 3], [8, 3]],
+      budget: 8500, par: 7500, vehicles: ['truck', 'dump']
+    },
+    {
+      id: 'lower', name: 'Lower the Bridge',
+      hint: 'A ship is moored right where the bridge goes, and it sails off when you press Test. Build the bridge raised so it misses the ship. The car stops at the checkpoint flag, and that is when phase 1 pistons work, so use them to lower the bridge. Try pull pistons from the cliff.',
+      left: { edge: -4, top: 0 }, right: { edge: 4, top: 0 }, water: -5,
+      anchors: [[-4, 0], [4, 0], [-4, -1.5], [4, -1.5], [-4, -3], [4, -3]],
+      budget: 4000, par: 3200, vehicles: ['car'], boat: { mast: 5.8, start: 0, auto: false }, checkpoints: [-4.5]
     },
     {
       id: 'sandbox', name: 'Sandbox',
-      hint: 'No budget, no rules. Build something wild for the car and the truck. Press Lift while testing to work any hydraulics.',
+      hint: 'No budget, no rules. Build something wild for the car and the truck. Every material is here. Press Lift while testing to work the pistons, one phase at a time if you like.',
       left: { edge: -8, top: 0 }, right: { edge: 8, top: 0 }, water: -7,
       towers: [{ x: -9, top: 5 }, { x: 9, top: 5 }],
       anchors: [[-8, 0], [8, 0], [-8, -2], [8, -2], [-8, -4], [8, -4], [-9, 5], [9, 5]],
@@ -803,13 +984,26 @@ const NIGHT = {
 };
 const PAINT = '#ffc52e', RED = '#e5483b', GREEN = '#43d675';
 const STYLE = {
-  road:  { fill: '#3b3e45', edge: '#17191c', lite: '#5d626b', w: 0.26 },
-  wood:  { fill: '#d39a5a', edge: '#6a3f1d', lite: '#f3c48d', w: 0.16 },
-  steel: { fill: '#a3b8cc', edge: '#3c4b5a', lite: '#eef5fb', w: 0.15 },
-  cable: { fill: '#26292e', edge: '#26292e', lite: '#26292e', w: 0.055 },
-  hydro: { fill: '#c9452e', edge: '#4a1a10', lite: '#f19a86', w: 0.22, rod: '#dfe6ee' }
+  road:   { fill: '#3b3e45', edge: '#17191c', lite: '#5d626b', w: 0.26 },
+  rroad:  { fill: '#34373e', edge: '#121417', lite: '#5d626b', w: 0.3, under: '#9bb0c4' },
+  wood:   { fill: '#d39a5a', edge: '#6a3f1d', lite: '#f3c48d', w: 0.16 },
+  steel:  { fill: '#a3b8cc', edge: '#3c4b5a', lite: '#eef5fb', w: 0.15 },
+  rope:   { fill: '#c9a46a', edge: '#6b4a22', lite: '#ecd3a2', w: 0.07 },
+  cable:  { fill: '#26292e', edge: '#26292e', lite: '#26292e', w: 0.055 },
+  spring: { fill: '#9ad94a', edge: '#2f4a12', lite: '#d4f5a8', w: 0.2 },
+  hydro:  { fill: '#c9452e', edge: '#4a1a10', lite: '#f19a86', w: 0.22, rod: '#dfe6ee' }
 };
-const TOOLS = ['road', 'wood', 'steel', 'cable', 'hydro', 'erase'];
+const MATS = ['road', 'rroad', 'wood', 'steel', 'rope', 'cable', 'spring', 'hydro'];
+const TOOLS = MATS.concat(['split', 'erase']);
+const PHASE_COL = ['#d0452e', '#2f7fe0', '#a05ad8'];     // piston phases 1-3
+const TIPS = {
+  rroad: 'Reinforced road: drivable like road, twice as strong, and pricier.',
+  rope: 'Rope is cheap and reaches far, but it only pulls and snaps sooner than cable.',
+  cable: 'Cable only pulls. It goes slack instead of pushing.',
+  spring: 'Springs squash and stretch, then bounce back. Good for soaking up bumps.',
+  hydro: 'Pistons push out when they work. Tap one to make it pull, or to put it in phase 2 or 3.',
+  split: 'Tap a joint to split it. The beams to its left and right come apart there. Tap again to join.'
+};
 const VEH_KEYS = ['car', 'truck', 'bus', 'moto', 'dump'];
 const DEPTH = 24;   // how far the camera sits from the bridge, for the ship's perspective (m)
 
@@ -817,9 +1011,9 @@ const S = {
   li: 0, L: LEVELS[0], cid: null, design: { joints: [], beams: [] }, jm: new Map(), nid: 1,
   tool: 'road', mode: 'build', world: null, acc: 0,
   hist: [], fut: [], hover: null, drag: null, erasing: 0,
-  stress: false, slow: false, sound: true,
-  save: { li: 0, cid: null, done: {}, designs: {}, custom: [], sound: true },
-  parts: [], shake: 0, endAt: 0, shown: false,
+  stress: false, slow: false, paused: false, sound: true, mirror: false,
+  save: { li: 0, cid: null, done: {}, stars: {}, designs: {}, custom: [], sound: true, mirror: false },
+  parts: [], shake: 0, endAt: 0, shown: false, snap: null, pop: null, cpFlash: [],
   v: { s: 30, ox: 0, oy: 0, w: 1, h: 1, dpr: 1 }, base: null, scene: null, night: false,
   ptrs: new Map(), gesture: null, edit: null
 };
@@ -866,21 +1060,28 @@ function readSave() {
   catch (e) { return null; }
 }
 function writeSave() { try { localStorage.setItem(KEY, JSON.stringify(S.save)); } catch (e) { /* storage unavailable */ } }
+const allowed = (L, k) => !!M[k] && (!L.mats || L.mats.includes(k));
 function cleanDesign(d, L) {
   if (!d || !Array.isArray(d.joints) || !Array.isArray(d.beams)) return null;
   const joints = d.joints
     .filter(j => j && /^J\d+$/.test(j.id) && isFinite(j.x) && isFinite(j.y))
-    .map(j => ({ id: j.id, x: +j.x, y: +j.y }));
+    .map(j => { const o = { id: j.id, x: +j.x, y: +j.y }; if (j.split) o.split = true; return o; });
   const ids = new Set(joints.map(j => j.id));
   L.anchors.forEach((a, i) => ids.add('A' + i));
   const beams = d.beams
-    .filter(b => b && /^B\d+$/.test(b.id) && ids.has(b.a) && ids.has(b.b) && b.a !== b.b && M[b.mat])
-    .map(b => { const o = { id: b.id, a: b.a, b: b.b, mat: b.mat }; if (b.mat === 'hydro' && b.mode === 'pull') o.mode = 'pull'; return o; });
-  return { joints, beams };
+    .filter(b => b && /^B\d+$/.test(b.id) && ids.has(b.a) && ids.has(b.b) && b.a !== b.b && allowed(L, b.mat))
+    .map(b => {
+      const o = { id: b.id, a: b.a, b: b.b, mat: b.mat };
+      if (b.mat === 'hydro') { if (b.mode === 'pull') o.mode = 'pull'; if (b.grp === 2 || b.grp === 3) o.grp = b.grp; }
+      return o;
+    });
+  const used = new Set();
+  beams.forEach(b => { used.add(b.a); used.add(b.b); });
+  return { joints: joints.filter(j => used.has(j.id)), beams };
 }
 
 /* ---------- levels you make ---------- */
-const newParams = () => ({ name: '', gap: 12, lh: 0, rh: 0, depth: 6, budget: null, veh: ['car'], ship: false, anchors: [], pillars: [], towers: [] });
+const newParams = () => ({ name: '', gap: 12, lh: 0, rh: 0, depth: 6, budget: null, veh: ['car'], ship: false, anchors: [], pillars: [], towers: [], cps: [], mats: null });
 function cleanParams(p) {
   if (!p || typeof p !== 'object') return null;
   const num = (v, a, b, d) => { v = +v; return isFinite(v) ? clamp(v, a, b) : d; };
@@ -888,6 +1089,10 @@ function cleanParams(p) {
     ? arr.filter(q => Array.isArray(q) && isFinite(q[0]) && isFinite(q[1])).slice(0, max).map(q => [snap(clamp(+q[0], -40, 40)), snap(clamp(+q[1], -20, 20))])
     : [];
   const veh = Array.isArray(p.veh) ? p.veh.filter(k => VEH_KEYS.includes(k)).slice(0, 4) : [];
+  let mats = Array.isArray(p.mats) ? MATS.filter(k => p.mats.includes(k)) : null;
+  if (mats && !mats.includes('road') && !mats.includes('rroad')) mats.unshift('road');
+  if (mats && mats.length === MATS.length) mats = null;
+  const cps = Array.isArray(p.cps) ? [...new Set(p.cps.filter(x => isFinite(x)).map(x => snap(clamp(+x, -40, 40))))].sort((a, b) => a - b).slice(0, 3) : [];
   return {
     name: String(p.name == null ? '' : p.name).slice(0, 30),
     gap: Math.round(num(p.gap, 4, 30, 12)),
@@ -896,7 +1101,7 @@ function cleanParams(p) {
     budget: p.budget == null || p.budget === '' ? null : Math.round(num(p.budget, 0, 1e6, 5000)),
     veh: veh.length ? veh : ['car'],
     ship: !!p.ship,
-    anchors: pts(p.anchors, 40), pillars: pts(p.pillars, 4), towers: pts(p.towers, 4)
+    anchors: pts(p.anchors, 40), pillars: pts(p.pillars, 4), towers: pts(p.towers, 4), cps, mats
   };
 }
 function compileLevel(p, id) {
@@ -919,6 +1124,9 @@ function compileLevel(p, id) {
     budget: p.budget == null ? Infinity : p.budget, vehicles: p.veh.slice()
   };
   if (p.ship) L.boat = { mast: Math.max(5.2, Math.max(p.lh, p.rh) + 0.8 - water) };
+  const cps = (p.cps || []).filter(x => x >= le - 6 && x <= re + 2.5);
+  if (cps.length) L.checkpoints = cps;
+  if (p.mats) L.mats = p.mats.slice();
   return L;
 }
 const b64e = s => { let bin = ''; new TextEncoder().encode(s).forEach(b => { bin += String.fromCharCode(b); }); return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
@@ -943,10 +1151,12 @@ function reindex() {
 }
 function commit() {
   S.save.designs[S.L.id] = S.design;
+  S.snap = null;
   writeSave();
   reindex();
   refreshBudget();
   refreshButtons();
+  if (S.pop) syncPop();
 }
 function change(fn, push = true) {
   if (push) {
@@ -1056,11 +1266,48 @@ function endPoint(from, wx, wy) {
   if (blocked(x, y)) return { ok: false, x, y, len, why: 'Joints can’t go inside rock, water or off the map' };
   return { ok: true, x, y, len, joint: null, clamped };
 }
+/* ---------- mirror: whatever you build on one side appears on the other ---------- */
+const axis = () => (S.L.left.edge + S.L.right.edge) / 2;
+const onGrid = v => Math.abs(v / GRID - Math.round(v / GRID)) < 1e-6;
+function jp(id) {
+  if (id[0] === 'A') { const a = S.L.anchors[+id.slice(1)]; return a ? { x: a[0], y: a[1], anchor: true } : null; }
+  return S.design.joints.find(j => j.id === id) || null;
+}
+function findJoint(x, y) {
+  const i = S.L.anchors.findIndex(a => Math.abs(a[0] - x) < 1e-6 && Math.abs(a[1] - y) < 1e-6);
+  if (i >= 0) return 'A' + i;
+  const j = S.design.joints.find(q => Math.abs(q.x - x) < 1e-6 && Math.abs(q.y - y) < 1e-6);
+  return j ? j.id : null;
+}
+const mirrorJoint = id => { const J = jp(id); return J ? findJoint(2 * axis() - J.x, J.y) : null; };
+/* Adds the mirror image of beam a-b, making joints as needed. Returns false when it can't. */
+function mirrorBeam(a, b, mat, extra) {
+  const A = jp(a), B = jp(b), ax = axis();
+  if (!A || !B) return false;
+  const pa = [2 * ax - A.x, A.y], pb = [2 * ax - B.x, B.y];
+  if (same(pa, [A.x, A.y]) && same(pb, [B.x, B.y])) return false;     // it sits on the middle line
+  if (same(pa, [B.x, B.y]) && same(pb, [A.x, A.y])) return false;     // it is its own mirror image
+  const bnd = bounds(S.L), ok = q => onGrid(q[0]) && onGrid(q[1]) && !blocked(q[0], q[1], bnd);
+  let ma = findJoint(...pa), mb = findJoint(...pb);
+  if ((!ma && !ok(pa)) || (!mb && !ok(pb))) return false;
+  if (ma && mb && (ma === mb || hasBeam(ma, mb))) return false;
+  if (!ma) { ma = 'J' + S.nid++; S.design.joints.push({ id: ma, x: pa[0], y: pa[1] }); }
+  if (!mb) { mb = 'J' + S.nid++; S.design.joints.push({ id: mb, x: pb[0], y: pb[1] }); }
+  S.design.beams.push(Object.assign({ id: 'B' + S.nid++, a: ma, b: mb, mat }, extra || {}));
+  return true;
+}
+function mirrorOf(b) {
+  const ma = mirrorJoint(b.a), mb = mirrorJoint(b.b);
+  if (!ma || !mb) return null;
+  return S.design.beams.find(q => q !== b && ((q.a === ma && q.b === mb) || (q.a === mb && q.b === ma))) || null;
+}
+
 function placeBeam(from, end) {
   change(() => {
     let to = end.joint;
     if (!to) { to = 'J' + S.nid++; S.design.joints.push({ id: to, x: end.x, y: end.y }); }
     S.design.beams.push({ id: 'B' + S.nid++, a: from, b: to, mat: S.tool });
+    if (S.mirror) mirrorBeam(from, to, S.tool);
   });
   sfx('place');
 }
@@ -1073,31 +1320,103 @@ function hitSomething(x, y) { const j = pickJoint(x, y); return (j && j[0] === '
 function eraseAt(x, y) {
   const j = pickJoint(x, y);
   if (j && j[0] === 'J') {
-    change(() => { S.design.beams = S.design.beams.filter(b => b.a !== j && b.b !== j); dropOrphans(); }, S.erasing === 1);
+    const m = S.mirror ? mirrorJoint(j) : null, gone = new Set([j]);
+    if (m && m[0] === 'J') gone.add(m);
+    change(() => { S.design.beams = S.design.beams.filter(b => !gone.has(b.a) && !gone.has(b.b)); dropOrphans(); }, S.erasing === 1);
   } else {
     const b = pickBeam(x, y);
     if (!b) return;
-    change(() => { S.design.beams = S.design.beams.filter(q => q.id !== b); dropOrphans(); }, S.erasing === 1);
+    const m = S.mirror ? mirrorOf(beamById(b)) : null;
+    change(() => { S.design.beams = S.design.beams.filter(q => q.id !== b && q !== m); dropOrphans(); }, S.erasing === 1);
   }
   S.erasing = 2;
   sfx('erase');
 }
-function togglePiston(id) {
-  let mode;
+function toggleSplit(id) {
+  if (!id) return;
+  if (id[0] !== 'J') { toast('Anchors are bolted down, so there is nothing to split'); return; }
+  let on = false;
   change(() => {
-    const b = beamById(id);
-    if (b.mode === 'pull') delete b.mode; else b.mode = 'pull';
-    mode = b.mode || 'push';
+    const j = jp(id);
+    on = !j.split;
+    const set = q => { if (on) q.split = true; else delete q.split; };
+    set(j);
+    const m = S.mirror ? mirrorJoint(id) : null;
+    if (m && m !== id && m[0] === 'J') set(jp(m));
   });
-  toast(mode === 'pull' ? 'This piston now pulls in when it works' : 'This piston now pushes out when it works');
+  toast(on ? 'Split! The beams to the left and the right of this joint can come apart now.' : 'Joined back together');
   sfx('place');
 }
+
+/* ---------- piston settings: push or pull, and which phase ---------- */
+function openPop(id) {
+  if (!beamById(id)) return;
+  S.pop = id; S.drag = null;
+  show('pop');
+  syncPop();
+  placePop();
+}
+function closePop() {
+  if (!S.pop) return;
+  S.pop = null;
+  if ($('pop').contains(document.activeElement)) document.activeElement.blur();
+  hide('pop');
+}
+function syncPop() {
+  const b = S.pop && beamById(S.pop);
+  if (!b || S.mode !== 'build') { closePop(); return; }
+  const mode = b.mode || 'push', grp = b.grp || 1, L = S.L;
+  document.querySelectorAll('#popMode button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.mode === mode)));
+  document.querySelectorAll('#popGrp button').forEach(x => {
+    x.setAttribute('aria-pressed', String(+x.dataset.grp === grp));
+    x.querySelector('.dot').style.background = PHASE_COL[+x.dataset.grp - 1];
+  });
+  const cps = P.checkpoints(L), at = cps.findIndex(c => c.phase === grp - 1);
+  $('popTip').textContent =
+    (mode === 'pull' ? 'Pulls in to 0.6× its length' : 'Pushes out to 1.6× its length') + ' when phase ' + grp + ' works. ' +
+    (L.boat && L.boat.auto !== false ? 'Here the ship works every phase as it comes and goes.'
+      : at >= 0 ? 'That happens when traffic stops at checkpoint ' + (at + 1) + '.'
+      : 'While testing, press Lift ' + grp + ' or the ' + grp + ' key.');
+}
+function placePop() {
+  const b = S.pop && beamById(S.pop);
+  if (!b) return;
+  const A = S.jm.get(b.a), B = S.jm.get(b.b), el = $('pop');
+  if (!A || !B) return;
+  const mx = sx((A.x + B.x) / 2), my = sy((A.y + B.y) / 2), w = el.offsetWidth || 260, h = el.offsetHeight || 220;
+  let x = mx + 26, y = my - h / 2;
+  if (x + w > S.v.w - 8) x = mx - 26 - w;
+  el.style.left = clamp(x, 8, Math.max(8, S.v.w - w - 8)) + 'px';
+  el.style.top = clamp(y, 8, Math.max(8, S.v.h - h - 8)) + 'px';
+}
+function setPiston(patch) {
+  if (!S.pop) return;
+  change(() => {
+    const b = beamById(S.pop);
+    if (!b) return;
+    if (patch.mode) { if (patch.mode === 'pull') b.mode = 'pull'; else delete b.mode; }
+    if (patch.grp) { if (patch.grp > 1) b.grp = patch.grp; else delete b.grp; }
+    const m = S.mirror ? mirrorOf(b) : null;
+    if (m && m.mat === 'hydro') { if (b.mode) m.mode = b.mode; else delete m.mode; if (b.grp) m.grp = b.grp; else delete m.grp; }
+  });
+  sfx('place');
+}
+
+const tipped = new Set();
 function setTool(t) {
   if (!TOOLS.includes(t) || S.mode !== 'build') return;
+  if (MATS.includes(t) && !allowed(S.L, t)) { toast(M[t].name + ' isn’t allowed on this level'); return; }
   S.tool = t;
   S.drag = null;
+  closePop();
   refreshButtons();
-  if (t === 'hydro') toast('Pistons push out when they work. Tap a piston to make it pull instead.');
+  if (TIPS[t] && !tipped.has(t)) { tipped.add(t); toast(TIPS[t]); }
+}
+function toggleMirror() {
+  if (S.mode !== 'build') return;
+  S.mirror = !S.mirror; S.save.mirror = S.mirror; writeSave();
+  refreshButtons();
+  toast(S.mirror ? 'Mirror on: what you build on one side appears on the other' : 'Mirror off');
 }
 
 /* ---------- levels ---------- */
@@ -1106,7 +1425,8 @@ function loadLevel(L, card = true) {
   S.mode = 'build'; S.edit = null; hide('editor');
   S.L = L;
   S.design = cleanDesign(S.save.designs[L.id], L) || { joints: [], beams: [] };
-  S.hist = []; S.fut = []; S.drag = null; S.hover = null; S.tool = 'road';
+  S.hist = []; S.fut = []; S.drag = null; S.hover = null; S.tool = 'road'; S.snap = null;
+  closePop();
   reindex();
   fit();
   writeSave();
@@ -1128,6 +1448,19 @@ function setCustom(id, card = true) {
   S.cid = id; S.save.cid = id;
   loadLevel(compileLevel(c.p, id), card);
 }
+/* ---------- stars: get across, nothing snaps, come in under the challenge price ---------- */
+const STAR = { clear: 1, safe: 2, cheap: 4 };
+function goalsOf(L) {
+  if (L.budget === Infinity && !L.custom) return [];          // the sandbox has no goals
+  const list = L.vehicles || ['car'], g = [['clear', 'Get ' + (list.length > 1 ? 'every vehicle' : 'the ' + vehName(list[0]).toLowerCase()) + ' across' + (L.budget === Infinity ? '' : ' under budget')], ['safe', 'Don’t let a single beam snap']];
+  if (L.par != null && L.budget !== Infinity) g.push(['cheap', 'Spend ' + money(L.par) + ' or less']);
+  return g;
+}
+const starsOf = id => (S.save.stars[id] | 0) | (S.save.done[id] != null ? STAR.clear : 0);
+function starText(L, have) {
+  const g = goalsOf(L);
+  return g.map(([k]) => have & STAR[k] ? '★' : '☆').join('');
+}
 function showHint() {
   const L = S.L, best = S.save.done[L.id];
   $('cardNo').textContent = L.custom ? 'A level you made' : 'Level ' + (S.li + 1) + ' of ' + LEVELS.length;
@@ -1136,10 +1469,21 @@ function showHint() {
   $('cardBudget').textContent = L.budget === Infinity ? 'No limit' : money(L.budget);
   $('cardVeh').textContent = (L.vehicles || ['car']).map(vehName).join(' + ') + (L.boat ? ' + ship' : '');
   $('cardBest').textContent = best != null ? 'Cleared for ' + money(best) : 'Not cleared yet';
+  const ul = $('cardGoals'), have = starsOf(L.id), goals = goalsOf(L);
+  ul.textContent = '';
+  for (const [k, text] of goals) {
+    const li = document.createElement('li'), i = document.createElement('i');
+    const got = !!(have & STAR[k]);
+    li.className = got ? 'got' : '';
+    i.textContent = got ? '★' : '☆';
+    li.append(i, text);
+    ul.append(li);
+  }
+  ul.hidden = !goals.length;
   $('cardEdit').hidden = !L.custom;
   show('card');
 }
-function levelButton(name, sub, badge, cls, data) {
+function levelButton(name, sub, badge, cls, data, stars) {
   const b = document.createElement('button');
   b.className = 'lv ' + cls;
   Object.assign(b.dataset, data);
@@ -1148,17 +1492,24 @@ function levelButton(name, sub, badge, cls, data) {
   const nm = document.createElement('b'); nm.textContent = name;
   const sm = document.createElement('small'); sm.textContent = sub;
   t.append(nm, sm);
+  if (stars) {
+    const st = document.createElement('span'); st.className = 'st';
+    st.setAttribute('aria-label', [...stars].filter(c => c === '★').length + ' of ' + stars.length + ' stars');
+    for (const c of stars) { if (c === '★') st.append('★'); else { const e = document.createElement('em'); e.textContent = '★'; st.append(e); } }
+    t.append(st);
+  }
   b.append(n, t);
   return b;
 }
 function openPicker() {
   if (S.mode === 'sim') stopTest();
+  closePop();
   const list = $('levels'), mine = $('mine');
   list.textContent = ''; mine.textContent = '';
   LEVELS.forEach((L, i) => {
     const best = S.save.done[L.id];
     const sub = best != null ? 'Cleared for ' + money(best) : L.budget === Infinity ? 'Free build' : 'Budget ' + money(L.budget);
-    list.append(levelButton(L.name, sub, String(i + 1), (i === S.li && !S.cid ? 'cur' : '') + (best != null ? ' done' : ''), { i }));
+    list.append(levelButton(L.name, sub, String(i + 1), (i === S.li && !S.cid ? 'cur' : '') + (best != null ? ' done' : ''), { i }, starText(L, starsOf(L.id))));
   });
   if (!S.save.custom.length) {
     const p = document.createElement('p'); p.className = 'none';
@@ -1169,7 +1520,7 @@ function openPicker() {
     const L = compileLevel(c.p, c.id), best = S.save.done[c.id];
     const row = document.createElement('div'); row.className = 'mineRow';
     const sub = (best != null ? 'Cleared for ' + money(best) : L.budget === Infinity ? 'No budget' : 'Budget ' + money(L.budget)) + ' · ' + L.vehicles.map(vehName).join(', ');
-    row.append(levelButton(L.name, sub, L.name.charAt(0).toUpperCase(), (S.cid === c.id ? 'cur' : '') + (best != null ? ' done' : ''), { c: c.id }));
+    row.append(levelButton(L.name, sub, L.name.charAt(0).toUpperCase(), (S.cid === c.id ? 'cur' : '') + (best != null ? ' done' : ''), { c: c.id }, starText(L, starsOf(c.id))));
     const ed = document.createElement('button'); ed.className = 'ghost mini'; ed.dataset.edit = c.id; ed.textContent = 'Edit';
     const del = document.createElement('button'); del.className = 'ghost mini'; del.dataset.del = c.id; del.textContent = 'Delete';
     row.append(ed, del);
@@ -1183,6 +1534,7 @@ function openPicker() {
 /* ---------- level editor ---------- */
 function openEditor(id) {
   if (S.mode === 'sim') stopTest();
+  closePop();
   hide('picker'); hide('card'); hide('result');
   const c = id ? S.save.custom.find(q => q.id === id) : null;
   S.edit = { id: c ? c.id : null, p: c ? JSON.parse(JSON.stringify(c.p)) : newParams(), tool: 'anchor', back: { li: S.li, cid: S.cid } };
@@ -1216,6 +1568,7 @@ function syncEditor() {
     b.querySelector('i').textContent = i >= 0 ? i + 1 : '';
   });
   document.querySelectorAll('#edTools button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.et === S.edit.tool)));
+  document.querySelectorAll('#edMats button').forEach(b => b.setAttribute('aria-pressed', String(!p.mats || p.mats.includes(b.dataset.m))));
 }
 function closeEditor() {
   const back = S.edit ? S.edit.back : { li: S.li, cid: null };
@@ -1261,7 +1614,7 @@ function loadCode() {
 function deleteCustom(id, btn) {
   if (btn.dataset.sure !== '1') { btn.dataset.sure = '1'; btn.textContent = 'Sure?'; setTimeout(() => { btn.dataset.sure = ''; btn.textContent = 'Delete'; }, 2500); return; }
   S.save.custom = S.save.custom.filter(c => c.id !== id);
-  delete S.save.designs[id]; delete S.save.done[id];
+  delete S.save.designs[id]; delete S.save.done[id]; delete S.save.stars[id];
   writeSave();
   if (S.cid === id) setLevel(S.li, false);
   openPicker();
@@ -1283,6 +1636,13 @@ function editClick(x, y) {
     else if (gy <= water + 0.5 || gy >= Math.min(p.lh, p.rh)) { toast('Click between the water and the road to set how tall the pillar is'); return; }
     else if (p.pillars.length >= 4) { toast('Four pillars at most'); return; }
     else p.pillars.push([gx, gy]);
+  } else if (tool === 'checkpoint') {
+    p.cps = p.cps || [];
+    const i = p.cps.findIndex(c => Math.abs(c - gx) < 1);
+    if (i >= 0) p.cps.splice(i, 1);
+    else if (gx < le - 6 || gx > re + 2.5) { toast('Put checkpoints on the road, between the cars and the flag'); return; }
+    else if (p.cps.length >= 3) { toast('Three checkpoints at most'); return; }
+    else { p.cps.push(gx); p.cps.sort((a, b) => a - b); }
   } else {
     const i = p.towers.findIndex(q => Math.abs(q[0] - gx) < 1.5);
     const ground = gx < 0 ? p.lh : p.rh;
@@ -1299,34 +1659,46 @@ function editClick(x, y) {
 /* ---------- test mode ---------- */
 function startTest() {
   if (S.mode !== 'build') return;
-  S.drag = null; S.hover = null;
+  S.drag = null; S.hover = null; S.snap = null; S.paused = false;
+  closePop();
   S.world = new P.World(S.L, S.design);
-  S.mode = 'sim'; S.acc = 0; S.parts = []; S.endAt = 0; S.shown = false;
+  S.mode = 'sim'; S.acc = 0; S.parts = []; S.rings = []; S.cpFlash = []; S.endAt = 0; S.shown = false;
   hide('card'); hide('result');
   refreshButtons();
   sfx('go');
 }
 function stopTest() {
   if (S.mode !== 'sim') return;
-  S.mode = 'build'; S.world = null; S.parts = [];
+  const fb = S.world && S.world.firstBreak;
+  S.snap = fb && fb.ref ? { id: fb.ref, key: fb.key } : null;      // show which beam gave way first
+  S.mode = 'build'; S.world = null; S.parts = []; S.rings = []; S.paused = false;
   hide('result');
   refreshButtons();
 }
-function toggleLift() {
+function toggleLift(g) {
   if (S.mode !== 'sim' || !S.world || !S.world.pistons.length) return;
-  S.world.toggleHydraulics();
-  sfx('lift');
+  S.world.toggleHydraulics(g);
+}
+function togglePause() {
+  if (S.mode !== 'sim') return;
+  S.paused = !S.paused;
   refreshButtons();
 }
 function simulate(dt) {
-  const w = S.world, step = w.dt * (S.slow ? 0.25 : 1);
-  const lift = w.hydTarget;
-  S.acc += dt;
-  let n = 0;
-  while (S.acc >= w.dt && n < 8) { w.step(step); S.acc -= w.dt; n++; }
-  if (n === 8) S.acc = 0;
-  if (lift !== w.hydTarget) { refreshButtons(); sfx('lift'); }
+  const w = S.world;
+  if (!S.paused) {
+    const step = w.dt * (S.slow ? 0.25 : 1);
+    S.acc += dt;
+    let n = 0;
+    while (S.acc >= w.dt && n < 8) { w.step(step); S.acc -= w.dt; n++; }
+    if (n === 8) S.acc = 0;
+  }
+  let lift = false;
   for (const e of w.events) {
+    if (e.type === 'lift') lift = true;
+    else if (e.type === 'checkpoint') { S.cpFlash.push({ i: e.i, t: performance.now() }); sfx('ding'); }
+    else if (e.type === 'go') sfx('go');
+    if (e.type === 'break' && w.firstBreak && !S.rings.length) S.rings.push({ x: e.x, y: e.y, t: performance.now() });
     if (e.type === 'break' || e.type === 'ship') {
       const col = e.type === 'ship' ? '#8a5a2b' : STYLE[e.key].fill;
       for (let i = 0; i < (e.type === 'ship' ? 18 : 9); i++) S.parts.push({ k: 'chip', x: e.x + (Math.random() - 0.5), y: e.y, vx: (Math.random() - 0.5) * 6, vy: Math.random() * 4, r: Math.random() * 6, vr: (Math.random() - 0.5) * 20, l: 1.4, c: col });
@@ -1338,8 +1710,9 @@ function simulate(dt) {
       sfx('splash');
     }
   }
+  if (lift) { sfx('lift'); refreshButtons(); }
   w.events.length = 0;
-  if (w.status !== 'running') {
+  if (w.status !== 'running' && !S.paused) {
     const now = performance.now();
     if (!S.endAt) S.endAt = now;
     else if (!S.shown && now - S.endAt > (w.status === 'success' ? 1200 : 1700)) showResult();
@@ -1351,13 +1724,31 @@ function showResult() {
   const list = L.vehicles || ['car'], who = whoText(list), one = list.length > 1 ? 'A vehicle' : who;
   let title, text, acts;
   const after = L.custom ? [['edit', 'Edit level'], ['build', 'Keep building']] : null;
+  const goals = goalsOf(L), had = starsOf(L.id), stars = $('resStars');
+  let got = 0;
+  stars.textContent = '';
   if (w.status === 'success' && cost <= L.budget) {
+    got = STAR.clear | (w.broke === 0 ? STAR.safe : 0) | (L.par != null && cost <= L.par ? STAR.cheap : 0);
+    S.save.stars[L.id] = had | got;
     const prev = S.save.done[L.id], better = prev == null || cost < prev;
-    if (better) { S.save.done[L.id] = cost; writeSave(); }
+    if (better) S.save.done[L.id] = cost;
+    writeSave();
     title = 'It holds!';
     text = L.budget === Infinity
       ? who + ' made it across. Total cost ' + money(cost) + '.'
       : who + ' made it across for ' + money(cost) + ' of your ' + money(L.budget) + ' budget.' + (better && prev != null ? ' New best!' : '');
+    const miss = [];
+    if (goals.length && !(got & STAR.safe)) miss.push(w.broke === 1 ? 'One beam snapped, so no star for that one' : w.broke + ' beams snapped, so no star for that one');
+    if (goals.some(q => q[0] === 'cheap') && !(got & STAR.cheap)) miss.push('Spend ' + money(L.par) + ' or less for the challenge star');
+    if (miss.length) text += ' ' + miss.join('. ') + '.';
+    else if (goals.length === 3) text += ' All three stars!';
+    goals.forEach(([k], i) => {
+      const el = document.createElement('i');
+      el.textContent = '★';
+      if (got & STAR[k]) { el.className = 'on' + (had & STAR[k] ? '' : ' new'); el.style.animationDelay = (0.15 + i * 0.18) + 's'; }
+      stars.append(el);
+    });
+    stars.setAttribute('aria-label', goals.filter(([k]) => got & STAR[k]).length + ' of ' + goals.length + ' stars');
     acts = after ? [['build', 'Keep building', 1], ['edit', 'Edit level']]
       : S.li < LEVELS.length - 1 ? [['next', 'Next level', 1], ['build', 'Keep building']] : [['levels', 'All levels', 1], ['build', 'Keep building']];
     sfx('win');
@@ -1367,7 +1758,10 @@ function showResult() {
     acts = [['build', 'Back to building', 1], ['again', 'Watch again']];
     sfx('meh');
   } else {
-    if (w.reason === 'ship') {
+    if (w.reason === 'ship' && L.boat && L.boat.auto === false) {
+      title = 'Ship hit!';
+      text = 'The ship is moored right where your bridge is. Build the bridge raised so it misses the dashed outline, then let pistons lower it when the car stops at the checkpoint.';
+    } else if (w.reason === 'ship') {
       title = 'Ship hit!';
       text = 'The ship crashed into your bridge. Use hydraulic pistons to swing the middle up out of its way. The dashed outline shows the room it needs.';
     } else if (w.reason === 'splash' && w.broke) {
@@ -1383,6 +1777,7 @@ function showResult() {
     acts = [['build', 'Back to building', 1], ['again', 'Watch again']];
     sfx('fail');
   }
+  stars.hidden = !stars.childElementCount;
   $('resTitle').textContent = title;
   $('resText').textContent = text;
   const row = $('resActs');
@@ -1413,8 +1808,11 @@ function refreshBudget() {
 }
 function refreshButtons() {
   const sim = S.mode === 'sim', build = S.mode === 'build';
+  if (MATS.includes(S.tool) && !allowed(S.L, S.tool)) S.tool = MATS.find(k => allowed(S.L, k)) || 'road';
   document.querySelectorAll('.mat').forEach(b => {
-    b.setAttribute('aria-pressed', String(b.dataset.tool === S.tool));
+    const t = b.dataset.tool;
+    b.hidden = MATS.includes(t) && !allowed(S.L, t);
+    b.setAttribute('aria-pressed', String(t === S.tool));
     b.disabled = !build;
   });
   $('undo').disabled = !build || !S.hist.length;
@@ -1423,11 +1821,28 @@ function refreshButtons() {
   $('test').classList.toggle('stop', sim);
   $('testLabel').textContent = sim ? 'Stop' : 'Test';
   $('simbar').hidden = !sim;
+  $('buildbar').hidden = !build;
+  $('mirrorBtn').setAttribute('aria-pressed', String(S.mirror));
   $('stressBtn').setAttribute('aria-pressed', String(S.stress));
   $('slowBtn').setAttribute('aria-pressed', String(S.slow));
-  const pistons = sim && S.world && S.world.pistons.length;
-  $('liftBtn').hidden = !pistons;
-  if (pistons) $('liftBtn').setAttribute('aria-pressed', String(S.world.hydTarget > 0.5));
+  $('pauseBtn').setAttribute('aria-pressed', String(S.paused));
+  $('pauseBtn').textContent = S.paused ? 'Resume' : 'Pause';
+  const w = sim && S.world, lifts = $('lifts');
+  const used = w ? [0, 1, 2].filter(g => w.phases[g]) : [];
+  const key = used.map(g => g + ':' + (w.hydTarget[g] > 0.5 ? 1 : 0)).join(',');
+  if (lifts.dataset.key !== key) {
+    lifts.dataset.key = key;
+    lifts.textContent = '';
+    for (const g of used) {
+      const b = document.createElement('button');
+      b.className = 'pill'; b.dataset.g = g;
+      b.setAttribute('aria-pressed', String(w.hydTarget[g] > 0.5));
+      b.title = 'Work phase ' + (g + 1) + ' pistons (' + (g + 1) + ')';
+      const dot = document.createElement('i'); dot.className = 'dot'; dot.style.background = PHASE_COL[g];
+      b.append(dot, used.length > 1 ? 'Lift ' + (g + 1) : 'Lift');
+      lifts.append(b);
+    }
+  }
   $('snd').setAttribute('aria-pressed', String(S.sound));
   cv.style.cursor = sim ? 'grab' : 'crosshair';
 }
@@ -1697,24 +2112,25 @@ function drawLight() {
   circle(x, base + h + 0.27, 0.15); ctx.fillStyle = go ? GREEN : '#173d24'; ctx.fill();
 }
 
-function piston(ax, ay, bx, by, base, stress, mode) {
+function piston(ax, ay, bx, by, base, stress, mode, grp) {
   const st = STYLE.hydro, len = Math.hypot(bx - ax, by - ay) || 1e-6, ux = (bx - ax) / len, uy = (by - ay) / len;
-  const cyl = Math.min(len, base * 0.55), cx = ax + ux * cyl, cy = ay + uy * cyl;
-  let fill = st.fill;
+  const cyl = Math.min(len, base * 0.55), cx = ax + ux * cyl, cy = ay + uy * cyl, col = PHASE_COL[grp || 0];
+  let fill = col;
   if (S.mode === 'sim') {
     if (S.stress) fill = stressCol(stress);
-    else if (stress > 0.4) fill = mix(st.fill, RED, smooth(0.4, 1, stress) * 0.9);
+    else if (stress > 0.4) fill = mix(col, RED, smooth(0.4, 1, stress) * 0.9);
   }
   const w = Math.max(st.w, px(4.2));
   ctx.lineCap = 'round';
   ctx.strokeStyle = '#4c535c'; ctx.lineWidth = w * 0.45 + px(2); line(cx, cy, bx, by);
   ctx.strokeStyle = st.rod; ctx.lineWidth = w * 0.45; line(cx, cy, bx, by);
-  ctx.strokeStyle = st.edge; ctx.lineWidth = w + Math.max(0.06, px(2.4)); line(ax, ay, cx, cy);
+  ctx.strokeStyle = mix(col, '#000000', 0.62); ctx.lineWidth = w + Math.max(0.06, px(2.4)); line(ax, ay, cx, cy);
   ctx.strokeStyle = fill; ctx.lineWidth = w; line(ax, ay, cx, cy);
   if (!(S.mode === 'sim' && S.stress)) {
-    ctx.strokeStyle = st.lite; ctx.globalAlpha = 0.6; ctx.lineWidth = w * 0.25;
+    ctx.strokeStyle = mix(col, '#ffffff', 0.45); ctx.globalAlpha = 0.6; ctx.lineWidth = w * 0.25;
     line(ax, ay + w * 0.18, cx, cy + w * 0.18); ctx.globalAlpha = 1;
   }
+  if (S.mode !== 'sim' && S.phaseTags) S.labels.push({ x: ax + ux * cyl * 0.5, y: ay + uy * cyl * 0.5, text: String((grp || 0) + 1), col, small: true });
   if (S.mode !== 'sim') {
     const mx = ax + ux * len * 0.5, my = ay + uy * len * 0.5, a = Math.max(0.13, px(5)), dir = mode === 'pull' ? -1 : 1;
     ctx.fillStyle = '#fff';
@@ -1729,36 +2145,80 @@ function piston(ax, ay, bx, by, base, stress, mode) {
   }
 }
 
+function coil(ax, ay, bx, by, stress, rest) {
+  const st = STYLE.spring, len = Math.hypot(bx - ax, by - ay) || 1e-6, ux = (bx - ax) / len, uy = (by - ay) / len, nx = -uy, ny = ux;
+  let col = st.fill;
+  if (S.mode === 'sim') {
+    if (S.stress) col = stressCol(stress);
+    else if (stress > 0.4) col = mix(st.fill, RED, smooth(0.4, 1, stress) * 0.9);
+  }
+  const turns = Math.max(3, Math.round((rest || len) * 3)), cap = Math.min(0.22, len * 0.18), amp = Math.max(0.12, px(5)), run = len - cap * 2;
+  ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax + ux * cap, ay + uy * cap);
+  for (let i = 0; i < turns * 2; i++) {
+    const t = cap + run * (i + 0.5) / (turns * 2), sg = i % 2 ? -amp : amp;
+    ctx.lineTo(ax + ux * t + nx * sg, ay + uy * t + ny * sg);
+  }
+  ctx.lineTo(bx - ux * cap, by - uy * cap); ctx.lineTo(bx, by);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const lw = Math.max(0.06, px(2.6));
+  ctx.strokeStyle = st.edge; ctx.lineWidth = lw + Math.max(0.05, px(2)); ctx.stroke();
+  ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.stroke();
+  ctx.lineJoin = 'miter';
+}
+
 function beam(ax, ay, bx, by, key, stress, rest) {
-  const st = STYLE[key], C = S.night ? NIGHT : DAY, cable = key === 'cable';
-  const base = cable ? C.cable : st.fill;
+  if (key === 'spring') { coil(ax, ay, bx, by, stress, rest); return; }
+  const st = STYLE[key], C = S.night ? NIGHT : DAY, cable = key === 'cable', rope = key === 'rope', road = key === 'road' || key === 'rroad';
+  const base = cable ? C.cable : st.fill, plain = !(S.mode === 'sim' && S.stress);
   let fill = base;
   if (S.mode === 'sim') {
     if (S.stress) fill = stressCol(stress);
     else if (stress > 0.4) fill = mix(base, RED, smooth(0.4, 1, stress) * 0.92);
   }
-  const w = Math.max(st.w, px(cable ? 1.8 : 3.2));
+  const w = Math.max(st.w, px(cable ? 1.8 : rope ? 2.3 : 3.2));
   ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(ax, ay);
   const len = Math.hypot(bx - ax, by - ay);
-  if (cable && rest && len < rest - 0.002) {
+  if ((cable || rope) && rest && len < rest - 0.002) {
     const sag = Math.sqrt(rest * rest - len * len) * 0.45;
     ctx.quadraticCurveTo((ax + bx) / 2, (ay + by) / 2 - sag, bx, by);
   } else ctx.lineTo(bx, by);
-  if (!cable) { ctx.strokeStyle = st.edge; ctx.lineWidth = w + Math.max(0.06, px(2.4)); ctx.stroke(); }
+  if (!cable) { ctx.strokeStyle = st.edge; ctx.lineWidth = w + Math.max(rope ? 0.03 : 0.06, px(rope ? 1.4 : 2.4)); ctx.stroke(); }
   ctx.strokeStyle = fill; ctx.lineWidth = w; ctx.stroke();
-  if (key === 'road') {
-    ctx.strokeStyle = PAINT; ctx.lineWidth = Math.max(0.035, px(1.2)); ctx.setLineDash([0.32, 0.28]);
+  if (rope && plain) {      // twisted strands
+    ctx.strokeStyle = st.lite; ctx.lineWidth = w * 0.42; ctx.lineCap = 'butt';
+    ctx.setLineDash([w * 1.1, w * 1.2]); ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = 'round';
+  }
+  if (road) {
+    if (key === 'rroad' && len > 1e-6) {      // steel plate under the deck
+      let nx = -(by - ay) / len, ny = (bx - ax) / len;
+      if (ny > 0) { nx = -nx; ny = -ny; }
+      const o = w * 0.36;
+      ctx.strokeStyle = plain ? st.under : fill; ctx.lineWidth = w * 0.26; ctx.lineCap = 'butt';
+      line(ax + nx * o, ay + ny * o, bx + nx * o, by + ny * o);
+      ctx.lineCap = 'round';
+    }
+    ctx.strokeStyle = PAINT; ctx.lineWidth = Math.max(0.035, px(1.2)); ctx.setLineDash(key === 'rroad' ? [0.16, 0.12] : [0.32, 0.28]);
     line(ax, ay, bx, by); ctx.setLineDash([]);
-  } else if (!cable && !(S.mode === 'sim' && S.stress)) {
+  } else if (!cable && !rope && plain) {
     const o = w * 0.2;
     ctx.strokeStyle = st.lite; ctx.globalAlpha = 0.7; ctx.lineWidth = w * 0.26;
     line(ax, ay + o, bx, by + o); ctx.globalAlpha = 1;
   }
 }
 
-function joint(x, y, anchor, ring) {
+function joint(x, y, anchor, ring, split) {
   const r = anchor ? Math.max(0.2, px(6)) : Math.max(0.11, px(4.2));
+  if (split && !anchor) {        // two half pins with a gap: this joint comes apart
+    const g = r * 0.38, R = r * 1.12;
+    ctx.lineWidth = Math.max(0.035, px(1.6)); ctx.strokeStyle = '#202226'; ctx.fillStyle = '#f7f3e8';
+    ctx.beginPath(); ctx.arc(x - g, y, R, Math.PI / 2, Math.PI * 1.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x + g, y, R, -Math.PI / 2, Math.PI / 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = PAINT; ctx.lineWidth = Math.max(0.03, px(1.4));
+    line(x, y - R * 1.25, x, y + R * 1.25);
+    if (ring) { circle(x, y, R + g + px(5)); ctx.strokeStyle = ring; ctx.lineWidth = px(2.5); ctx.stroke(); }
+    return;
+  }
   circle(x, y, r);
   ctx.fillStyle = anchor ? '#e2483d' : '#f7f3e8'; ctx.fill();
   ctx.lineWidth = Math.max(0.035, px(1.6)); ctx.strokeStyle = anchor ? '#7a1c14' : '#202226'; ctx.stroke();
@@ -1766,30 +2226,39 @@ function joint(x, y, anchor, ring) {
   if (ring) { circle(x, y, r + px(5)); ctx.strokeStyle = ring; ctx.lineWidth = px(2.5); ctx.stroke(); }
 }
 
-function drawBridge() {
+function drawBridge(t) {
   const sim = S.mode === 'sim' && S.world;
   const del = !sim && S.mode === 'build' && S.tool === 'erase' && S.hover;
   const hotJ = del && S.hover.type === 'joint' ? S.hover.id : null;
   const hotB = del && S.hover.type === 'beam' ? S.hover.id : null;
-  const hotP = !sim && S.tool === 'hydro' && S.hover && S.hover.type === 'beam' ? S.hover.id : null;
-  const order = ['cable', 'wood', 'steel', 'hydro', 'road'];
+  const hotP = !sim && S.hover && S.hover.type === 'beam' && S.tool !== 'erase' ? S.hover.id : null;
+  const order = ['rope', 'cable', 'spring', 'wood', 'steel', 'hydro', 'road', 'rroad'];
+  S.phaseTags = !sim && (P.checkpoints(S.L).length > 0 || S.design.beams.some(b => b.grp > 1));
+  if (!sim && S.snap) {         // the beam that gave way first last time
+    const b = beamById(S.snap.id), A = b && S.jm.get(b.a), B = b && S.jm.get(b.b);
+    if (A && B) {
+      const pulse = reduced.matches ? 0.6 : 0.45 + 0.3 * Math.sin(t * 5);
+      ctx.strokeStyle = 'rgba(229,72,59,' + pulse.toFixed(3) + ')'; ctx.lineWidth = Math.max(0.42, px(13)); ctx.lineCap = 'round';
+      line(A.x, A.y, B.x, B.y);
+    } else S.snap = null;
+  }
   for (const key of order) {
     if (sim) {
       for (const b of S.world.beams) {
         if (b.broken || b.key !== key) continue;
-        if (key === 'hydro') piston(b.a.x, b.a.y, b.b.x, b.b.y, b.debris ? b.rest : b.base, b.stress, b.mode);
-        else beam(b.a.x, b.a.y, b.b.x, b.b.y, key, b.stress, key === 'cable' ? b.rest : 0);
+        if (key === 'hydro') piston(b.a.x, b.a.y, b.b.x, b.b.y, b.debris ? b.rest : b.base, b.stress, b.mode, b.grp);
+        else beam(b.a.x, b.a.y, b.b.x, b.b.y, key, b.stress, key === 'cable' || key === 'rope' || key === 'spring' ? b.rest : 0);
       }
     } else {
       for (const b of S.design.beams) {
         if (b.mat !== key) continue;
         const A = S.jm.get(b.a), B = S.jm.get(b.b);
-        if (key === 'hydro') piston(A.x, A.y, B.x, B.y, Math.hypot(B.x - A.x, B.y - A.y), 0, b.mode);
+        if (key === 'hydro') piston(A.x, A.y, B.x, B.y, Math.hypot(B.x - A.x, B.y - A.y), 0, b.mode, (b.grp || 1) - 1);
         else beam(A.x, A.y, B.x, B.y, key, 0, 0);
         if (b.id === hotB || (hotJ && (b.a === hotJ || b.b === hotJ))) {
           ctx.strokeStyle = 'rgba(229,72,59,0.75)'; ctx.lineWidth = Math.max(0.3, px(8));
           line(A.x, A.y, B.x, B.y);
-        } else if (b.id === hotP) {
+        } else if (b.id === hotP || b.id === S.pop) {
           ctx.strokeStyle = 'rgba(255,197,46,0.6)'; ctx.lineWidth = Math.max(0.34, px(9));
           line(A.x, A.y, B.x, B.y);
         }
@@ -1797,7 +2266,7 @@ function drawBridge() {
     }
   }
   if (sim) {
-    for (const n of S.world.nodes) if (n.kind === 'joint') joint(n.x, n.y, false);
+    for (const n of S.world.nodes) if (n.kind === 'joint' || n.kind === 'split') joint(n.x, n.y, false);
     S.L.anchors.forEach(a => joint(a[0], a[1], true));
   } else {
     const ring = id => {
@@ -1806,7 +2275,60 @@ function drawBridge() {
       if (!S.drag && S.hover && S.hover.type === 'joint' && S.hover.id === id) return S.tool === 'erase' ? RED : PAINT;
       return null;
     };
-    for (const [id, j] of S.jm) joint(j.x, j.y, !!j.anchor, S.mode === 'build' ? ring(id) : null);
+    for (const [id, j] of S.jm) joint(j.x, j.y, !!j.anchor, S.mode === 'build' ? ring(id) : null, j.split);
+  }
+}
+
+/* Checkpoint flags: traffic stops here while that phase of pistons works. */
+function drawCheckpoints(t) {
+  const L = S.L, cps = P.checkpoints(L);
+  if (!cps.length) return;
+  const w = S.mode === 'sim' && S.world, now = performance.now();
+  cps.forEach((c, i) => {
+    const x = c.x, top0 = x <= L.left.edge ? L.left.top : x >= L.right.edge ? L.right.top : Math.max(L.left.top, L.right.top);
+    const base = top0 + RH, top = base + 2.3, done = w && w.cp > i, wait = w && w.hold && w.hold.i === i;
+    const col = done ? GREEN : PHASE_COL[c.phase];
+    ctx.save();
+    ctx.setLineDash([0.18, 0.14]); ctx.lineCap = 'butt';
+    ctx.strokeStyle = wait ? 'rgba(255,255,255,0.95)' : done ? 'rgba(67,214,117,0.5)' : 'rgba(255,255,255,0.55)';
+    ctx.lineWidth = Math.max(0.05, px(2)); line(x, base, x, top - 0.7);
+    ctx.restore();
+    ctx.strokeStyle = '#1d1f23'; ctx.lineWidth = 0.1; ctx.lineCap = 'round'; line(x, top - 0.8, x, top);
+    ctx.strokeStyle = '#eceae3'; ctx.lineWidth = 0.055; line(x, top - 0.8, x, top);
+    const wave = reduced.matches ? 0 : Math.sin(t * 4 + i) * 0.06;
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.moveTo(x + 0.03, top); ctx.lineTo(x + 1.05, top - 0.31 + wave); ctx.lineTo(x + 0.03, top - 0.66); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = Math.max(0.025, px(1)); ctx.stroke();
+    S.labels.push({ x: x + 0.36, y: top - 0.33, text: done ? '✓' : String(c.phase + 1), col: null });
+    const f = S.cpFlash.find(q => q.i === i);
+    if (f) {
+      const a = (now - f.t) / 900;
+      if (a < 1) { circle(x + 0.4, top - 0.33, 0.4 + a * 1.4); ctx.strokeStyle = 'rgba(255,255,255,' + (1 - a).toFixed(3) + ')'; ctx.lineWidth = px(3); ctx.stroke(); }
+    }
+  });
+}
+
+function drawMirrorLine() {
+  if (S.mode !== 'build' || !S.mirror) return;
+  const ax = axis(), b = bounds(S.L);
+  ctx.save();
+  ctx.setLineDash([0.3, 0.22]); ctx.lineCap = 'butt';
+  ctx.strokeStyle = 'rgba(255,197,46,0.8)'; ctx.lineWidth = Math.max(0.04, px(2));
+  line(ax, S.L.water + 0.1, ax, b.y1 + 1);
+  ctx.restore();
+}
+
+function drawRings() {
+  const now = performance.now();
+  for (const r of S.rings || []) {
+    const a = (now - r.t) / 1600;
+    if (a >= 1) continue;
+    for (const k of [0, 0.35]) {
+      const q = a - k;
+      if (q < 0) continue;
+      circle(r.x, r.y, 0.25 + q * 1.6);
+      ctx.strokeStyle = 'rgba(229,72,59,' + Math.max(0, 1 - q).toFixed(3) + ')'; ctx.lineWidth = px(3.5); ctx.stroke();
+    }
   }
 }
 
@@ -2058,8 +2580,14 @@ function drawEditor() {
   circle(A.x, A.y, mat.maxLen); ctx.stroke();
   ctx.setLineDash([]);
   ctx.globalAlpha = 0.85;
-  if (S.tool === 'hydro') piston(A.x, A.y, E.x, E.y, Math.hypot(E.x - A.x, E.y - A.y), 0, 'push');
+  if (S.tool === 'hydro') piston(A.x, A.y, E.x, E.y, Math.hypot(E.x - A.x, E.y - A.y), 0, 'push', 0);
   else beam(A.x, A.y, E.x, E.y, S.tool, 0, 0);
+  if (S.mirror) {          // a faint preview of the mirrored beam
+    const ax = axis();
+    ctx.globalAlpha = 0.35;
+    if (S.tool === 'hydro') piston(2 * ax - A.x, A.y, 2 * ax - E.x, E.y, Math.hypot(E.x - A.x, E.y - A.y), 0, 'push', 0);
+    else beam(2 * ax - A.x, A.y, 2 * ax - E.x, E.y, S.tool, 0, 0);
+  }
   ctx.globalAlpha = 1;
   if (!E.ok) {
     ctx.strokeStyle = 'rgba(229,72,59,0.85)'; ctx.lineWidth = Math.max(0.22, px(6));
@@ -2078,9 +2606,24 @@ function pill(text, x, y, bad) {
 }
 function drawLabels() {
   const L = S.L;
+  ctx.font = '800 12px Overpass, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const q of S.labels) {
+    const X = sx(q.x), Y = sy(q.y);
+    if (q.small) {
+      const r = 8;
+      ctx.beginPath(); ctx.arc(X, Y, r, 0, 7); ctx.fillStyle = '#fff'; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = q.col; ctx.stroke();
+      ctx.fillStyle = '#1b1c1f'; ctx.fillText(q.text, X, Y + 0.5);
+    } else { ctx.fillStyle = '#fff'; ctx.font = '800 13px Overpass, system-ui, sans-serif'; ctx.fillText(q.text, X, Y + 0.5); }
+  }
+  ctx.textAlign = 'left';
   if (L.boat && S.mode !== 'sim') {
     const sh = P.shipShapes(L, L.boat.mast || P.SHIP.mast);
-    pill('The ship needs this space', sx(sh.x) - 95, sy(sh.y + L.boat.mast) - 40);
+    pill(L.boat.auto === false ? 'The ship is moored here' : 'The ship needs this space', sx(sh.x) - 95, sy(sh.y + L.boat.mast) - 40);
+  }
+  if (S.snap && S.mode === 'build' && !S.drag) {
+    const b = beamById(S.snap.id), A = b && S.jm.get(b.a), B = b && S.jm.get(b.b);
+    if (A && B) pill('This ' + (M[b.mat] ? M[b.mat].name.toLowerCase() : 'beam') + ' snapped first', sx((A.x + B.x) / 2) + 14, sy((A.y + B.y) / 2) - 44, true);
   }
   const d = S.drag;
   if (!d || !d.end || d.end.x == null || d.end.len == null) return;
@@ -2095,6 +2638,7 @@ let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
+  S.labels = [];
   if (S.mode === 'sim' && S.world) simulate(dt);
   const t = now / 1000, C = (S.night = isNight()) ? NIGHT : DAY;
   screenT();
@@ -2110,17 +2654,21 @@ function frame(now) {
   drawTowers();
   drawGround(C);
   if (S.mode !== 'sim') drawGrid(C);
+  drawMirrorLine();
   drawFlag(t);
   drawLight();
-  drawBridge();
+  drawCheckpoints(t);
+  drawBridge(t);
   drawVehicles(C);
   if (ship && ship.z <= 0) drawShip(ship.z, false);
   if (S.L.boat && S.mode !== 'sim') drawShip(0, true);
   drawWater(C, t, true);
-  drawParticles(dt);
+  drawParticles(S.paused && S.mode === 'sim' ? 0 : dt);
+  drawRings();
   if (S.mode === 'build') drawEditor();
   screenT();
   drawLabels();
+  if (S.pop) placePop();
   requestAnimationFrame(frame);
 }
 
@@ -2169,6 +2717,8 @@ function sfx(n) {
     else if (n === 'win') [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.24, 'triangle', 0.07, i * 0.09));
     else if (n === 'fail') { tone(392, 0.2, 'triangle', 0.06); tone(277, 0.36, 'triangle', 0.06, 0.16); }
     else if (n === 'meh') { tone(523, 0.16, 'triangle', 0.06); tone(494, 0.28, 'triangle', 0.06, 0.13); }
+    else if (n === 'ding') { tone(1175, 0.35, 'sine', 0.06); tone(1568, 0.5, 'sine', 0.05, 0.12); }
+    else if (n === 'split') { tone(880, 0.05, 'square', 0.03); tone(660, 0.07, 'square', 0.03, 0.05); }
   } catch (e) { /* audio refused */ }
 }
 
@@ -2180,9 +2730,9 @@ function hoverAt(x, y) {
   if (S.tool === 'erase') {
     if (j && j[0] === 'J') S.hover = { type: 'joint', id: j };
     else { const b = pickBeam(x, y); S.hover = b ? { type: 'beam', id: b } : null; }
-  } else if (j) S.hover = { type: 'joint', id: j };
-  else if (S.tool === 'hydro') { const b = pickBeam(x, y, 'hydro'); S.hover = b ? { type: 'beam', id: b } : null; }
-  else S.hover = null;
+  } else if (S.tool === 'split') S.hover = j && j[0] === 'J' ? { type: 'joint', id: j } : null;
+  else if (j) S.hover = { type: 'joint', id: j };
+  else { const b = pickBeam(x, y, 'hydro'); S.hover = b ? { type: 'beam', id: b } : null; }   // tap a piston to set it up
   cv.style.cursor = S.hover ? 'pointer' : 'crosshair';
 }
 function pinchInfo() {
@@ -2190,8 +2740,13 @@ function pinchInfo() {
   return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 };
 }
 function tapEmpty(x, y) {
-  if (S.mode === 'edit') editClick(x, y);
-  else if (S.mode === 'build' && S.tool !== 'erase') toast('Start from a joint: a red anchor or a white dot. Drag empty space to look around.');
+  if (S.mode === 'edit') { editClick(x, y); return; }
+  if (S.mode !== 'build') return;
+  if (S.pop) { closePop(); return; }
+  const pb = S.tool !== 'erase' && pickBeam(x, y, 'hydro');
+  if (pb) openPop(pb);
+  else if (S.tool === 'split') toast('Tap a white joint to split it');
+  else if (S.tool !== 'erase') toast('Start from a joint: a red anchor or a white dot. Drag empty space to look around.');
 }
 cv.addEventListener('pointerdown', e => {
   audio();
@@ -2212,8 +2767,9 @@ cv.addEventListener('pointerdown', e => {
       if (e.button === 2) return;
     } else if (e.button === 0) {
       const j = pickJoint(x, y);
-      if (j) { S.drag = { from: j, end: endPoint(j, x, y) }; S.hover = null; hide('card'); return; }
-      if (S.tool === 'hydro') { const b = pickBeam(x, y, 'hydro'); if (b) { togglePiston(b); return; } }
+      if (S.tool === 'split') { if (j) { toggleSplit(j); hide('card'); return; } }
+      else if (j) { closePop(); S.drag = { from: j, end: endPoint(j, x, y) }; S.hover = null; hide('card'); return; }
+      else if (S.tool === 'hydro') { const b = pickBeam(x, y, 'hydro'); if (b) { openPop(b); return; } }
     }
   }
   if (e.button === 0 || e.pointerType !== 'mouse') S.gesture = { type: 'pan', sx: lx, sy: ly, ox: S.v.ox, oy: S.v.oy, moved: false };
@@ -2275,9 +2831,10 @@ cv.addEventListener('wheel', e => {
 document.querySelectorAll('.mat').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
 document.querySelectorAll('.mat small').forEach(el => {
   const m = M[el.dataset.info];
-  if (m) el.textContent = '$' + m.cost + '/m · ' + m.maxLen + ' m';
+  if (m) el.textContent = '$' + m.cost + '/m';
 });
 $('undo').addEventListener('click', undo);
+document.querySelectorAll('.mat small[data-info]').forEach(el => { const m = M[el.dataset.info]; if (m) el.closest('.mat').title += ' · $' + m.cost + '/m, up to ' + m.maxLen + ' m'; });
 $('clear').addEventListener('click', clearAll);
 $('test').addEventListener('click', () => { audio(); S.mode === 'sim' ? stopTest() : startTest(); });
 $('lvl').addEventListener('click', openPicker);
@@ -2289,7 +2846,12 @@ $('snd').addEventListener('click', () => {
 });
 $('stressBtn').addEventListener('click', () => { S.stress = !S.stress; refreshButtons(); });
 $('slowBtn').addEventListener('click', () => { S.slow = !S.slow; refreshButtons(); });
-$('liftBtn').addEventListener('click', toggleLift);
+$('pauseBtn').addEventListener('click', togglePause);
+$('lifts').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) toggleLift(+b.dataset.g); });
+$('mirrorBtn').addEventListener('click', toggleMirror);
+$('popClose').addEventListener('click', closePop);
+$('popMode').addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (b) setPiston({ mode: b.dataset.mode }); });
+$('popGrp').addEventListener('click', e => { const b = e.target.closest('[data-grp]'); if (b) setPiston({ grp: +b.dataset.grp }); });
 $('fitBtn').addEventListener('click', () => fit());
 $('go').addEventListener('click', () => hide('card'));
 $('cardEdit').addEventListener('click', () => openEditor(S.cid));
@@ -2339,7 +2901,20 @@ $('edTools').addEventListener('click', e => {
   if (!b) return;
   S.edit.tool = b.dataset.et;
   syncEditor();
-  toast({ anchor: 'Click the map to add or remove an anchor', pillar: 'Click in the gap to add or remove a rock pillar. Where you click sets its height.', tower: 'Click above the land to add or remove a tower. Where you click sets its height.' }[S.edit.tool]);
+  toast({ anchor: 'Click the map to add or remove an anchor', pillar: 'Click in the gap to add or remove a rock pillar. Where you click sets its height.', tower: 'Click above the land to add or remove a tower. Where you click sets its height.', checkpoint: 'Click to add or remove a checkpoint. Traffic stops there while that phase of pistons works: the first checkpoint works phase 1, the next phase 2.' }[S.edit.tool]);
+});
+$('edMats').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const p = S.edit.p, k = b.dataset.m;
+  let list = p.mats ? p.mats.slice() : MATS.slice();
+  if (list.includes(k)) {
+    const left = list.filter(m => m !== k);
+    if (!left.some(m => M[m].drivable)) { toast('Keep a road material, or the cars have nothing to drive on'); return; }
+    list = left;
+  } else list.push(k);
+  p.mats = list.length === MATS.length ? null : MATS.filter(m => list.includes(m));
+  syncEditor(); previewEdit(false);
 });
 
 addEventListener('keydown', e => {
@@ -2350,6 +2925,7 @@ addEventListener('keydown', e => {
   if (mod || e.altKey) return;
   if (k === 'Escape') {
     if (S.drag) S.drag = null;
+    else if (S.pop) closePop();
     else if (!$('picker').hidden) hide('picker');
     else if (S.mode === 'edit') closeEditor();
     else if (!$('result').hidden) stopTest();
@@ -2361,12 +2937,15 @@ addEventListener('keydown', e => {
   const focusKey = e.target instanceof HTMLButtonElement && e.target.matches(':focus-visible');
   if (k === ' ' && !focusKey) { e.preventDefault(); audio(); S.mode === 'sim' ? stopTest() : startTest(); return; }
   if (S.mode === 'build') {
-    const i = '123456'.indexOf(k);
+    const i = '123456789'.indexOf(k);
     if (i >= 0) setTool(TOOLS[i]);
     else if (k === 'x' || k === 'Delete' || k === 'Backspace') setTool('erase');
+    else if (k === 'm') toggleMirror();
   } else if (k === 's') { S.stress = !S.stress; refreshButtons(); }
   else if (k === 'm') { S.slow = !S.slow; refreshButtons(); }
+  else if (k === 'p') togglePause();
   else if (k === 'l') toggleLift();
+  else if (k === '1' || k === '2' || k === '3') toggleLift(+k - 1);
 });
 
 /* ---------- boot ---------- */
@@ -2376,17 +2955,21 @@ function start(data) {
     li: +base.li || 0,
     cid: typeof base.cid === 'string' ? base.cid : null,
     done: base.done && typeof base.done === 'object' ? base.done : {},
+    stars: base.stars && typeof base.stars === 'object' ? base.stars : {},
     designs: base.designs && typeof base.designs === 'object' ? base.designs : {},
     custom: Array.isArray(base.custom) ? base.custom.map(c => c && typeof c.id === 'string' && /^c[0-9a-z]+$/.test(c.id) ? { id: c.id, p: cleanParams(c.p) } : null).filter(c => c && c.p) : [],
-    sound: base.sound !== false
+    sound: base.sound !== false,
+    mirror: base.mirror === true
   };
   S.sound = S.save.sound;
+  S.mirror = S.save.mirror;
   S.li = clamp(S.save.li | 0, 0, LEVELS.length - 1);
   const ro = new ResizeObserver(() => fit(true));
   ro.observe(stage);
   if (S.save.cid && S.save.custom.some(c => c.id === S.save.cid)) setCustom(S.save.cid, true); else setLevel(S.li, true);
   requestAnimationFrame(t => { last = t; frame(t); });
 }
+if (/[?&]debug\b/.test(location.search)) window.__bb = { S, P, LEVELS, setLevel, setCustom, startTest, stopTest, commit, reindex, openPicker, openEditor, showHint, refreshButtons, fit, sx, sy };
 try { window.claude?.hot?.snapshot?.(() => S.save); } catch (e) { /* no hot reload */ }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 })();
