@@ -1,27 +1,71 @@
 /* Bridge Builder physics.
    XPBD "small steps" solver: pin-jointed beams with real axial forces,
-   tension-only cables, beams that snap when overloaded, and soft-body
-   vehicles whose wheels drive on road beams. Units: metres, kg, N, seconds (y up). */
+   tension-only cables, hydraulic pistons, beams that snap when overloaded,
+   soft-body vehicles whose wheels drive on road beams, and a tall ship that
+   needs the bridge out of its way. Units: metres, kg, N, seconds (y up). */
 (function (root) {
   'use strict';
 
   var G = 9.81;
   var ROAD_HALF = 0.12;   // half thickness of the road deck and the ground skin (m)
   var GRID = 0.5;         // build grid (m)
+  var PUSH = 1.6, PULL = 0.6, STROKE_TIME = 1.6;   // hydraulic stroke and its duration (s)
 
   var MATERIALS = {
-    road:  { key: 'road',  name: 'Road',  cost: 100, maxLen: 2.0, density: 60, compliance: 2.5e-7, strength: 32000, tensionOnly: false, drivable: true },
-    wood:  { key: 'wood',  name: 'Wood',  cost: 50,  maxLen: 2.5, density: 15, compliance: 5e-7,   strength: 18000, tensionOnly: false, drivable: false },
-    steel: { key: 'steel', name: 'Steel', cost: 150, maxLen: 3.0, density: 30, compliance: 1.2e-7, strength: 55000, tensionOnly: false, drivable: false },
-    cable: { key: 'cable', name: 'Cable', cost: 60,  maxLen: 10,  density: 4,  compliance: 2.5e-7, strength: 45000, tensionOnly: true,  drivable: false }
+    road:  { key: 'road',  name: 'Road',      cost: 100, maxLen: 2.0, density: 60, compliance: 2.5e-7, strength: 32000, tensionOnly: false, drivable: true },
+    wood:  { key: 'wood',  name: 'Wood',      cost: 50,  maxLen: 2.5, density: 15, compliance: 5e-7,   strength: 18000, tensionOnly: false, drivable: false },
+    steel: { key: 'steel', name: 'Steel',     cost: 150, maxLen: 3.0, density: 30, compliance: 1.2e-7, strength: 55000, tensionOnly: false, drivable: false },
+    cable: { key: 'cable', name: 'Cable',     cost: 60,  maxLen: 10,  density: 4,  compliance: 2.5e-7, strength: 45000, tensionOnly: true,  drivable: false },
+    hydro: { key: 'hydro', name: 'Hydraulic', cost: 200, maxLen: 3.0, density: 40, compliance: 1.2e-7, strength: 50000, tensionOnly: false, drivable: false, piston: true }
   };
 
   var VEHICLES = {
-    car:   { key: 'car',   name: 'Car',   wheelX: [-1.15, 1.15],      radius: 0.36, bodyH: 0.55, wheelMass: 100, bodyMass: 250, speed: 3.4, mu: 1.0,  suspension: 3e-5 },
-    truck: { key: 'truck', name: 'Truck', wheelX: [-2.3, -1.15, 2.1], radius: 0.46, bodyH: 0.75, wheelMass: 220, bodyMass: 580, speed: 2.8, mu: 0.95, suspension: 1.5e-5 }
+    car:   { key: 'car',   name: 'Car',        wheelX: [-1.15, 1.15],      radius: 0.36, bodyH: 0.55, wheelMass: 100, bodyMass: 250,  speed: 3.4, mu: 1.0,  suspension: 3e-5,   length: 4.2 },
+    truck: { key: 'truck', name: 'Truck',      wheelX: [-2.3, -1.15, 2.1], radius: 0.46, bodyH: 0.75, wheelMass: 220, bodyMass: 580,  speed: 2.8, mu: 0.95, suspension: 1.5e-5, length: 6.4 },
+    bus:   { key: 'bus',   name: 'Bus',        wheelX: [-2.5, 2.3],        radius: 0.48, bodyH: 0.95, wheelMass: 250, bodyMass: 1600, speed: 3.0, mu: 0.95, suspension: 1.2e-5, length: 7.4 },
+    moto:  { key: 'moto',  name: 'Motorcycle', wheelX: [-0.72, 0.72],      radius: 0.34, bodyH: 0.5,  wheelMass: 45,  bodyMass: 85,   speed: 8.5, mu: 1.1,  suspension: 6e-5,   length: 2.2 },
+    dump:  { key: 'dump',  name: 'Dump truck', wheelX: [-2.1, -0.9, 2.1],  radius: 0.56, bodyH: 0.85, wheelMass: 350, bodyMass: 1650, speed: 2.4, mu: 0.95, suspension: 5e-6,   length: 6.6 }
   };
 
+  /* The ship sails along the river, which runs into the screen: it comes from far
+     behind the bridge (z > 0), crosses the bridge's plane (z = 0) and passes the
+     camera (z < 0). Its front-view outline must miss every beam while it crosses. */
+  var SHIP = { start: 30, speed: 3.5, len: 9, openAt: 27, closeAt: -5, mast: 5.8 };
+
   function dist(ax, ay, bx, by) { var dx = bx - ax, dy = by - ay; return Math.sqrt(dx * dx + dy * dy); }
+  function smooth(t) { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }
+
+  /* ---------- geometry helpers ---------- */
+
+  function cross(ax, ay, bx, by, cx, cy) { return (bx - ax) * (cy - ay) - (by - ay) * (cx - ax); }
+  function segsCross(a, b, c, d) {
+    var d1 = cross(c[0], c[1], d[0], d[1], a[0], a[1]), d2 = cross(c[0], c[1], d[0], d[1], b[0], b[1]);
+    var d3 = cross(a[0], a[1], b[0], b[1], c[0], c[1]), d4 = cross(a[0], a[1], b[0], b[1], d[0], d[1]);
+    return ((d1 > 0) !== (d2 > 0)) && ((d3 > 0) !== (d4 > 0));
+  }
+  function inConvex(p, poly) {
+    var sign = 0;
+    for (var i = 0; i < poly.length; i++) {
+      var a = poly[i], b = poly[(i + 1) % poly.length];
+      var c = cross(a[0], a[1], b[0], b[1], p[0], p[1]);
+      if (c !== 0) { if (sign === 0) sign = c > 0 ? 1 : -1; else if ((c > 0 ? 1 : -1) !== sign) return false; }
+    }
+    return true;
+  }
+  function segPoly(a, b, poly) {
+    if (inConvex(a, poly) || inConvex(b, poly)) return true;
+    for (var i = 0; i < poly.length; i++) if (segsCross(a, b, poly[i], poly[(i + 1) % poly.length])) return true;
+    return false;
+  }
+  function segSegDist(a, b, c, d) {
+    if (segsCross(a, b, c, d)) return 0;
+    function pd(p, s, e) {
+      var dx = e[0] - s[0], dy = e[1] - s[1], L2 = dx * dx + dy * dy || 1e-12;
+      var t = Math.max(0, Math.min(1, ((p[0] - s[0]) * dx + (p[1] - s[1]) * dy) / L2));
+      return dist(p[0], p[1], s[0] + dx * t, s[1] + dy * t);
+    }
+    return Math.min(pd(a, c, d), pd(b, c, d), pd(c, a, b), pd(d, a, b));
+  }
 
   /* ---------- design helpers (shared by the editor and the tests) ---------- */
 
@@ -48,6 +92,21 @@
     return Math.round(total);
   }
 
+  /* Front-view outline of the ship at full size, standing in the bridge's plane. */
+  function shipShapes(level, mast) {
+    var x = (level.left.edge + level.right.edge) / 2, y = level.water;
+    return {
+      x: x, y: y,
+      polys: [
+        [[x - 1.6, y + 0.9], [x + 1.6, y + 0.9], [x + 1.0, y - 0.5], [x - 1.0, y - 0.5]],
+        [[x - 0.9, y + 0.9], [x + 0.9, y + 0.9], [x + 0.9, y + 1.8], [x - 0.9, y + 1.8]],
+        [[x - 1.6, y + 2.3], [x + 1.6, y + 2.3], [x + 1.6, y + 3.7], [x - 1.6, y + 3.7]],
+        [[x - 1.2, y + 4.0], [x + 1.2, y + 4.0], [x + 1.2, y + 5.0], [x - 1.2, y + 5.0]]
+      ],
+      mast: [[x, y + 0.9], [x, y + mast]]
+    };
+  }
+
   /* ---------- the world ---------- */
 
   function World(level, design, opts) {
@@ -72,6 +131,10 @@
     this.broke = 0;
     this.firstBreak = null;
     this.finishX = level.right.edge + 3.5;
+    this.hyd = 0;            // hydraulic phase, 0 = as built, 1 = fully stroked
+    this.hydTarget = 0;
+    this.pistons = [];
+    this.ship = null;
     this.build(design);
   }
 
@@ -85,8 +148,8 @@
     var mat = MATERIALS[key];
     var len = rest != null ? rest : dist(A.x, A.y, B.x, B.y);
     var b = {
-      a: A, b: B, mat: mat, key: key, rest: len, comp: mat.compliance * len,
-      strength: debris ? Infinity : mat.strength,
+      a: A, b: B, mat: mat, key: key, rest: len, base: len, comp: mat.compliance * len,
+      strength: debris ? Infinity : mat.strength, factor: PUSH, mode: 'push',
       force: 0, fs: 0, stress: 0, peak: 0, broken: false, debris: !!debris, ref: null
     };
     this.beams.push(b);
@@ -113,6 +176,11 @@
       if (!A || !B || A === B || !MATERIALS[d.mat]) return;
       var b = self.addBeam(A, B, d.mat);
       b.ref = d.id;
+      if (b.mat.piston) {
+        b.mode = d.mode === 'pull' ? 'pull' : 'push';
+        b.factor = b.mode === 'pull' ? PULL : PUSH;
+        self.pistons.push(b);
+      }
       var m = MATERIALS[d.mat].density * b.rest;
       A.m += m / 2; B.m += m / 2;
     });
@@ -133,11 +201,19 @@
       self.addSurface(p.x + p.hw, p.top, p.x + p.hw, low);
     });
 
-    var back = 0;
+    var cx = null, prev = 0;
     (lv.vehicles || ['car']).forEach(function (type) {
-      self.addVehicle(type, L.edge - 5 - back);
-      back += 9;
+      var spec = VEHICLES[type];
+      if (!spec) return;
+      cx = cx === null ? L.edge - Math.max(5, spec.length / 2 + 1.5) : cx - (prev / 2 + spec.length / 2 + 3);
+      prev = spec.length;
+      self.addVehicle(type, cx);
     });
+
+    if (lv.boat) {
+      var mast = lv.boat.mast || SHIP.mast;
+      this.ship = { z: SHIP.start, mast: mast, shapes: shipShapes(lv, mast), opened: false, closing: false, cleared: false, hit: false };
+    }
   };
 
   World.prototype.addVehicle = function (type, cx) {
@@ -184,7 +260,6 @@
     B.x -= wB * dl * nx; B.y -= wB * dl * ny;
     wh.touch = true;
     if (ny < 0.35) return;               // walls and undersides: no traction
-    // traction: drive towards the target speed, limited by the friction cone
     var tx = ny, ty = -nx;
     var cmx = ua * (A.x - A.px) + ub * (B.x - B.px);
     var cmy = ua * (A.y - A.py) + ub * (B.y - B.py);
@@ -231,10 +306,26 @@
     this.events.push({ type: 'break', x: (A.x + B.x) / 2, y: (A.y + B.y) / 2, key: b.key });
   };
 
+  World.prototype.toggleHydraulics = function () {
+    if (this.pistons.length) this.hydTarget = this.hydTarget > 0.5 ? 0 : 1;
+  };
+
   World.prototype.substep = function (h) {
     var nodes = this.nodes, beams = this.beams, links = this.links;
     var h2 = h * h, i, n, b, A, B, dx, dy, len, ws, C, dl, nx, ny;
     var r = Math.min(1, this.time / 0.6), gBridge = G * r * r * (3 - 2 * r);
+
+    if (this.pistons.length && this.hyd !== this.hydTarget) {
+      var step = h / STROKE_TIME;
+      this.hyd = this.hydTarget > this.hyd ? Math.min(this.hydTarget, this.hyd + step) : Math.max(this.hydTarget, this.hyd - step);
+      var e = smooth(this.hyd);
+      for (i = 0; i < this.pistons.length; i++) {
+        b = this.pistons[i];
+        if (b.broken) continue;
+        b.rest = b.base * (1 + (b.factor - 1) * e);
+        b.comp = b.mat.compliance * b.rest;
+      }
+    }
 
     for (i = 0; i < nodes.length; i++) {
       n = nodes[i];
@@ -316,8 +407,36 @@
     }
   };
 
+  /* Does any part of the bridge cut through the ship's outline right now? */
+  World.prototype.shipHit = function () {
+    var S = this.ship.shapes;
+    for (var i = 0; i < this.beams.length; i++) {
+      var b = this.beams[i];
+      if (b.broken) continue;
+      var a = [b.a.x, b.a.y], c = [b.b.x, b.b.y];
+      if (segSegDist(a, c, S.mast[0], S.mast[1]) < 0.12) return true;
+      for (var p = 0; p < S.polys.length; p++) if (segPoly(a, c, S.polys[p])) return true;
+    }
+    return false;
+  };
+
+  World.prototype.updateShip = function (dt) {
+    var s = this.ship;
+    if (!s) return;
+    if (!s.hit && this.time > 0.3) s.z -= SHIP.speed * dt;
+    if (!s.opened && s.z < SHIP.openAt) { s.opened = true; if (this.pistons.length) this.hydTarget = 1; }
+    if (!s.closing && s.z < SHIP.closeAt) { s.closing = true; if (this.pistons.length) this.hydTarget = 0; }
+    if (s.closing && this.hyd < 0.01) s.cleared = true;
+    if (!s.hit && Math.abs(s.z) < SHIP.len / 2 && this.shipHit()) {
+      s.hit = true;
+      this.events.push({ type: 'ship', x: s.shapes.x, y: s.shapes.y + 2 });
+      this.fail('ship');
+    }
+  };
+
   World.prototype.checkVehicles = function () {
     var lv = this.level, t = this.time, all = true;
+    var green = !this.ship || this.ship.cleared;
     for (var i = 0; i < this.vehicles.length; i++) {
       var v = this.vehicles[i], parts = v.wheels.concat(v.bodies);
       var minX = Infinity, maxX = -Infinity, minY = Infinity;
@@ -327,7 +446,7 @@
         if (p.x > maxX) maxX = p.x;
         if (p.y < minY) minY = p.y;
       }
-      v.driving = t > 0.8;
+      v.driving = t > 0.8 && green;
       if (minY < lv.water + 0.1 && !v.splashed) {
         v.splashed = true;
         if (this.status === 'running') this.fail('splash', v);
@@ -341,18 +460,20 @@
       }
     }
     if (all && this.status === 'running') { this.status = 'success'; this.endTime = t; }
-    if (t > 60) this.fail('timeout');
+    if (t > 75) this.fail('timeout');
   };
 
   World.prototype.step = function (dt) {
-    var h = (dt || this.dt) / this.substeps;
+    dt = dt || this.dt;
+    var h = dt / this.substeps;
     for (var s = 0; s < this.substeps; s++) { this.substep(h); this.time += h; }
+    this.updateShip(dt);
     this.checkVehicles();
   };
 
   var api = {
-    World: World, MATERIALS: MATERIALS, VEHICLES: VEHICLES, GRID: GRID, ROAD_HALF: ROAD_HALF, G: G,
-    jointPos: jointPos, beamLength: beamLength, designCost: designCost, dist: dist
+    World: World, MATERIALS: MATERIALS, VEHICLES: VEHICLES, SHIP: SHIP, GRID: GRID, ROAD_HALF: ROAD_HALF, G: G,
+    PUSH: PUSH, PULL: PULL, jointPos: jointPos, beamLength: beamLength, designCost: designCost, shipShapes: shipShapes, dist: dist
   };
   root.BridgePhysics = api;
   if (typeof module === 'object' && module.exports) module.exports = api;

@@ -1,4 +1,4 @@
-// Headless tests: reference designs must cross every level; lazy designs must fail.
+// Headless tests: reference designs must clear every level; lazy designs must not.
 const P = require('./src/physics.js');
 const LEVELS = require('./src/levels.js');
 const byId = Object.fromEntries(LEVELS.map(l => [l.id, l]));
@@ -17,10 +17,12 @@ function Design(level) {
     return map.get(k);
   }
   const api = {
-    beam(x1, y1, x2, y2, mat) {
+    beam(x1, y1, x2, y2, mat, mode) {
       const L = Math.hypot(x2 - x1, y2 - y1);
       if (L > P.MATERIALS[mat].maxLen + 1e-9) throw new Error(`${mat} too long ${L.toFixed(2)} (${x1},${y1})-(${x2},${y2})`);
-      d.beams.push({ id: 'B' + d.beams.length, a: J(x1, y1), b: J(x2, y2), mat });
+      const b = { id: 'B' + d.beams.length, a: J(x1, y1), b: J(x2, y2), mat };
+      if (mode) b.mode = mode;
+      d.beams.push(b);
     },
     path(pts, mat) { for (let i = 0; i + 1 < pts.length; i++) api.beam(...pts[i], ...pts[i + 1], mat); },
     design: d
@@ -44,6 +46,17 @@ function warren(D, x0, x1, y, dep, web, chord, road = 'road') {
   return bot;
 }
 
+// One leaf of a drawbridge: hinged at (x0, 0), tip at xTip, lifted by a piston from (x0, -4)
+function leaf(D, x0, xTip, s) {
+  const R = [[x0, 0], [x0 + 2 * s, 0], [xTip, 0]];
+  const B = [[x0 + s, -1.5], [x0 + 3 * s, -1.5]];
+  D.path(R, 'road');
+  D.beam(...R[0], ...B[0], 'steel'); D.beam(...B[0], ...R[1], 'steel');
+  D.beam(...R[1], ...B[1], 'steel'); D.beam(...B[1], ...R[2], 'steel');
+  D.beam(...B[0], ...B[1], 'steel');
+  D.beam(x0, -4, ...B[0], 'hydro', 'push');
+}
+
 const solutions = {
   creek(L) {
     const D = Design(L);
@@ -59,7 +72,6 @@ const solutions = {
   },
   hauler(L) {
     const D = Design(L);
-    // wood truss, but the four end diagonals (highest shear) are steel
     D.path([[-5, 0], [-3, 0], [-1, 0], [1, 0], [3, 0], [5, 0]], 'road');
     const bot = [[-4, -2], [-2, -2], [0, -2], [2, -2], [4, -2]];
     const top = [-5, -3, -1, 1, 3, 5];
@@ -93,12 +105,62 @@ const solutions = {
     D.beam(-1, -2, -1, 0, 'wood'); D.beam(1, -2, 1, 0, 'wood');
     return D.design;
   },
+  school(L) {
+    const D = Design(L);
+    const l = warren(D, -7, -1, 0, 1.5, 'steel', 'wood');
+    const r = warren(D, 1, 7, 0, 1.5, 'steel', 'wood');
+    D.beam(-1, 0, 1, 0, 'road');
+    D.beam(...l[0], -7, -2, 'wood'); D.beam(...l[l.length - 1], -1, -3, 'wood');
+    D.beam(...r[0], 1, -3, 'wood'); D.beam(...r[r.length - 1], 7, -2, 'wood');
+    D.beam(-1, -3, -1, 0, 'steel'); D.beam(1, -3, 1, 0, 'steel');
+    return D.design;
+  },
+  jump(L) {
+    const D = Design(L);
+    const R = [[-6, 1], [-4.5, 1.5], [-3, 2], [-1.5, 2.5]];
+    D.path(R, 'road');
+    D.path([[-6, -1], [-4.5, -0.5], [-3, 0]], 'wood');
+    D.beam(-6, 1, -4.5, -0.5, 'wood'); D.beam(-4.5, -0.5, -4.5, 1.5, 'wood');
+    D.beam(-4.5, 1.5, -3, 0, 'wood'); D.beam(-3, 0, -3, 2, 'wood');
+    D.beam(-3, 0, -1.5, 2.5, 'steel');
+    D.beam(-6, -3, -4.5, -0.5, 'steel');
+    return D.design;
+  },
+  draw(L) {
+    const D = Design(L);
+    leaf(D, -4, -0.5, 1);
+    leaf(D, 4, 0, -1);
+    return D.design;
+  },
+  quarry(L) {
+    const D = Design(L);
+    D.path([[-5, 0], [-3, 0], [-1, 0], [1, 0], [3, 0], [5, 0]], 'road');
+    const bot = [[-4, -2], [-2, -2], [0, -2], [2, -2], [4, -2]];
+    const top = [-5, -3, -1, 1, 3, 5];
+    bot.forEach(([bx, by], i) => { D.beam(top[i], 0, bx, by, 'steel'); D.beam(bx, by, top[i + 1], 0, 'steel'); });
+    D.path(bot, 'steel');
+    D.beam(-4, -2, -5, -2, 'steel'); D.beam(4, -2, 5, -2, 'steel');
+    D.beam(-4, -2, -5, -4, 'steel'); D.beam(4, -2, 5, -4, 'steel');
+    return D.design;
+  },
   gap(L) {
     const D = Design(L);
     const b = warren(D, -11, 11, 0, 1.5, 'wood', 'wood');
     D.beam(...b[0], -11, -2, 'wood'); D.beam(...b[b.length - 1], 11, -2, 'wood');
     for (const x of [-9, -7, -5]) D.beam(-12, 6, x, 0, 'cable');
     for (const x of [9, 7, 5]) D.beam(12, 6, x, 0, 'cable');
+    return D.design;
+  },
+  convoy(L) {
+    const D = Design(L);
+    const l = warren(D, -9, -1, 0, 1.5, 'steel', 'wood');
+    const r = warren(D, 1, 9, 0, 1.5, 'steel', 'wood');
+    D.beam(-1, 0, 1, 0, 'road');
+    D.beam(...l[0], -9, -2, 'wood'); D.beam(...l[l.length - 1], -1, -3, 'wood');
+    D.beam(...r[0], 1, -3, 'wood'); D.beam(...r[r.length - 1], 9, -2, 'wood');
+    D.beam(-1, -3, -1, 0, 'steel'); D.beam(1, -3, 1, 0, 'steel');
+    for (const x of [-7, -5, -3]) D.beam(-10, 6, x, 0, 'cable');
+    for (const x of [7, 5, 3]) D.beam(10, 6, x, 0, 'cable');
     return D.design;
   }
 };
@@ -113,7 +175,32 @@ const lazy = {
     const D = Design(L); const b = warren(D, -11, 11, 0, 1.5, 'wood', 'wood');
     D.beam(...b[0], -11, -2, 'wood'); D.beam(...b[b.length - 1], 11, -2, 'wood'); return D.design;
   },
-  'creek: nothing built'(L) { return Design(L).design; }
+  'creek: nothing built'(L) { return Design(L).design; },
+  'school: all-wood island design'(L) {
+    const D = Design(L);
+    const l = warren(D, -7, -1, 0, 1.5, 'wood', 'wood'), r = warren(D, 1, 7, 0, 1.5, 'wood', 'wood');
+    D.beam(-1, 0, 1, 0, 'road');
+    D.beam(...l[0], -7, -2, 'wood'); D.beam(...l[l.length - 1], -1, -3, 'wood');
+    D.beam(...r[0], 1, -3, 'wood'); D.beam(...r[r.length - 1], 7, -2, 'wood');
+    D.beam(-1, -3, -1, 0, 'steel'); D.beam(1, -3, 1, 0, 'steel');
+    return D.design;
+  },
+  'jump: a whole bridge (over budget)'(L) {
+    const D = Design(L);
+    const R = [[-6, 1], [-4, 1], [-2, 1], [-0.5, 0.5], [1, 0], [2.5, -0.5], [4, -1], [6, -1]];
+    D.path(R, 'road');
+    const B = [[-5, -0.5], [-3, -0.5], [-1, -1], [1, -1.5], [3, -2], [5, -2.5]];
+    D.beam(...R[0], ...B[0], 'wood'); D.beam(...B[0], ...R[1], 'wood'); D.beam(...R[1], ...B[1], 'wood'); D.beam(...B[1], ...R[2], 'wood');
+    D.beam(...R[2], ...B[2], 'wood'); D.beam(...B[2], ...R[3], 'wood'); D.beam(...R[3], ...B[3], 'wood'); D.beam(...B[3], ...R[4], 'wood');
+    D.beam(...R[5], ...B[4], 'wood'); D.beam(...B[3], ...R[5], 'wood'); D.beam(...B[4], ...R[6], 'wood'); D.beam(...R[6], ...B[5], 'wood'); D.beam(...B[5], ...R[7], 'wood');
+    D.path(B, 'wood'); D.beam(...B[0], -6, -1, 'wood'); D.beam(...B[5], 6, -3, 'wood');
+    return D.design;
+  },
+  'draw: fixed bridge, no hydraulics'(L) {
+    const D = Design(L); const b = warren(D, -4, 4, 0, 1, 'wood', 'wood');
+    D.beam(...b[0], -4, -2, 'wood'); D.beam(...b[b.length - 1], 4, -2, 'wood'); return D.design;
+  },
+  'quarry: the truck-level bridge'(L) { return solutions.hauler(L); }
 };
 
 function run(level, design) {
@@ -132,7 +219,7 @@ function run(level, design) {
 
 const only = process.argv[2];
 let bad = 0;
-console.log('--- reference designs (must succeed under budget) ---');
+console.log('--- reference designs (must clear the level) ---');
 for (const [id, fn] of Object.entries(solutions)) {
   if (only && !id.includes(only)) continue;
   const L = byId[id], r = run(L, fn(L));
@@ -140,14 +227,14 @@ for (const [id, fn] of Object.entries(solutions)) {
   if (!ok) bad++;
   console.log(`${ok ? 'PASS' : 'FAIL'} ${id.padEnd(8)} ${r.status}${r.reason ? '/' + r.reason : ''} t=${r.t}s peak=${r.peak} (${r.peakMat}) broke=${r.broke} cost=$${r.cost}/${r.budget} sim=${r.ms}ms`);
 }
-console.log('--- lazy designs (must fail) ---');
+console.log('--- lazy designs (must not clear the level) ---');
 for (const [name, fn] of Object.entries(lazy)) {
   const id = name.split(':')[0];
   if (only && !id.includes(only)) continue;
   const L = byId[id], r = run(L, fn(L));
-  const ok = r.status !== 'success';
+  const ok = r.status !== 'success' || r.cost > L.budget;
   if (!ok) bad++;
-  console.log(`${ok ? 'PASS' : 'FAIL'} ${name.padEnd(30)} ${r.status}${r.reason ? '/' + r.reason : ''} t=${r.t}s peak=${r.peak} (${r.peakMat}) broke=${r.broke} cost=$${r.cost}`);
+  console.log(`${ok ? 'PASS' : 'FAIL'} ${name.padEnd(36)} ${r.status}${r.reason ? '/' + r.reason : ''} t=${r.t}s peak=${r.peak} (${r.peakMat}) broke=${r.broke} cost=$${r.cost}`);
 }
 console.log(bad ? `${bad} problem(s)` : 'all good');
 process.exitCode = bad ? 1 : 0;

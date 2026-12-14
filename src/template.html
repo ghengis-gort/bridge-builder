@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bridge Builder</title>
-<meta name="claude:search" content="A side-view bridge building physics game. Drag road, wood, steel and cable beams between red anchors to span a canyon river on a budget, then press Test to watch a car or truck drive across while the beams flex, glow red under stress and snap. Similar to Poly Bridge and classic bridge construction puzzle games, with seven levels and a sandbox.">
+<meta name="claude:search" content="A side-view bridge building physics game. Drag road, wood, steel and cable beams between red anchors to span a canyon river on a budget, then press Test to watch a car or truck drive across while the beams flex, glow red under stress and snap. Includes drawbridges with hydraulic pistons, a motorcycle jump, a level editor with share codes, and zoom and pan. Similar to Poly Bridge and classic bridge construction puzzle games, with eleven levels and a sandbox.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"%3E %3Cdefs%3E %3ClinearGradient id="sky" x1="0" y1="0" x2="0" y2="1"%3E%3Cstop offset="0" stop-color="%232f86d6"/%3E%3Cstop offset="1" stop-color="%23a6d8f2"/%3E%3C/linearGradient%3E %3ClinearGradient id="river" x1="0" y1="0" x2="0" y2="1"%3E%3Cstop offset="0" stop-color="%232b96b8"/%3E%3Cstop offset="1" stop-color="%230e4a63"/%3E%3C/linearGradient%3E %3C/defs%3E %3Crect width="512" height="512" fill="url(%23sky)"/%3E %3Ccircle cx="404" cy="104" r="44" fill="%23fff3c2"/%3E %3Crect y="408" width="512" height="104" fill="url(%23river)"/%3E %3Cpath d="M40 440h70M300 462h90M180 486h60" stroke="%23d2f2fb" stroke-width="7" stroke-linecap="round" opacity=".55"/%3E %3Crect x="0" y="276" width="122" height="236" fill="%23c4623a"/%3E %3Crect x="390" y="276" width="122" height="236" fill="%23c4623a"/%3E %3Cpath d="M0 334h122M0 396h122M390 334h122M390 396h122" stroke="%239d4627" stroke-width="18" opacity=".6"/%3E %3Cpath d="M98 276h24v236H98Z" fill="%23e8996a" opacity=".8"/%3E %3Cpath d="M390 276h22v236h-22Z" fill="%237e3519" opacity=".75"/%3E %3Cpath d="M120 290L154 348L188 290L222 348L256 290L290 348L324 290L358 348L392 290M154 348H358M120 290L122 360M392 290L390 360" fill="none" stroke="%236a3f1d" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/%3E %3Cpath d="M120 290L154 348L188 290L222 348L256 290L290 348L324 290L358 348L392 290M154 348H358" fill="none" stroke="%23d39a5a" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/%3E %3Crect x="0" y="262" width="512" height="30" fill="%233b3e45"/%3E %3Crect x="0" y="262" width="512" height="5" fill="%235d626b"/%3E %3Cpath d="M8 278H504" stroke="%23ffc52e" stroke-width="5" stroke-dasharray="26 18"/%3E %3Cg transform="translate(196 186)"%3E %3Cpath d="M6 74H110Q120 74 120 66V58Q119 50 108 49L88 46L72 26Q66 19 56 19H28Q20 19 15 26L4 46Q0 52 0 60V68Q0 74 6 74Z" fill="%232f7fe0"/%3E %3Cpath d="M22 44L31 28H48V44ZM54 28H62Q66 28 70 33L78 44H54Z" fill="%23cfe9f7"/%3E %3Crect x="0" y="62" width="120" height="12" rx="4" fill="%231e5db8"/%3E %3Ccircle cx="28" cy="74" r="15" fill="%231b1d21"/%3E%3Ccircle cx="28" cy="74" r="7" fill="%23cdd2da"/%3E %3Ccircle cx="94" cy="74" r="15" fill="%231b1d21"/%3E%3Ccircle cx="94" cy="74" r="7" fill="%23cdd2da"/%3E %3C/g%3E %3Ccircle cx="120" cy="277" r="15" fill="%23e2483d" stroke="%237a1c14" stroke-width="5"/%3E %3Ccircle cx="392" cy="277" r="15" fill="%23e2483d" stroke="%237a1c14" stroke-width="5"/%3E %3Cg fill="%23f7f3e8" stroke="%23202226" stroke-width="4"%3E %3Ccircle cx="154" cy="348" r="9"/%3E%3Ccircle cx="222" cy="348" r="9"/%3E%3Ccircle cx="290" cy="348" r="9"/%3E%3Ccircle cx="358" cy="348" r="9"/%3E %3C/g%3E %3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -85,26 +85,74 @@ h2,p{margin:0}
 .lv small{color:var(--mut);font-size:14px}
 .lv.done .n{background:#e9e5d9}
 .lv.cur{border-color:var(--sign);box-shadow:inset 0 0 0 1px var(--sign)}
-@media(max-width:600px){#card{left:8px;right:8px;bottom:8px;width:auto;max-width:none;padding:14px 16px 16px}.card h2{font-size:28px}#card .keys{display:none}.facts{margin:10px 0 12px}}
+#fitBtn{position:absolute;top:12px;right:12px}
+.sub{margin:18px 0 8px;font-size:18px}
+#mine{display:grid;gap:8px}
+.mineRow{display:flex;gap:8px;align-items:stretch}
+.mineRow .lv{flex:1}
+.mini{min-height:44px;padding:6px 12px;font-size:15px}
+.none{margin:0;color:var(--mut);font-size:15px}
+.make{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.load{display:flex;gap:8px;flex:1;min-width:240px}
+input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px}
+.load input{flex:1}
+#editor{left:12px;top:12px;width:360px;max-height:calc(100% - 24px);overflow:auto;display:flex;flex-direction:column;gap:10px}
+#editor h2{font-size:26px;margin:0}
+#editor .head{margin:0}
+.fld{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.rng{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:14px;color:var(--mut)}
+.rng output{color:var(--ink);font-weight:800}
+.rng input{grid-column:1/-1;min-height:32px;padding:0;accent-color:var(--sign);background:none;border:0}
+.lbl{font-size:14px;color:var(--mut);margin:4px 0 -4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bar2);font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.chips button[aria-pressed=true]{background:var(--sign);border-color:var(--sign);color:#1b1c1f}
+.chips i{font-style:normal;font-weight:800}
+.chips i:empty{display:none}
+.chk{display:flex;gap:10px;align-items:center;font-size:15px}
+.chk input{width:22px;height:22px;min-height:0;accent-color:var(--sign)}
+.code{margin:0;padding:10px;border-radius:10px;background:var(--bar2);border:1px dashed var(--line);font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;user-select:all}
+@media(max-width:600px){#card{left:8px;right:8px;bottom:8px;width:auto;max-width:none;padding:14px 16px 16px}.card h2{font-size:28px}#card .keys{display:none}.facts{margin:10px 0 12px}#editor{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:58%}}
 </style>
 <main id="stage">
   <canvas id="cv" aria-label="Bridge building area. Drag from a joint to place beams."></canvas>
-  <div id="simbar" hidden><button id="stressBtn" class="pill" aria-pressed="false">Stress view</button><button id="slowBtn" class="pill" aria-pressed="false">Slow motion</button></div>
+  <div id="simbar" hidden><button id="stressBtn" class="pill" aria-pressed="false">Stress view</button><button id="slowBtn" class="pill" aria-pressed="false">Slow motion</button><button id="liftBtn" class="pill" aria-pressed="false" hidden>Lift</button></div>
+  <button id="fitBtn" class="pill" hidden>Reset view</button>
   <div id="toast" role="status" aria-live="polite"></div>
   <section id="card" class="card" hidden aria-labelledby="cardTitle">
     <small id="cardNo">Level 1 of 7</small>
     <h2 id="cardTitle">Creek Crossing</h2>
     <p id="cardHint">Drag from a red anchor to lay road all the way across.</p>
     <div class="facts"><div>Budget<b id="cardBudget">$2,250</b></div><div>Vehicle<b id="cardVeh">Car</b></div><div>Best<b id="cardBest">Not cleared yet</b></div></div>
-    <p class="keys">Drag from a joint to build. Right-click or the Delete tool removes. Space runs the test.</p>
-    <div class="row"><button id="go" class="go">Start building</button></div>
+    <p class="keys">Drag from a joint to build. Drag empty space to look around, and scroll or pinch to zoom. Right-click or the Delete tool removes. Space runs the test.</p>
+    <div class="row"><button id="go" class="go">Start building</button><button id="cardEdit" class="ghost" hidden>Edit level</button></div>
   </section>
   <section id="result" class="card" hidden role="dialog" aria-labelledby="resTitle">
     <h2 id="resTitle">It holds!</h2>
     <p id="resText"></p>
     <div id="resActs" class="row"></div>
   </section>
-  <div id="picker" hidden><section class="card" role="dialog" aria-modal="true" aria-labelledby="pkTitle"><div class="head"><h2 id="pkTitle">Levels</h2><button id="closePicker" class="icon" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div><div id="levels"></div></section></div>
+  <div id="picker" hidden><section class="card" role="dialog" aria-modal="true" aria-labelledby="pkTitle"><div class="head"><h2 id="pkTitle">Levels</h2><button id="closePicker" class="icon" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div><div id="levels"></div>
+    <h3 class="sub">Your levels</h3>
+    <div id="mine"></div>
+    <div class="make"><button id="newLevel" class="go">Make a level</button><div class="load"><input id="codeIn" placeholder="Paste a friend’s level code" aria-label="Level code" autocomplete="off" spellcheck="false"><button id="codeGo" class="ghost">Load</button></div></div>
+  </section></div>
+  <section id="editor" class="card" hidden aria-labelledby="edTitle">
+    <div class="head"><h2 id="edTitle">Level editor</h2><button id="edClose" class="icon" aria-label="Close the editor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
+    <label class="fld">Name<input id="edName" maxlength="30" placeholder="My level" autocomplete="off"></label>
+    <label class="rng"><span>Gap width</span><output id="edGapV"></output><input type="range" id="edGap" min="4" max="30" step="1"></label>
+    <label class="rng"><span>Left side height</span><output id="edLhV"></output><input type="range" id="edLh" min="-3" max="3" step="0.5"></label>
+    <label class="rng"><span>Right side height</span><output id="edRhV"></output><input type="range" id="edRh" min="-3" max="3" step="0.5"></label>
+    <label class="rng"><span>Water depth</span><output id="edDepthV"></output><input type="range" id="edDepth" min="3" max="10" step="0.5"></label>
+    <label class="fld">Budget<input id="edBudget" type="number" min="0" step="250" inputmode="numeric" placeholder="No limit"></label>
+    <p class="lbl">Vehicles, in the order they drive</p>
+    <div id="edVeh" class="chips"><button data-veh="car"><i></i>Car</button><button data-veh="truck"><i></i>Truck</button><button data-veh="bus"><i></i>Bus</button><button data-veh="moto"><i></i>Motorcycle</button><button data-veh="dump"><i></i>Dump truck</button></div>
+    <label class="chk"><input type="checkbox" id="edShip"> A tall ship sails through, so the bridge has to open</label>
+    <p class="lbl">Tap the map to add or remove</p>
+    <div id="edTools" class="chips"><button data-et="anchor">Anchors</button><button data-et="pillar">Rock pillars</button><button data-et="tower">Towers</button></div>
+    <div class="row"><button id="edPlay" class="go">Build on it</button><button id="edShare" class="ghost">Share code</button></div>
+    <p id="edCode" class="code" hidden></p>
+  </section>
 </main>
 
 <style>
@@ -121,6 +169,7 @@ h2,p{margin:0}
 .sw.wood{background:#d39a5a;border:2px solid #6a3f1d}
 .sw.steel{background:linear-gradient(#eef5fb,#a3b8cc 55%,#3c4b5a)}
 .mat .sw.cable{height:3px;background:#d3d8e0}
+.sw.hydro{background:linear-gradient(90deg,#c9452e 0 55%,#dfe6ee 55%);height:9px;border-radius:2px;outline:1px solid #000}
 .acts{display:flex;align-items:center;gap:8px}
 #test{min-width:130px;min-height:56px;font-size:19px}
 #test .stopi,#test.stop .playi{display:none}
@@ -134,6 +183,7 @@ h2,p{margin:0}
     <button class="mat" data-tool="wood" aria-pressed="false"><i class="sw wood"></i><span>Wood</span><small data-info="wood"></small></button>
     <button class="mat" data-tool="steel" aria-pressed="false"><i class="sw steel"></i><span>Steel</span><small data-info="steel"></small></button>
     <button class="mat" data-tool="cable" aria-pressed="false"><i class="sw cable"></i><span>Cable</span><small data-info="cable"></small></button>
+    <button class="mat" data-tool="hydro" aria-pressed="false" aria-label="Hydraulic piston"><i class="sw hydro"></i><span>Piston</span><small data-info="hydro"></small></button>
     <button class="mat" data-tool="erase" aria-pressed="false"><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M4 15.5 13.5 6l9 9-5.5 5.5H9z" fill="#e5483b"/><path d="M4 15.5 13.5 6l9 9-5.5 5.5H9zM9 10.5l9 9M12 20.5h14" fill="none" stroke="#f3f0e7" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Delete</span><small>or right-click</small></button>
   </div>
   <div class="acts">

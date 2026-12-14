@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bridge Builder</title>
-<meta name="claude:search" content="A side-view bridge building physics game. Drag road, wood, steel and cable beams between red anchors to span a canyon river on a budget, then press Test to watch a car or truck drive across while the beams flex, glow red under stress and snap. Similar to Poly Bridge and classic bridge construction puzzle games, with seven levels and a sandbox.">
+<meta name="claude:search" content="A side-view bridge building physics game. Drag road, wood, steel and cable beams between red anchors to span a canyon river on a budget, then press Test to watch a car or truck drive across while the beams flex, glow red under stress and snap. Includes drawbridges with hydraulic pistons, a motorcycle jump, a level editor with share codes, and zoom and pan. Similar to Poly Bridge and classic bridge construction puzzle games, with eleven levels and a sandbox.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"%3E %3Cdefs%3E %3ClinearGradient id="sky" x1="0" y1="0" x2="0" y2="1"%3E%3Cstop offset="0" stop-color="%232f86d6"/%3E%3Cstop offset="1" stop-color="%23a6d8f2"/%3E%3C/linearGradient%3E %3ClinearGradient id="river" x1="0" y1="0" x2="0" y2="1"%3E%3Cstop offset="0" stop-color="%232b96b8"/%3E%3Cstop offset="1" stop-color="%230e4a63"/%3E%3C/linearGradient%3E %3C/defs%3E %3Crect width="512" height="512" fill="url(%23sky)"/%3E %3Ccircle cx="404" cy="104" r="44" fill="%23fff3c2"/%3E %3Crect y="408" width="512" height="104" fill="url(%23river)"/%3E %3Cpath d="M40 440h70M300 462h90M180 486h60" stroke="%23d2f2fb" stroke-width="7" stroke-linecap="round" opacity=".55"/%3E %3Crect x="0" y="276" width="122" height="236" fill="%23c4623a"/%3E %3Crect x="390" y="276" width="122" height="236" fill="%23c4623a"/%3E %3Cpath d="M0 334h122M0 396h122M390 334h122M390 396h122" stroke="%239d4627" stroke-width="18" opacity=".6"/%3E %3Cpath d="M98 276h24v236H98Z" fill="%23e8996a" opacity=".8"/%3E %3Cpath d="M390 276h22v236h-22Z" fill="%237e3519" opacity=".75"/%3E %3Cpath d="M120 290L154 348L188 290L222 348L256 290L290 348L324 290L358 348L392 290M154 348H358M120 290L122 360M392 290L390 360" fill="none" stroke="%236a3f1d" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/%3E %3Cpath d="M120 290L154 348L188 290L222 348L256 290L290 348L324 290L358 348L392 290M154 348H358" fill="none" stroke="%23d39a5a" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/%3E %3Crect x="0" y="262" width="512" height="30" fill="%233b3e45"/%3E %3Crect x="0" y="262" width="512" height="5" fill="%235d626b"/%3E %3Cpath d="M8 278H504" stroke="%23ffc52e" stroke-width="5" stroke-dasharray="26 18"/%3E %3Cg transform="translate(196 186)"%3E %3Cpath d="M6 74H110Q120 74 120 66V58Q119 50 108 49L88 46L72 26Q66 19 56 19H28Q20 19 15 26L4 46Q0 52 0 60V68Q0 74 6 74Z" fill="%232f7fe0"/%3E %3Cpath d="M22 44L31 28H48V44ZM54 28H62Q66 28 70 33L78 44H54Z" fill="%23cfe9f7"/%3E %3Crect x="0" y="62" width="120" height="12" rx="4" fill="%231e5db8"/%3E %3Ccircle cx="28" cy="74" r="15" fill="%231b1d21"/%3E%3Ccircle cx="28" cy="74" r="7" fill="%23cdd2da"/%3E %3Ccircle cx="94" cy="74" r="15" fill="%231b1d21"/%3E%3Ccircle cx="94" cy="74" r="7" fill="%23cdd2da"/%3E %3C/g%3E %3Ccircle cx="120" cy="277" r="15" fill="%23e2483d" stroke="%237a1c14" stroke-width="5"/%3E %3Ccircle cx="392" cy="277" r="15" fill="%23e2483d" stroke="%237a1c14" stroke-width="5"/%3E %3Cg fill="%23f7f3e8" stroke="%23202226" stroke-width="4"%3E %3Ccircle cx="154" cy="348" r="9"/%3E%3Ccircle cx="222" cy="348" r="9"/%3E%3Ccircle cx="290" cy="348" r="9"/%3E%3Ccircle cx="358" cy="348" r="9"/%3E %3C/g%3E %3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -85,26 +85,74 @@ h2,p{margin:0}
 .lv small{color:var(--mut);font-size:14px}
 .lv.done .n{background:#e9e5d9}
 .lv.cur{border-color:var(--sign);box-shadow:inset 0 0 0 1px var(--sign)}
-@media(max-width:600px){#card{left:8px;right:8px;bottom:8px;width:auto;max-width:none;padding:14px 16px 16px}.card h2{font-size:28px}#card .keys{display:none}.facts{margin:10px 0 12px}}
+#fitBtn{position:absolute;top:12px;right:12px}
+.sub{margin:18px 0 8px;font-size:18px}
+#mine{display:grid;gap:8px}
+.mineRow{display:flex;gap:8px;align-items:stretch}
+.mineRow .lv{flex:1}
+.mini{min-height:44px;padding:6px 12px;font-size:15px}
+.none{margin:0;color:var(--mut);font-size:15px}
+.make{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.load{display:flex;gap:8px;flex:1;min-width:240px}
+input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px}
+.load input{flex:1}
+#editor{left:12px;top:12px;width:360px;max-height:calc(100% - 24px);overflow:auto;display:flex;flex-direction:column;gap:10px}
+#editor h2{font-size:26px;margin:0}
+#editor .head{margin:0}
+.fld{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.rng{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:14px;color:var(--mut)}
+.rng output{color:var(--ink);font-weight:800}
+.rng input{grid-column:1/-1;min-height:32px;padding:0;accent-color:var(--sign);background:none;border:0}
+.lbl{font-size:14px;color:var(--mut);margin:4px 0 -4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bar2);font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.chips button[aria-pressed=true]{background:var(--sign);border-color:var(--sign);color:#1b1c1f}
+.chips i{font-style:normal;font-weight:800}
+.chips i:empty{display:none}
+.chk{display:flex;gap:10px;align-items:center;font-size:15px}
+.chk input{width:22px;height:22px;min-height:0;accent-color:var(--sign)}
+.code{margin:0;padding:10px;border-radius:10px;background:var(--bar2);border:1px dashed var(--line);font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;user-select:all}
+@media(max-width:600px){#card{left:8px;right:8px;bottom:8px;width:auto;max-width:none;padding:14px 16px 16px}.card h2{font-size:28px}#card .keys{display:none}.facts{margin:10px 0 12px}#editor{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:58%}}
 </style>
 <main id="stage">
   <canvas id="cv" aria-label="Bridge building area. Drag from a joint to place beams."></canvas>
-  <div id="simbar" hidden><button id="stressBtn" class="pill" aria-pressed="false">Stress view</button><button id="slowBtn" class="pill" aria-pressed="false">Slow motion</button></div>
+  <div id="simbar" hidden><button id="stressBtn" class="pill" aria-pressed="false">Stress view</button><button id="slowBtn" class="pill" aria-pressed="false">Slow motion</button><button id="liftBtn" class="pill" aria-pressed="false" hidden>Lift</button></div>
+  <button id="fitBtn" class="pill" hidden>Reset view</button>
   <div id="toast" role="status" aria-live="polite"></div>
   <section id="card" class="card" hidden aria-labelledby="cardTitle">
     <small id="cardNo">Level 1 of 7</small>
     <h2 id="cardTitle">Creek Crossing</h2>
     <p id="cardHint">Drag from a red anchor to lay road all the way across.</p>
     <div class="facts"><div>Budget<b id="cardBudget">$2,250</b></div><div>Vehicle<b id="cardVeh">Car</b></div><div>Best<b id="cardBest">Not cleared yet</b></div></div>
-    <p class="keys">Drag from a joint to build. Right-click or the Delete tool removes. Space runs the test.</p>
-    <div class="row"><button id="go" class="go">Start building</button></div>
+    <p class="keys">Drag from a joint to build. Drag empty space to look around, and scroll or pinch to zoom. Right-click or the Delete tool removes. Space runs the test.</p>
+    <div class="row"><button id="go" class="go">Start building</button><button id="cardEdit" class="ghost" hidden>Edit level</button></div>
   </section>
   <section id="result" class="card" hidden role="dialog" aria-labelledby="resTitle">
     <h2 id="resTitle">It holds!</h2>
     <p id="resText"></p>
     <div id="resActs" class="row"></div>
   </section>
-  <div id="picker" hidden><section class="card" role="dialog" aria-modal="true" aria-labelledby="pkTitle"><div class="head"><h2 id="pkTitle">Levels</h2><button id="closePicker" class="icon" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div><div id="levels"></div></section></div>
+  <div id="picker" hidden><section class="card" role="dialog" aria-modal="true" aria-labelledby="pkTitle"><div class="head"><h2 id="pkTitle">Levels</h2><button id="closePicker" class="icon" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div><div id="levels"></div>
+    <h3 class="sub">Your levels</h3>
+    <div id="mine"></div>
+    <div class="make"><button id="newLevel" class="go">Make a level</button><div class="load"><input id="codeIn" placeholder="Paste a friend’s level code" aria-label="Level code" autocomplete="off" spellcheck="false"><button id="codeGo" class="ghost">Load</button></div></div>
+  </section></div>
+  <section id="editor" class="card" hidden aria-labelledby="edTitle">
+    <div class="head"><h2 id="edTitle">Level editor</h2><button id="edClose" class="icon" aria-label="Close the editor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
+    <label class="fld">Name<input id="edName" maxlength="30" placeholder="My level" autocomplete="off"></label>
+    <label class="rng"><span>Gap width</span><output id="edGapV"></output><input type="range" id="edGap" min="4" max="30" step="1"></label>
+    <label class="rng"><span>Left side height</span><output id="edLhV"></output><input type="range" id="edLh" min="-3" max="3" step="0.5"></label>
+    <label class="rng"><span>Right side height</span><output id="edRhV"></output><input type="range" id="edRh" min="-3" max="3" step="0.5"></label>
+    <label class="rng"><span>Water depth</span><output id="edDepthV"></output><input type="range" id="edDepth" min="3" max="10" step="0.5"></label>
+    <label class="fld">Budget<input id="edBudget" type="number" min="0" step="250" inputmode="numeric" placeholder="No limit"></label>
+    <p class="lbl">Vehicles, in the order they drive</p>
+    <div id="edVeh" class="chips"><button data-veh="car"><i></i>Car</button><button data-veh="truck"><i></i>Truck</button><button data-veh="bus"><i></i>Bus</button><button data-veh="moto"><i></i>Motorcycle</button><button data-veh="dump"><i></i>Dump truck</button></div>
+    <label class="chk"><input type="checkbox" id="edShip"> A tall ship sails through, so the bridge has to open</label>
+    <p class="lbl">Tap the map to add or remove</p>
+    <div id="edTools" class="chips"><button data-et="anchor">Anchors</button><button data-et="pillar">Rock pillars</button><button data-et="tower">Towers</button></div>
+    <div class="row"><button id="edPlay" class="go">Build on it</button><button id="edShare" class="ghost">Share code</button></div>
+    <p id="edCode" class="code" hidden></p>
+  </section>
 </main>
 
 <style>
@@ -121,6 +169,7 @@ h2,p{margin:0}
 .sw.wood{background:#d39a5a;border:2px solid #6a3f1d}
 .sw.steel{background:linear-gradient(#eef5fb,#a3b8cc 55%,#3c4b5a)}
 .mat .sw.cable{height:3px;background:#d3d8e0}
+.sw.hydro{background:linear-gradient(90deg,#c9452e 0 55%,#dfe6ee 55%);height:9px;border-radius:2px;outline:1px solid #000}
 .acts{display:flex;align-items:center;gap:8px}
 #test{min-width:130px;min-height:56px;font-size:19px}
 #test .stopi,#test.stop .playi{display:none}
@@ -134,6 +183,7 @@ h2,p{margin:0}
     <button class="mat" data-tool="wood" aria-pressed="false"><i class="sw wood"></i><span>Wood</span><small data-info="wood"></small></button>
     <button class="mat" data-tool="steel" aria-pressed="false"><i class="sw steel"></i><span>Steel</span><small data-info="steel"></small></button>
     <button class="mat" data-tool="cable" aria-pressed="false"><i class="sw cable"></i><span>Cable</span><small data-info="cable"></small></button>
+    <button class="mat" data-tool="hydro" aria-pressed="false" aria-label="Hydraulic piston"><i class="sw hydro"></i><span>Piston</span><small data-info="hydro"></small></button>
     <button class="mat" data-tool="erase" aria-pressed="false"><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M4 15.5 13.5 6l9 9-5.5 5.5H9z" fill="#e5483b"/><path d="M4 15.5 13.5 6l9 9-5.5 5.5H9zM9 10.5l9 9M12 20.5h14" fill="none" stroke="#f3f0e7" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Delete</span><small>or right-click</small></button>
   </div>
   <div class="acts">
@@ -145,28 +195,72 @@ h2,p{margin:0}
 <script>
 /* Bridge Builder physics.
    XPBD "small steps" solver: pin-jointed beams with real axial forces,
-   tension-only cables, beams that snap when overloaded, and soft-body
-   vehicles whose wheels drive on road beams. Units: metres, kg, N, seconds (y up). */
+   tension-only cables, hydraulic pistons, beams that snap when overloaded,
+   soft-body vehicles whose wheels drive on road beams, and a tall ship that
+   needs the bridge out of its way. Units: metres, kg, N, seconds (y up). */
 (function (root) {
   'use strict';
 
   var G = 9.81;
   var ROAD_HALF = 0.12;   // half thickness of the road deck and the ground skin (m)
   var GRID = 0.5;         // build grid (m)
+  var PUSH = 1.6, PULL = 0.6, STROKE_TIME = 1.6;   // hydraulic stroke and its duration (s)
 
   var MATERIALS = {
-    road:  { key: 'road',  name: 'Road',  cost: 100, maxLen: 2.0, density: 60, compliance: 2.5e-7, strength: 32000, tensionOnly: false, drivable: true },
-    wood:  { key: 'wood',  name: 'Wood',  cost: 50,  maxLen: 2.5, density: 15, compliance: 5e-7,   strength: 18000, tensionOnly: false, drivable: false },
-    steel: { key: 'steel', name: 'Steel', cost: 150, maxLen: 3.0, density: 30, compliance: 1.2e-7, strength: 55000, tensionOnly: false, drivable: false },
-    cable: { key: 'cable', name: 'Cable', cost: 60,  maxLen: 10,  density: 4,  compliance: 2.5e-7, strength: 45000, tensionOnly: true,  drivable: false }
+    road:  { key: 'road',  name: 'Road',      cost: 100, maxLen: 2.0, density: 60, compliance: 2.5e-7, strength: 32000, tensionOnly: false, drivable: true },
+    wood:  { key: 'wood',  name: 'Wood',      cost: 50,  maxLen: 2.5, density: 15, compliance: 5e-7,   strength: 18000, tensionOnly: false, drivable: false },
+    steel: { key: 'steel', name: 'Steel',     cost: 150, maxLen: 3.0, density: 30, compliance: 1.2e-7, strength: 55000, tensionOnly: false, drivable: false },
+    cable: { key: 'cable', name: 'Cable',     cost: 60,  maxLen: 10,  density: 4,  compliance: 2.5e-7, strength: 45000, tensionOnly: true,  drivable: false },
+    hydro: { key: 'hydro', name: 'Hydraulic', cost: 200, maxLen: 3.0, density: 40, compliance: 1.2e-7, strength: 50000, tensionOnly: false, drivable: false, piston: true }
   };
 
   var VEHICLES = {
-    car:   { key: 'car',   name: 'Car',   wheelX: [-1.15, 1.15],      radius: 0.36, bodyH: 0.55, wheelMass: 100, bodyMass: 250, speed: 3.4, mu: 1.0,  suspension: 3e-5 },
-    truck: { key: 'truck', name: 'Truck', wheelX: [-2.3, -1.15, 2.1], radius: 0.46, bodyH: 0.75, wheelMass: 220, bodyMass: 580, speed: 2.8, mu: 0.95, suspension: 1.5e-5 }
+    car:   { key: 'car',   name: 'Car',        wheelX: [-1.15, 1.15],      radius: 0.36, bodyH: 0.55, wheelMass: 100, bodyMass: 250,  speed: 3.4, mu: 1.0,  suspension: 3e-5,   length: 4.2 },
+    truck: { key: 'truck', name: 'Truck',      wheelX: [-2.3, -1.15, 2.1], radius: 0.46, bodyH: 0.75, wheelMass: 220, bodyMass: 580,  speed: 2.8, mu: 0.95, suspension: 1.5e-5, length: 6.4 },
+    bus:   { key: 'bus',   name: 'Bus',        wheelX: [-2.5, 2.3],        radius: 0.48, bodyH: 0.95, wheelMass: 250, bodyMass: 1600, speed: 3.0, mu: 0.95, suspension: 1.2e-5, length: 7.4 },
+    moto:  { key: 'moto',  name: 'Motorcycle', wheelX: [-0.72, 0.72],      radius: 0.34, bodyH: 0.5,  wheelMass: 45,  bodyMass: 85,   speed: 8.5, mu: 1.1,  suspension: 6e-5,   length: 2.2 },
+    dump:  { key: 'dump',  name: 'Dump truck', wheelX: [-2.1, -0.9, 2.1],  radius: 0.56, bodyH: 0.85, wheelMass: 350, bodyMass: 1650, speed: 2.4, mu: 0.95, suspension: 5e-6,   length: 6.6 }
   };
 
+  /* The ship sails along the river, which runs into the screen: it comes from far
+     behind the bridge (z > 0), crosses the bridge's plane (z = 0) and passes the
+     camera (z < 0). Its front-view outline must miss every beam while it crosses. */
+  var SHIP = { start: 30, speed: 3.5, len: 9, openAt: 27, closeAt: -5, mast: 5.8 };
+
   function dist(ax, ay, bx, by) { var dx = bx - ax, dy = by - ay; return Math.sqrt(dx * dx + dy * dy); }
+  function smooth(t) { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }
+
+  /* ---------- geometry helpers ---------- */
+
+  function cross(ax, ay, bx, by, cx, cy) { return (bx - ax) * (cy - ay) - (by - ay) * (cx - ax); }
+  function segsCross(a, b, c, d) {
+    var d1 = cross(c[0], c[1], d[0], d[1], a[0], a[1]), d2 = cross(c[0], c[1], d[0], d[1], b[0], b[1]);
+    var d3 = cross(a[0], a[1], b[0], b[1], c[0], c[1]), d4 = cross(a[0], a[1], b[0], b[1], d[0], d[1]);
+    return ((d1 > 0) !== (d2 > 0)) && ((d3 > 0) !== (d4 > 0));
+  }
+  function inConvex(p, poly) {
+    var sign = 0;
+    for (var i = 0; i < poly.length; i++) {
+      var a = poly[i], b = poly[(i + 1) % poly.length];
+      var c = cross(a[0], a[1], b[0], b[1], p[0], p[1]);
+      if (c !== 0) { if (sign === 0) sign = c > 0 ? 1 : -1; else if ((c > 0 ? 1 : -1) !== sign) return false; }
+    }
+    return true;
+  }
+  function segPoly(a, b, poly) {
+    if (inConvex(a, poly) || inConvex(b, poly)) return true;
+    for (var i = 0; i < poly.length; i++) if (segsCross(a, b, poly[i], poly[(i + 1) % poly.length])) return true;
+    return false;
+  }
+  function segSegDist(a, b, c, d) {
+    if (segsCross(a, b, c, d)) return 0;
+    function pd(p, s, e) {
+      var dx = e[0] - s[0], dy = e[1] - s[1], L2 = dx * dx + dy * dy || 1e-12;
+      var t = Math.max(0, Math.min(1, ((p[0] - s[0]) * dx + (p[1] - s[1]) * dy) / L2));
+      return dist(p[0], p[1], s[0] + dx * t, s[1] + dy * t);
+    }
+    return Math.min(pd(a, c, d), pd(b, c, d), pd(c, a, b), pd(d, a, b));
+  }
 
   /* ---------- design helpers (shared by the editor and the tests) ---------- */
 
@@ -193,6 +287,21 @@ h2,p{margin:0}
     return Math.round(total);
   }
 
+  /* Front-view outline of the ship at full size, standing in the bridge's plane. */
+  function shipShapes(level, mast) {
+    var x = (level.left.edge + level.right.edge) / 2, y = level.water;
+    return {
+      x: x, y: y,
+      polys: [
+        [[x - 1.6, y + 0.9], [x + 1.6, y + 0.9], [x + 1.0, y - 0.5], [x - 1.0, y - 0.5]],
+        [[x - 0.9, y + 0.9], [x + 0.9, y + 0.9], [x + 0.9, y + 1.8], [x - 0.9, y + 1.8]],
+        [[x - 1.6, y + 2.3], [x + 1.6, y + 2.3], [x + 1.6, y + 3.7], [x - 1.6, y + 3.7]],
+        [[x - 1.2, y + 4.0], [x + 1.2, y + 4.0], [x + 1.2, y + 5.0], [x - 1.2, y + 5.0]]
+      ],
+      mast: [[x, y + 0.9], [x, y + mast]]
+    };
+  }
+
   /* ---------- the world ---------- */
 
   function World(level, design, opts) {
@@ -217,6 +326,10 @@ h2,p{margin:0}
     this.broke = 0;
     this.firstBreak = null;
     this.finishX = level.right.edge + 3.5;
+    this.hyd = 0;            // hydraulic phase, 0 = as built, 1 = fully stroked
+    this.hydTarget = 0;
+    this.pistons = [];
+    this.ship = null;
     this.build(design);
   }
 
@@ -230,8 +343,8 @@ h2,p{margin:0}
     var mat = MATERIALS[key];
     var len = rest != null ? rest : dist(A.x, A.y, B.x, B.y);
     var b = {
-      a: A, b: B, mat: mat, key: key, rest: len, comp: mat.compliance * len,
-      strength: debris ? Infinity : mat.strength,
+      a: A, b: B, mat: mat, key: key, rest: len, base: len, comp: mat.compliance * len,
+      strength: debris ? Infinity : mat.strength, factor: PUSH, mode: 'push',
       force: 0, fs: 0, stress: 0, peak: 0, broken: false, debris: !!debris, ref: null
     };
     this.beams.push(b);
@@ -258,6 +371,11 @@ h2,p{margin:0}
       if (!A || !B || A === B || !MATERIALS[d.mat]) return;
       var b = self.addBeam(A, B, d.mat);
       b.ref = d.id;
+      if (b.mat.piston) {
+        b.mode = d.mode === 'pull' ? 'pull' : 'push';
+        b.factor = b.mode === 'pull' ? PULL : PUSH;
+        self.pistons.push(b);
+      }
       var m = MATERIALS[d.mat].density * b.rest;
       A.m += m / 2; B.m += m / 2;
     });
@@ -278,11 +396,19 @@ h2,p{margin:0}
       self.addSurface(p.x + p.hw, p.top, p.x + p.hw, low);
     });
 
-    var back = 0;
+    var cx = null, prev = 0;
     (lv.vehicles || ['car']).forEach(function (type) {
-      self.addVehicle(type, L.edge - 5 - back);
-      back += 9;
+      var spec = VEHICLES[type];
+      if (!spec) return;
+      cx = cx === null ? L.edge - Math.max(5, spec.length / 2 + 1.5) : cx - (prev / 2 + spec.length / 2 + 3);
+      prev = spec.length;
+      self.addVehicle(type, cx);
     });
+
+    if (lv.boat) {
+      var mast = lv.boat.mast || SHIP.mast;
+      this.ship = { z: SHIP.start, mast: mast, shapes: shipShapes(lv, mast), opened: false, closing: false, cleared: false, hit: false };
+    }
   };
 
   World.prototype.addVehicle = function (type, cx) {
@@ -329,7 +455,6 @@ h2,p{margin:0}
     B.x -= wB * dl * nx; B.y -= wB * dl * ny;
     wh.touch = true;
     if (ny < 0.35) return;               // walls and undersides: no traction
-    // traction: drive towards the target speed, limited by the friction cone
     var tx = ny, ty = -nx;
     var cmx = ua * (A.x - A.px) + ub * (B.x - B.px);
     var cmy = ua * (A.y - A.py) + ub * (B.y - B.py);
@@ -376,10 +501,26 @@ h2,p{margin:0}
     this.events.push({ type: 'break', x: (A.x + B.x) / 2, y: (A.y + B.y) / 2, key: b.key });
   };
 
+  World.prototype.toggleHydraulics = function () {
+    if (this.pistons.length) this.hydTarget = this.hydTarget > 0.5 ? 0 : 1;
+  };
+
   World.prototype.substep = function (h) {
     var nodes = this.nodes, beams = this.beams, links = this.links;
     var h2 = h * h, i, n, b, A, B, dx, dy, len, ws, C, dl, nx, ny;
     var r = Math.min(1, this.time / 0.6), gBridge = G * r * r * (3 - 2 * r);
+
+    if (this.pistons.length && this.hyd !== this.hydTarget) {
+      var step = h / STROKE_TIME;
+      this.hyd = this.hydTarget > this.hyd ? Math.min(this.hydTarget, this.hyd + step) : Math.max(this.hydTarget, this.hyd - step);
+      var e = smooth(this.hyd);
+      for (i = 0; i < this.pistons.length; i++) {
+        b = this.pistons[i];
+        if (b.broken) continue;
+        b.rest = b.base * (1 + (b.factor - 1) * e);
+        b.comp = b.mat.compliance * b.rest;
+      }
+    }
 
     for (i = 0; i < nodes.length; i++) {
       n = nodes[i];
@@ -461,8 +602,36 @@ h2,p{margin:0}
     }
   };
 
+  /* Does any part of the bridge cut through the ship's outline right now? */
+  World.prototype.shipHit = function () {
+    var S = this.ship.shapes;
+    for (var i = 0; i < this.beams.length; i++) {
+      var b = this.beams[i];
+      if (b.broken) continue;
+      var a = [b.a.x, b.a.y], c = [b.b.x, b.b.y];
+      if (segSegDist(a, c, S.mast[0], S.mast[1]) < 0.12) return true;
+      for (var p = 0; p < S.polys.length; p++) if (segPoly(a, c, S.polys[p])) return true;
+    }
+    return false;
+  };
+
+  World.prototype.updateShip = function (dt) {
+    var s = this.ship;
+    if (!s) return;
+    if (!s.hit && this.time > 0.3) s.z -= SHIP.speed * dt;
+    if (!s.opened && s.z < SHIP.openAt) { s.opened = true; if (this.pistons.length) this.hydTarget = 1; }
+    if (!s.closing && s.z < SHIP.closeAt) { s.closing = true; if (this.pistons.length) this.hydTarget = 0; }
+    if (s.closing && this.hyd < 0.01) s.cleared = true;
+    if (!s.hit && Math.abs(s.z) < SHIP.len / 2 && this.shipHit()) {
+      s.hit = true;
+      this.events.push({ type: 'ship', x: s.shapes.x, y: s.shapes.y + 2 });
+      this.fail('ship');
+    }
+  };
+
   World.prototype.checkVehicles = function () {
     var lv = this.level, t = this.time, all = true;
+    var green = !this.ship || this.ship.cleared;
     for (var i = 0; i < this.vehicles.length; i++) {
       var v = this.vehicles[i], parts = v.wheels.concat(v.bodies);
       var minX = Infinity, maxX = -Infinity, minY = Infinity;
@@ -472,7 +641,7 @@ h2,p{margin:0}
         if (p.x > maxX) maxX = p.x;
         if (p.y < minY) minY = p.y;
       }
-      v.driving = t > 0.8;
+      v.driving = t > 0.8 && green;
       if (minY < lv.water + 0.1 && !v.splashed) {
         v.splashed = true;
         if (this.status === 'running') this.fail('splash', v);
@@ -486,18 +655,20 @@ h2,p{margin:0}
       }
     }
     if (all && this.status === 'running') { this.status = 'success'; this.endTime = t; }
-    if (t > 60) this.fail('timeout');
+    if (t > 75) this.fail('timeout');
   };
 
   World.prototype.step = function (dt) {
-    var h = (dt || this.dt) / this.substeps;
+    dt = dt || this.dt;
+    var h = dt / this.substeps;
     for (var s = 0; s < this.substeps; s++) { this.substep(h); this.time += h; }
+    this.updateShip(dt);
     this.checkVehicles();
   };
 
   var api = {
-    World: World, MATERIALS: MATERIALS, VEHICLES: VEHICLES, GRID: GRID, ROAD_HALF: ROAD_HALF, G: G,
-    jointPos: jointPos, beamLength: beamLength, designCost: designCost, dist: dist
+    World: World, MATERIALS: MATERIALS, VEHICLES: VEHICLES, SHIP: SHIP, GRID: GRID, ROAD_HALF: ROAD_HALF, G: G,
+    PUSH: PUSH, PULL: PULL, jointPos: jointPos, beamLength: beamLength, designCost: designCost, shipShapes: shipShapes, dist: dist
   };
   root.BridgePhysics = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -545,6 +716,35 @@ h2,p{margin:0}
       budget: 5000, vehicles: ['car']
     },
     {
+      id: 'school', name: 'School Run',
+      hint: 'A school bus is long and heavy. Lean on the rock in the middle, and use steel where the wood turns red.',
+      left: { edge: -7, top: 0 }, right: { edge: 7, top: 0 }, water: -6,
+      pillars: [{ x: 0, hw: 1, top: -3 }],
+      anchors: [[-7, 0], [7, 0], [-7, -2], [7, -2], [-1, -3], [1, -3]],
+      budget: 7000, vehicles: ['car', 'bus']
+    },
+    {
+      id: 'jump', name: 'Jump!',
+      hint: 'There’s no money for a whole bridge. The motorcycle is fast, so build a ramp and let it fly across.',
+      left: { edge: -6, top: 1 }, right: { edge: 6, top: -1 }, water: -6,
+      anchors: [[-6, 1], [6, -1], [-6, -1], [-6, -3], [6, -3]],
+      budget: 2250, vehicles: ['moto']
+    },
+    {
+      id: 'draw', name: 'Drawbridge',
+      hint: 'A tall ship is coming down the river. Hydraulic pistons push when it gets close and pull back once it has passed, so build halves that swing up out of its way.',
+      left: { edge: -4, top: 0 }, right: { edge: 4, top: 0 }, water: -5,
+      anchors: [[-4, 0], [4, 0], [-4, -2], [4, -2], [-4, -4], [4, -4]],
+      budget: 5000, vehicles: ['car'], boat: { mast: 5.8 }
+    },
+    {
+      id: 'quarry', name: 'Rock Quarry',
+      hint: 'Six tonnes of rock in one truck. Go deep, go steel, and use every anchor you have.',
+      left: { edge: -5, top: 0 }, right: { edge: 5, top: 0 }, water: -6,
+      anchors: [[-5, 0], [5, 0], [-5, -2], [5, -2], [-5, -4], [5, -4]],
+      budget: 7500, vehicles: ['dump']
+    },
+    {
       id: 'gap', name: 'The Big Gap',
       hint: 'Too far for wood alone. Hang the road from the tower tops with cables. Cables can pull but never push.',
       left: { edge: -11, top: 0 }, right: { edge: 11, top: 0 }, water: -7,
@@ -553,8 +753,17 @@ h2,p{margin:0}
       budget: 9500, vehicles: ['car']
     },
     {
+      id: 'convoy', name: 'Convoy',
+      hint: 'A car, a bus and a truck, one after another. Every bit of the bridge gets tested, so plan for the heaviest.',
+      left: { edge: -9, top: 0 }, right: { edge: 9, top: 0 }, water: -7,
+      pillars: [{ x: 0, hw: 1, top: -3 }],
+      towers: [{ x: -10, top: 6 }, { x: 10, top: 6 }],
+      anchors: [[-9, 0], [9, 0], [-9, -2], [9, -2], [-1, -3], [1, -3], [-10, 6], [10, 6]],
+      budget: 12000, vehicles: ['car', 'bus', 'truck']
+    },
+    {
       id: 'sandbox', name: 'Sandbox',
-      hint: 'No budget, no rules. Build something wild for the car and the truck.',
+      hint: 'No budget, no rules. Build something wild for the car and the truck. Press Lift while testing to work any hydraulics.',
       left: { edge: -8, top: 0 }, right: { edge: 8, top: 0 }, water: -7,
       towers: [{ x: -9, top: 5 }, { x: 9, top: 5 }],
       anchors: [[-8, 0], [8, 0], [-8, -2], [8, -2], [-8, -4], [8, -4], [-9, 5], [9, 5]],
@@ -569,7 +778,7 @@ h2,p{margin:0}
 (() => {
 'use strict';
 const P = window.BridgePhysics, LEVELS = window.BridgeLevels;
-const M = P.MATERIALS, GRID = P.GRID, RH = P.ROAD_HALF;
+const M = P.MATERIALS, VS = P.VEHICLES, GRID = P.GRID, RH = P.ROAD_HALF;
 const $ = id => document.getElementById(id);
 const cv = $('cv'), ctx = cv.getContext('2d'), stage = $('stage');
 const KEY = 'bridge-builder:v1';
@@ -592,29 +801,35 @@ const NIGHT = {
   waterTop: '#1a546f', waterLow: '#051b28', waterLite: '#7cc0db',
   grid: 'rgba(205,218,255,0.5)', windows: '#2b3b57', cable: '#d3d8e0'
 };
-const PAINT = '#ffc52e', RED = '#e5483b';
+const PAINT = '#ffc52e', RED = '#e5483b', GREEN = '#43d675';
 const STYLE = {
   road:  { fill: '#3b3e45', edge: '#17191c', lite: '#5d626b', w: 0.26 },
   wood:  { fill: '#d39a5a', edge: '#6a3f1d', lite: '#f3c48d', w: 0.16 },
   steel: { fill: '#a3b8cc', edge: '#3c4b5a', lite: '#eef5fb', w: 0.15 },
-  cable: { fill: '#26292e', edge: '#26292e', lite: '#26292e', w: 0.055 }
+  cable: { fill: '#26292e', edge: '#26292e', lite: '#26292e', w: 0.055 },
+  hydro: { fill: '#c9452e', edge: '#4a1a10', lite: '#f19a86', w: 0.22, rod: '#dfe6ee' }
 };
-const TOOLS = ['road', 'wood', 'steel', 'cable', 'erase'];
+const TOOLS = ['road', 'wood', 'steel', 'cable', 'hydro', 'erase'];
+const VEH_KEYS = ['car', 'truck', 'bus', 'moto', 'dump'];
+const DEPTH = 24;   // how far the camera sits from the bridge, for the ship's perspective (m)
 
 const S = {
-  li: 0, L: LEVELS[0], design: { joints: [], beams: [] }, jm: new Map(), nid: 1,
+  li: 0, L: LEVELS[0], cid: null, design: { joints: [], beams: [] }, jm: new Map(), nid: 1,
   tool: 'road', mode: 'build', world: null, acc: 0,
-  hist: [], fut: [], hover: null, drag: null, ptr: null, erasing: 0,
+  hist: [], fut: [], hover: null, drag: null, erasing: 0,
   stress: false, slow: false, sound: true,
-  save: { li: 0, done: {}, designs: {}, sound: true },
+  save: { li: 0, cid: null, done: {}, designs: {}, custom: [], sound: true },
   parts: [], shake: 0, endAt: 0, shown: false,
-  v: { s: 30, ox: 0, oy: 0, w: 1, h: 1, dpr: 1 }, scene: null, night: false
+  v: { s: 30, ox: 0, oy: 0, w: 1, h: 1, dpr: 1 }, base: null, scene: null, night: false,
+  ptrs: new Map(), gesture: null, edit: null
 };
 
 /* ---------- small helpers ---------- */
 const money = n => n === Infinity ? 'no limit' : '$' + Math.round(n).toLocaleString('en-US');
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const snap = v => Math.round(v / GRID) * GRID;
+const same = (a, b) => Math.abs(a[0] - b[0]) < 1e-6 && Math.abs(a[1] - b[1]) < 1e-6;
 function rng(seed) {
   return () => {
     seed = seed + 0x6D2B79F5 | 0;
@@ -623,6 +838,7 @@ function rng(seed) {
     return ((t ^ t >>> 14) >>> 0) / 4294967296;
   };
 }
+function seedOf(s) { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }
 const hex = c => { const n = parseInt(c.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
 function mix(a, b, t) { const A = hex(a), B = hex(b); return 'rgb(' + A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',') + ')'; }
 function stressCol(t) {
@@ -637,7 +853,11 @@ function toast(msg) {
   el.textContent = msg;
   el.classList.add('on');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('on'), 2400);
+  toastTimer = setTimeout(() => el.classList.remove('on'), 2600);
+}
+function vehName(k) { return VS[k] ? VS[k].name : k; }
+function whoText(list) {
+  return list.length > 2 ? 'All ' + list.length + ' vehicles' : list.length === 2 ? 'Both vehicles' : 'The ' + vehName(list[0]).toLowerCase();
 }
 
 /* ---------- saving ---------- */
@@ -655,8 +875,60 @@ function cleanDesign(d, L) {
   L.anchors.forEach((a, i) => ids.add('A' + i));
   const beams = d.beams
     .filter(b => b && /^B\d+$/.test(b.id) && ids.has(b.a) && ids.has(b.b) && b.a !== b.b && M[b.mat])
-    .map(b => ({ id: b.id, a: b.a, b: b.b, mat: b.mat }));
+    .map(b => { const o = { id: b.id, a: b.a, b: b.b, mat: b.mat }; if (b.mat === 'hydro' && b.mode === 'pull') o.mode = 'pull'; return o; });
   return { joints, beams };
+}
+
+/* ---------- levels you make ---------- */
+const newParams = () => ({ name: '', gap: 12, lh: 0, rh: 0, depth: 6, budget: null, veh: ['car'], ship: false, anchors: [], pillars: [], towers: [] });
+function cleanParams(p) {
+  if (!p || typeof p !== 'object') return null;
+  const num = (v, a, b, d) => { v = +v; return isFinite(v) ? clamp(v, a, b) : d; };
+  const pts = (arr, max) => Array.isArray(arr)
+    ? arr.filter(q => Array.isArray(q) && isFinite(q[0]) && isFinite(q[1])).slice(0, max).map(q => [snap(clamp(+q[0], -40, 40)), snap(clamp(+q[1], -20, 20))])
+    : [];
+  const veh = Array.isArray(p.veh) ? p.veh.filter(k => VEH_KEYS.includes(k)).slice(0, 4) : [];
+  return {
+    name: String(p.name == null ? '' : p.name).slice(0, 30),
+    gap: Math.round(num(p.gap, 4, 30, 12)),
+    lh: snap(num(p.lh, -3, 3, 0)), rh: snap(num(p.rh, -3, 3, 0)),
+    depth: snap(num(p.depth, 3, 10, 6)),
+    budget: p.budget == null || p.budget === '' ? null : Math.round(num(p.budget, 0, 1e6, 5000)),
+    veh: veh.length ? veh : ['car'],
+    ship: !!p.ship,
+    anchors: pts(p.anchors, 40), pillars: pts(p.pillars, 4), towers: pts(p.towers, 4)
+  };
+}
+function compileLevel(p, id) {
+  const le = -p.gap / 2, re = p.gap / 2, water = Math.min(p.lh, p.rh) - p.depth;
+  const anchors = [[le, p.lh], [re, p.rh], [le, p.lh - 2], [re, p.rh - 2]];
+  const add = (x, y) => { if (y > water + 0.25 && !anchors.some(a => same(a, [x, y]))) anchors.push([x, y]); };
+  const pillars = p.pillars
+    .filter(([x, top]) => x - 1 > le && x + 1 < re && top > water + 0.5 && top < Math.min(p.lh, p.rh))
+    .map(([x, top]) => ({ x, hw: 1, top }));
+  pillars.forEach(q => { add(q.x - 1, q.top); add(q.x + 1, q.top); });
+  const towers = p.towers
+    .filter(([x, top]) => (x <= le - 0.5 && top >= p.lh + 2) || (x >= re + 0.5 && top >= p.rh + 2))
+    .map(([x, top]) => ({ x, top }));
+  towers.forEach(t => add(t.x, t.top));
+  p.anchors.forEach(([x, y]) => add(x, y));
+  const L = {
+    id, custom: true, name: p.name || 'My level',
+    hint: 'A level you made. Build a bridge for it, or press Edit level to change it.',
+    left: { edge: le, top: p.lh }, right: { edge: re, top: p.rh }, water, pillars, towers, anchors,
+    budget: p.budget == null ? Infinity : p.budget, vehicles: p.veh.slice()
+  };
+  if (p.ship) L.boat = { mast: Math.max(5.2, Math.max(p.lh, p.rh) + 0.8 - water) };
+  return L;
+}
+const b64e = s => { let bin = ''; new TextEncoder().encode(s).forEach(b => { bin += String.fromCharCode(b); }); return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
+const levelCode = p => 'BB1-' + b64e(JSON.stringify(p));
+function readCode(code) {
+  try {
+    const m = String(code).trim().match(/^BB1-([A-Za-z0-9_-]+)$/);
+    return m ? cleanParams(JSON.parse(b64d(m[1]))) : null;
+  } catch (e) { return null; }
 }
 
 /* ---------- design editing ---------- */
@@ -706,6 +978,7 @@ function clearAll() {
   sfx('erase');
 }
 const hasBeam = (a, b) => S.design.beams.some(x => (x.a === a && x.b === b) || (x.a === b && x.b === a));
+const beamById = id => S.design.beams.find(b => b.id === id);
 function jointAt(x, y) {
   for (const [id, j] of S.jm) if (Math.abs(j.x - x) < 1e-6 && Math.abs(j.y - y) < 1e-6) return id;
   return null;
@@ -724,21 +997,24 @@ function segDist(x, y, A, B) {
   const t = clamp(((x - A.x) * dx + (y - A.y) * dy) / L2, 0, 1);
   return Math.hypot(x - A.x - dx * t, y - A.y - dy * t);
 }
-function pickBeam(x, y) {
+function pickBeam(x, y, only) {
   let best = null, bd = Math.max(0.2, 10 / S.v.s);
   for (const b of S.design.beams) {
+    if (only && b.mat !== only) continue;
     const d = segDist(x, y, S.jm.get(b.a), S.jm.get(b.b));
     if (d < bd) { bd = d; best = b.id; }
   }
   return best;
 }
 function bounds(L) {
-  let top = Math.max(L.left.top, L.right.top);
+  let top = Math.max(L.left.top, L.right.top), x0 = L.left.edge - 7.5, x1 = L.right.edge + 6.5;
   for (const a of L.anchors) top = Math.max(top, a[1]);
-  return { x0: L.left.edge - 7.5, x1: L.right.edge + 6.5, y0: L.water - 1.3, y1: top + 2.6 };
+  for (const t of L.towers || []) { x0 = Math.min(x0, t.x - 2); x1 = Math.max(x1, t.x + 2); }
+  return { x0, x1, y0: L.water - 1.3, y1: top + 2.6 };
 }
-function blocked(x, y) {
-  const L = S.L, e = 1e-6, b = bounds(L);
+function blocked(x, y, b) {
+  const L = S.L, e = 1e-6;
+  b = b || bounds(L);
   if (y < L.water + 0.25 || y > b.y1 + 1 || x < b.x0 || x > b.x1) return true;
   if (x < L.left.edge - e && y < L.left.top + RH - e) return true;
   if (x > L.right.edge + e && y < L.right.top + RH - e) return true;
@@ -793,6 +1069,7 @@ function dropOrphans() {
   for (const b of S.design.beams) { used.add(b.a); used.add(b.b); }
   S.design.joints = S.design.joints.filter(j => used.has(j.id));
 }
+function hitSomething(x, y) { const j = pickJoint(x, y); return (j && j[0] === 'J') || !!pickBeam(x, y); }
 function eraseAt(x, y) {
   const j = pickJoint(x, y);
   if (j && j[0] === 'J') {
@@ -805,67 +1082,223 @@ function eraseAt(x, y) {
   S.erasing = 2;
   sfx('erase');
 }
+function togglePiston(id) {
+  let mode;
+  change(() => {
+    const b = beamById(id);
+    if (b.mode === 'pull') delete b.mode; else b.mode = 'pull';
+    mode = b.mode || 'push';
+  });
+  toast(mode === 'pull' ? 'This piston now pulls in when it works' : 'This piston now pushes out when it works');
+  sfx('place');
+}
 function setTool(t) {
   if (!TOOLS.includes(t) || S.mode !== 'build') return;
   S.tool = t;
   S.drag = null;
   refreshButtons();
+  if (t === 'hydro') toast('Pistons push out when they work. Tap a piston to make it pull instead.');
 }
 
 /* ---------- levels ---------- */
-function setLevel(i, card = true) {
+function loadLevel(L, card = true) {
   if (S.mode === 'sim') stopTest();
-  S.li = clamp(i | 0, 0, LEVELS.length - 1);
-  S.L = LEVELS[S.li];
-  S.save.li = S.li;
-  S.design = cleanDesign(S.save.designs[S.L.id], S.L) || { joints: [], beams: [] };
+  S.mode = 'build'; S.edit = null; hide('editor');
+  S.L = L;
+  S.design = cleanDesign(S.save.designs[L.id], L) || { joints: [], beams: [] };
   S.hist = []; S.fut = []; S.drag = null; S.hover = null; S.tool = 'road';
   reindex();
   fit();
   writeSave();
-  $('lvlNo').textContent = 'Level ' + (S.li + 1);
-  $('lvlName').textContent = S.L.name;
+  $('lvlNo').textContent = L.custom ? 'Yours' : 'Level ' + (S.li + 1);
+  $('lvlName').textContent = L.name;
   refreshBudget();
   refreshButtons();
   hide('result'); hide('picker');
   if (card) showHint(); else hide('card');
 }
+function setLevel(i, card = true) {
+  S.li = clamp(i | 0, 0, LEVELS.length - 1);
+  S.cid = null; S.save.li = S.li; S.save.cid = null;
+  loadLevel(LEVELS[S.li], card);
+}
+function setCustom(id, card = true) {
+  const c = S.save.custom.find(q => q.id === id);
+  if (!c) { setLevel(S.li, card); return; }
+  S.cid = id; S.save.cid = id;
+  loadLevel(compileLevel(c.p, id), card);
+}
 function showHint() {
   const L = S.L, best = S.save.done[L.id];
-  $('cardNo').textContent = 'Level ' + (S.li + 1) + ' of ' + LEVELS.length;
+  $('cardNo').textContent = L.custom ? 'A level you made' : 'Level ' + (S.li + 1) + ' of ' + LEVELS.length;
   $('cardTitle').textContent = L.name;
   $('cardHint').textContent = L.hint;
   $('cardBudget').textContent = L.budget === Infinity ? 'No limit' : money(L.budget);
-  $('cardVeh').textContent = (L.vehicles || ['car']).map(k => P.VEHICLES[k].name).join(' + ');
+  $('cardVeh').textContent = (L.vehicles || ['car']).map(vehName).join(' + ') + (L.boat ? ' + ship' : '');
   $('cardBest').textContent = best != null ? 'Cleared for ' + money(best) : 'Not cleared yet';
+  $('cardEdit').hidden = !L.custom;
   show('card');
+}
+function levelButton(name, sub, badge, cls, data) {
+  const b = document.createElement('button');
+  b.className = 'lv ' + cls;
+  Object.assign(b.dataset, data);
+  const n = document.createElement('span'); n.className = 'n'; n.textContent = badge;
+  const t = document.createElement('span'); t.className = 't';
+  const nm = document.createElement('b'); nm.textContent = name;
+  const sm = document.createElement('small'); sm.textContent = sub;
+  t.append(nm, sm);
+  b.append(n, t);
+  return b;
 }
 function openPicker() {
   if (S.mode === 'sim') stopTest();
-  const list = $('levels');
-  list.textContent = '';
+  const list = $('levels'), mine = $('mine');
+  list.textContent = ''; mine.textContent = '';
   LEVELS.forEach((L, i) => {
     const best = S.save.done[L.id];
-    const b = document.createElement('button');
-    b.className = 'lv' + (i === S.li ? ' cur' : '') + (best != null ? ' done' : '');
-    b.dataset.i = i;
-    const n = document.createElement('span'); n.className = 'n'; n.textContent = i + 1;
-    const t = document.createElement('span'); t.className = 't';
-    const name = document.createElement('b'); name.textContent = L.name;
-    const sub = document.createElement('small');
-    sub.textContent = best != null ? 'Cleared for ' + money(best) : L.budget === Infinity ? 'Free build' : 'Budget ' + money(L.budget);
-    t.append(name, sub);
-    b.append(n, t);
-    list.append(b);
+    const sub = best != null ? 'Cleared for ' + money(best) : L.budget === Infinity ? 'Free build' : 'Budget ' + money(L.budget);
+    list.append(levelButton(L.name, sub, String(i + 1), (i === S.li && !S.cid ? 'cur' : '') + (best != null ? ' done' : ''), { i }));
+  });
+  if (!S.save.custom.length) {
+    const p = document.createElement('p'); p.className = 'none';
+    p.textContent = 'Levels you make or load from a friend’s code show up here.';
+    mine.append(p);
+  }
+  S.save.custom.forEach(c => {
+    const L = compileLevel(c.p, c.id), best = S.save.done[c.id];
+    const row = document.createElement('div'); row.className = 'mineRow';
+    const sub = (best != null ? 'Cleared for ' + money(best) : L.budget === Infinity ? 'No budget' : 'Budget ' + money(L.budget)) + ' · ' + L.vehicles.map(vehName).join(', ');
+    row.append(levelButton(L.name, sub, L.name.charAt(0).toUpperCase(), (S.cid === c.id ? 'cur' : '') + (best != null ? ' done' : ''), { c: c.id }));
+    const ed = document.createElement('button'); ed.className = 'ghost mini'; ed.dataset.edit = c.id; ed.textContent = 'Edit';
+    const del = document.createElement('button'); del.className = 'ghost mini'; del.dataset.del = c.id; del.textContent = 'Delete';
+    row.append(ed, del);
+    mine.append(row);
   });
   show('picker');
-  const cur = list.querySelector('.cur');
+  const cur = list.querySelector('.cur') || mine.querySelector('.cur');
   if (cur) cur.focus();
+}
+
+/* ---------- level editor ---------- */
+function openEditor(id) {
+  if (S.mode === 'sim') stopTest();
+  hide('picker'); hide('card'); hide('result');
+  const c = id ? S.save.custom.find(q => q.id === id) : null;
+  S.edit = { id: c ? c.id : null, p: c ? JSON.parse(JSON.stringify(c.p)) : newParams(), tool: 'anchor', back: { li: S.li, cid: S.cid } };
+  S.mode = 'edit';
+  $('edCode').hidden = true;
+  syncEditor();
+  previewEdit(true);
+  show('editor');
+  refreshButtons();
+}
+function previewEdit(refit) {
+  S.L = compileLevel(S.edit.p, 'edit-preview');
+  S.design = { joints: [], beams: [] };
+  reindex();
+  if (refit) fit(); else S.scene = makeScene();
+  $('lvlNo').textContent = 'Editor';
+  $('lvlName').textContent = S.edit.p.name || 'New level';
+  refreshBudget();
+}
+function syncEditor() {
+  const p = S.edit.p;
+  $('edName').value = p.name;
+  [['edGap', p.gap, ' m'], ['edLh', p.lh, ' m'], ['edRh', p.rh, ' m'], ['edDepth', p.depth, ' m']].forEach(([id, v, u]) => {
+    $(id).value = v; $(id + 'V').textContent = v + u;
+  });
+  $('edBudget').value = p.budget == null ? '' : p.budget;
+  $('edShip').checked = p.ship;
+  document.querySelectorAll('#edVeh button').forEach(b => {
+    const i = p.veh.indexOf(b.dataset.veh);
+    b.setAttribute('aria-pressed', String(i >= 0));
+    b.querySelector('i').textContent = i >= 0 ? i + 1 : '';
+  });
+  document.querySelectorAll('#edTools button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.et === S.edit.tool)));
+}
+function closeEditor() {
+  const back = S.edit ? S.edit.back : { li: S.li, cid: null };
+  S.edit = null; S.mode = 'build'; hide('editor');
+  if (back.cid && S.save.custom.some(c => c.id === back.cid)) setCustom(back.cid, false); else setLevel(back.li, false);
+}
+function editorPlay() {
+  const e = S.edit, p = cleanParams(e.p);
+  let id = e.id;
+  if (!id) {
+    id = 'c' + Date.now().toString(36);
+    S.save.custom.push({ id, p });
+  } else {
+    const c = S.save.custom.find(q => q.id === id);
+    const before = JSON.stringify(compileLevel(c.p, id).anchors);
+    c.p = p;
+    if (JSON.stringify(compileLevel(p, id).anchors) !== before) delete S.save.designs[id];
+  }
+  writeSave();
+  S.edit = null; S.mode = 'build'; hide('editor');
+  setCustom(id);
+}
+function editorShare() {
+  const code = levelCode(cleanParams(S.edit.p)), el = $('edCode');
+  el.textContent = code; el.hidden = false;
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
+  try {
+    navigator.clipboard.writeText(code).then(() => toast('Code copied. Send it to a friend.'), () => toast('Copy the code under the buttons and send it to a friend.'));
+  } catch (err) { toast('Copy the code under the buttons and send it to a friend.'); }
+}
+function loadCode() {
+  const p = readCode($('codeIn').value);
+  if (!p) { toast('That code didn’t work. Check it was copied whole.'); return; }
+  const id = 'c' + Date.now().toString(36);
+  S.save.custom.push({ id, p });
+  writeSave();
+  $('codeIn').value = '';
+  setCustom(id);
+  toast('Loaded ' + (p.name || 'a new level'));
+}
+function deleteCustom(id, btn) {
+  if (btn.dataset.sure !== '1') { btn.dataset.sure = '1'; btn.textContent = 'Sure?'; setTimeout(() => { btn.dataset.sure = ''; btn.textContent = 'Delete'; }, 2500); return; }
+  S.save.custom = S.save.custom.filter(c => c.id !== id);
+  delete S.save.designs[id]; delete S.save.done[id];
+  writeSave();
+  if (S.cid === id) setLevel(S.li, false);
+  openPicker();
+}
+function editClick(x, y) {
+  const p = S.edit.p, gx = snap(x), gy = snap(y), le = -p.gap / 2, re = p.gap / 2, water = Math.min(p.lh, p.rh) - p.depth;
+  const tool = S.edit.tool;
+  if (tool === 'anchor') {
+    const i = p.anchors.findIndex(a => same(a, [gx, gy]));
+    if (i >= 0) p.anchors.splice(i, 1);
+    else if (S.L.anchors.some(a => same(a, [gx, gy]))) { toast('That anchor comes with the level'); return; }
+    else if (gy <= water + 0.25) { toast('Anchors can’t go underwater'); return; }
+    else if (p.anchors.length >= 40) { toast('That’s the most anchors a level can have'); return; }
+    else p.anchors.push([gx, gy]);
+  } else if (tool === 'pillar') {
+    const i = p.pillars.findIndex(q => Math.abs(q[0] - gx) < 2);
+    if (i >= 0) p.pillars.splice(i, 1);
+    else if (gx - 1 <= le || gx + 1 >= re) { toast('Put rock pillars in the gap, away from the cliffs'); return; }
+    else if (gy <= water + 0.5 || gy >= Math.min(p.lh, p.rh)) { toast('Click between the water and the road to set how tall the pillar is'); return; }
+    else if (p.pillars.length >= 4) { toast('Four pillars at most'); return; }
+    else p.pillars.push([gx, gy]);
+  } else {
+    const i = p.towers.findIndex(q => Math.abs(q[0] - gx) < 1.5);
+    const ground = gx < 0 ? p.lh : p.rh;
+    if (i >= 0) p.towers.splice(i, 1);
+    else if (!(gx <= le - 0.5 || gx >= re + 0.5)) { toast('Towers stand on the land at either side'); return; }
+    else if (gy < ground + 2) { toast('Click higher up to set how tall the tower is'); return; }
+    else if (p.towers.length >= 4) { toast('Four towers at most'); return; }
+    else p.towers.push([gx, Math.min(gy, 12)]);
+  }
+  sfx('place');
+  previewEdit(false);
 }
 
 /* ---------- test mode ---------- */
 function startTest() {
-  if (S.mode === 'sim') return;
+  if (S.mode !== 'build') return;
   S.drag = null; S.hover = null;
   S.world = new P.World(S.L, S.design);
   S.mode = 'sim'; S.acc = 0; S.parts = []; S.endAt = 0; S.shown = false;
@@ -879,16 +1312,24 @@ function stopTest() {
   hide('result');
   refreshButtons();
 }
+function toggleLift() {
+  if (S.mode !== 'sim' || !S.world || !S.world.pistons.length) return;
+  S.world.toggleHydraulics();
+  sfx('lift');
+  refreshButtons();
+}
 function simulate(dt) {
   const w = S.world, step = w.dt * (S.slow ? 0.25 : 1);
+  const lift = w.hydTarget;
   S.acc += dt;
   let n = 0;
   while (S.acc >= w.dt && n < 8) { w.step(step); S.acc -= w.dt; n++; }
   if (n === 8) S.acc = 0;
+  if (lift !== w.hydTarget) { refreshButtons(); sfx('lift'); }
   for (const e of w.events) {
-    if (e.type === 'break') {
-      const col = STYLE[e.key].fill;
-      for (let i = 0; i < 9; i++) S.parts.push({ k: 'chip', x: e.x, y: e.y, vx: (Math.random() - 0.5) * 6, vy: Math.random() * 4, r: Math.random() * 6, vr: (Math.random() - 0.5) * 20, l: 1.4, c: col });
+    if (e.type === 'break' || e.type === 'ship') {
+      const col = e.type === 'ship' ? '#8a5a2b' : STYLE[e.key].fill;
+      for (let i = 0; i < (e.type === 'ship' ? 18 : 9); i++) S.parts.push({ k: 'chip', x: e.x + (Math.random() - 0.5), y: e.y, vx: (Math.random() - 0.5) * 6, vy: Math.random() * 4, r: Math.random() * 6, vr: (Math.random() - 0.5) * 20, l: 1.4, c: col });
       S.shake = Math.min(9, S.shake + 4);
       sfx('crack');
     } else if (e.type === 'splash') {
@@ -907,9 +1348,9 @@ function simulate(dt) {
 function showResult() {
   S.shown = true;
   const w = S.world, L = S.L, cost = P.designCost(L, S.design);
-  const names = (L.vehicles || ['car']).map(k => P.VEHICLES[k].name.toLowerCase());
-  const who = names.length > 1 ? 'Both vehicles' : 'The ' + names[0];
+  const list = L.vehicles || ['car'], who = whoText(list), one = list.length > 1 ? 'A vehicle' : who;
   let title, text, acts;
+  const after = L.custom ? [['edit', 'Edit level'], ['build', 'Keep building']] : null;
   if (w.status === 'success' && cost <= L.budget) {
     const prev = S.save.done[L.id], better = prev == null || cost < prev;
     if (better) { S.save.done[L.id] = cost; writeSave(); }
@@ -917,7 +1358,8 @@ function showResult() {
     text = L.budget === Infinity
       ? who + ' made it across. Total cost ' + money(cost) + '.'
       : who + ' made it across for ' + money(cost) + ' of your ' + money(L.budget) + ' budget.' + (better && prev != null ? ' New best!' : '');
-    acts = S.li < LEVELS.length - 1 ? [['next', 'Next level', 1], ['build', 'Keep building']] : [['levels', 'All levels', 1], ['build', 'Keep building']];
+    acts = after ? [['build', 'Keep building', 1], ['edit', 'Edit level']]
+      : S.li < LEVELS.length - 1 ? [['next', 'Next level', 1], ['build', 'Keep building']] : [['levels', 'All levels', 1], ['build', 'Keep building']];
     sfx('win');
   } else if (w.status === 'success') {
     title = 'Made it, but over budget';
@@ -925,15 +1367,18 @@ function showResult() {
     acts = [['build', 'Back to building', 1], ['again', 'Watch again']];
     sfx('meh');
   } else {
-    if (w.reason === 'splash' && w.broke) {
+    if (w.reason === 'ship') {
+      title = 'Ship hit!';
+      text = 'The ship crashed into your bridge. Use hydraulic pistons to swing the middle up out of its way. The dashed outline shows the room it needs.';
+    } else if (w.reason === 'splash' && w.broke) {
       title = 'Collapse!';
       text = 'A ' + w.firstBreak.mat.name.toLowerCase() + ' beam snapped first. Turn on Stress view and watch which beams turn red.';
     } else if (w.reason === 'splash') {
       title = 'Splash!';
-      text = (names.length > 1 ? 'A vehicle' : who) + ' fell in. Make sure road beams run all the way from anchor to anchor.';
+      text = one + ' fell in. Make sure road beams run all the way from anchor to anchor' + (list.includes('moto') ? ', or that the jump is long enough.' : '.');
     } else {
       title = 'Stuck';
-      text = (names.length > 1 ? 'A vehicle' : who) + ' couldn’t get across. Look for steep, broken or bumpy spots in the road.';
+      text = one + ' couldn’t get across. Look for steep, broken or bumpy spots in the road.';
     }
     acts = [['build', 'Back to building', 1], ['again', 'Watch again']];
     sfx('fail');
@@ -955,6 +1400,7 @@ function act(k) {
   else if (k === 'build') stopTest();
   else if (k === 'again') { stopTest(); startTest(); }
   else if (k === 'levels') openPicker();
+  else if (k === 'edit') { stopTest(); openEditor(S.cid); }
 }
 
 /* ---------- UI state ---------- */
@@ -966,33 +1412,52 @@ function refreshBudget() {
   $('budget').classList.toggle('over', c > b);
 }
 function refreshButtons() {
-  const sim = S.mode === 'sim';
+  const sim = S.mode === 'sim', build = S.mode === 'build';
   document.querySelectorAll('.mat').forEach(b => {
     b.setAttribute('aria-pressed', String(b.dataset.tool === S.tool));
-    b.disabled = sim;
+    b.disabled = !build;
   });
-  $('undo').disabled = sim || !S.hist.length;
-  $('clear').disabled = sim || !S.design.beams.length;
+  $('undo').disabled = !build || !S.hist.length;
+  $('clear').disabled = !build || !S.design.beams.length;
+  $('test').disabled = S.mode === 'edit';
   $('test').classList.toggle('stop', sim);
   $('testLabel').textContent = sim ? 'Stop' : 'Test';
   $('simbar').hidden = !sim;
   $('stressBtn').setAttribute('aria-pressed', String(S.stress));
   $('slowBtn').setAttribute('aria-pressed', String(S.slow));
+  const pistons = sim && S.world && S.world.pistons.length;
+  $('liftBtn').hidden = !pistons;
+  if (pistons) $('liftBtn').setAttribute('aria-pressed', String(S.world.hydTarget > 0.5));
   $('snd').setAttribute('aria-pressed', String(S.sound));
-  cv.style.cursor = sim ? 'default' : 'crosshair';
+  cv.style.cursor = sim ? 'grab' : 'crosshair';
 }
 
 /* ---------- view ---------- */
-function fit() {
+function fit(keep) {
+  let z = 1, cx = 0, cy = 0;
+  if (keep && S.base) { z = S.v.s / S.base.s; cx = wx(S.v.w / 2); cy = wy(S.v.h / 2); }
   const r = stage.getBoundingClientRect();
   const w = Math.max(1, r.width), h = Math.max(1, r.height), dpr = Math.min(2, window.devicePixelRatio || 1);
   cv.width = Math.round(w * dpr);
   cv.height = Math.round(h * dpr);
   const b = bounds(S.L);
-  if (w < h) { b.x0 = S.L.left.edge - 3.6; b.x1 = S.L.right.edge + 4.8; }
+  if (w < h) { b.x0 = Math.max(b.x0, S.L.left.edge - 3.6); b.x1 = Math.min(b.x1, S.L.right.edge + 4.8); }
   const s = Math.min(w / (b.x1 - b.x0), h / (b.y1 - b.y0));
   S.v = { s, w, h, dpr, ox: w / 2 - (b.x0 + b.x1) / 2 * s, oy: h / 2 + (b.y0 + b.y1) / 2 * s };
+  S.base = { s, ox: S.v.ox, oy: S.v.oy };
+  if (keep && Math.abs(z - 1) > 1e-3) { S.v.s = s * z; S.v.ox = w / 2 - cx * S.v.s; S.v.oy = h / 2 + cy * S.v.s; }
   S.scene = makeScene();
+  refreshFit();
+}
+function refreshFit() {
+  const b = S.base, v = S.v;
+  $('fitBtn').hidden = !b || (Math.abs(v.s - b.s) < 0.5 && Math.abs(v.ox - b.ox) < 3 && Math.abs(v.oy - b.oy) < 3);
+}
+function zoomAt(x, y, k) {
+  const s = clamp(S.v.s * k, S.base.s * 0.5, S.base.s * 5);
+  k = s / S.v.s;
+  S.v.ox = x - (x - S.v.ox) * k; S.v.oy = y - (y - S.v.oy) * k; S.v.s = s;
+  refreshFit();
 }
 const wx = p => (p - S.v.ox) / S.v.s, wy = p => (S.v.oy - p) / S.v.s;
 const sx = x => S.v.ox + x * S.v.s, sy = y => S.v.oy - y * S.v.s;
@@ -1001,26 +1466,27 @@ function worldT(dx = 0, dy = 0) { const v = S.v; ctx.setTransform(v.dpr * v.s, 0
 function screenT() { ctx.setTransform(S.v.dpr, 0, 0, S.v.dpr, 0, 0); }
 
 function makeScene() {
-  const L = S.L, R = rng(17 + S.li * 131), horizon = Math.max(L.left.top, L.right.top) + 0.6, low = L.water - 3;
+  const L = S.L, R = rng(seedOf(L.id)), b = bounds(L);
+  const horizon = Math.max(L.left.top, L.right.top) + 0.6, low = L.water - 3;
   const sky = Math.max(1.5, wy(0) - horizon);
-  const layer = (amp, a, b, dip) => {
+  const layer = (amp, a, c, dip) => {
     const pts = [];
-    let x = wx(-60), y = horizon + amp * (0.4 + R() * 0.6);
-    const end = wx(S.v.w + 60);
+    let x = b.x0 - 90, y = horizon + amp * (0.4 + R() * 0.6);
     pts.push([x, low], [x, y]);
-    while (x < end) {
-      x += a + R() * (b - a); pts.push([x, y]);
+    while (x < b.x1 + 90) {
+      x += a + R() * (c - a); pts.push([x, y]);
       const ny = R() < dip ? horizon + amp * 0.1 : horizon + amp * (0.4 + R() * 0.6);
       x += 0.3 + R() * 0.7; pts.push([x, ny]); y = ny;
     }
     pts.push([x, low]);
     return pts;
   };
-  const bushes = [];
-  const flagX = L.right.edge + 4;
+  const bushes = [], flagX = L.right.edge + 4, lightX = L.left.edge - 1.6;
   for (let i = 0; i < 16; i++) {
     const left = i < 8, x = left ? L.left.edge - 1.2 - R() * 13 : L.right.edge + 1.2 + R() * 13;
     if (!left && Math.abs(x - flagX) < 1) continue;
+    if (left && L.boat && Math.abs(x - lightX) < 1) continue;
+    if ((L.towers || []).some(t => Math.abs(x - t.x) < 1.2)) continue;
     bushes.push({ x, top: left ? L.left.top : L.right.top, w: 0.4 + R() * 0.8, h: 0.25 + R() * 0.45 });
   }
   return {
@@ -1040,6 +1506,7 @@ function isNight() {
 }
 function poly(pts) { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.closePath(); }
 function circle(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); }
+function line(ax, ay, bx, by) { ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke(); }
 
 function drawSky(C, t) {
   const v = S.v, sc = S.scene, hy = sy(sc.horizon);
@@ -1083,17 +1550,23 @@ function drawBackdrop(C) {
   const g = ctx.createLinearGradient(0, sc.horizon + 1.8, 0, L.water);
   g.addColorStop(0, C.mid); g.addColorStop(1, C.midLow);
   ctx.fillStyle = g; poly(sc.mid); ctx.fill();
+  if (L.boat) {   // the river runs away from us to the horizon
+    const cx = (L.left.edge + L.right.edge) / 2, rg = ctx.createLinearGradient(0, L.water, 0, sc.horizon);
+    rg.addColorStop(0, C.waterTop); rg.addColorStop(1, C.waterLite);
+    ctx.fillStyle = rg;
+    poly([[L.left.edge, L.water], [L.right.edge, L.water], [cx + 0.2, sc.horizon], [cx - 0.2, sc.horizon]]); ctx.fill();
+  }
 }
 
 function drawWater(C, t, front) {
   const L = S.L, x0 = wx(-20), x1 = wx(S.v.w + 20), yb = wy(S.v.h + 20), y0 = L.water;
   const g = ctx.createLinearGradient(0, y0, 0, Math.min(yb, y0 - 0.5));
   g.addColorStop(0, C.waterTop); g.addColorStop(1, C.waterLow);
-  const amp = reduced.matches ? 0 : 0.05, tt = reduced.matches ? 0 : t;
+  const amp = reduced.matches ? 0 : 0.05, tt = reduced.matches ? 0 : t, step = Math.max(0.2, (x1 - x0) / 240);
   ctx.globalAlpha = front ? 0.58 : 1;
   ctx.fillStyle = g;
   ctx.beginPath(); ctx.moveTo(x0, yb);
-  for (let x = x0; x <= x1 + 0.4; x += 0.4) ctx.lineTo(x, y0 + Math.sin(x * 1.3 + tt * 1.6) * amp + Math.sin(x * 0.55 - tt * 0.9) * amp);
+  for (let x = x0; x <= x1 + step; x += step) ctx.lineTo(x, y0 + Math.sin(x * 1.3 + tt * 1.6) * amp + Math.sin(x * 0.55 - tt * 0.9) * amp);
   ctx.lineTo(x1, yb); ctx.closePath(); ctx.fill();
   ctx.globalAlpha = 1;
   if (front) return;
@@ -1134,9 +1607,8 @@ function rockFace(x0, x1, top, yb, C, seed, lit, shade) {
 
 function drawGround(C) {
   const L = S.L, xl = wx(-30), xr = wx(S.v.w + 30), yb = wy(S.v.h + 30);
-  const lt = L.left.top + RH, rt = L.right.top + RH;
-  rockFace(xl, L.left.edge, lt, yb, C, 11, [L.left.edge, -1, C.rockLite, 0.55], [null]);
-  rockFace(L.right.edge, xr, rt, yb, C, 23, [null], [L.right.edge, 1, C.rockShade, 0.6]);
+  rockFace(xl, L.left.edge, L.left.top + RH, yb, C, 11, [L.left.edge, -1, C.rockLite, 0.55], [null]);
+  rockFace(L.right.edge, xr, L.right.top + RH, yb, C, 23, [null], [L.right.edge, 1, C.rockShade, 0.6]);
   for (const p of L.pillars || []) {
     rockFace(p.x - p.hw, p.x + p.hw, p.top + 0.05, yb, C, 41, [p.x + p.hw, -1, C.rockLite, 0.5], [p.x - p.hw, 1, C.rockShade, 0.55]);
     ctx.fillStyle = C.rockLite; ctx.fillRect(p.x - p.hw, p.top - 0.06, p.hw * 2, 0.11);
@@ -1163,7 +1635,7 @@ function drawTowers() {
   for (const tw of S.L.towers || []) {
     const base = (tw.x < 0 ? S.L.left.top : S.L.right.top) + RH, x = tw.x, top = tw.top;
     const a = 0.6, b = 0.24, lw = 0.13;
-    const at = y => a + (b - a) * (y - base) / (top - base);
+    const at = y => a + (b - a) * (y - base) / Math.max(0.5, top - base);
     ctx.lineCap = 'round';
     ctx.strokeStyle = st.edge; ctx.lineWidth = 0.05;
     let y = base;
@@ -1176,7 +1648,7 @@ function drawTowers() {
       ctx.stroke();
       y = y2;
     }
-    for (const [s, col] of [[-1, st.edge], [1, st.lite]]) {
+    for (const s of [-1, 1]) {
       ctx.strokeStyle = st.edge; ctx.lineWidth = lw + 0.05;
       ctx.beginPath(); ctx.moveTo(x + s * a, base); ctx.lineTo(x + s * b, top); ctx.stroke();
       ctx.strokeStyle = s > 0 ? st.lite : st.fill; ctx.lineWidth = lw;
@@ -1189,11 +1661,12 @@ function drawTowers() {
 function drawGrid(C) {
   const L = S.L, b = bounds(L), r = px(1.25);
   const i0 = Math.ceil(Math.max(b.x0, wx(0)) / GRID), i1 = Math.floor(Math.min(b.x1, wx(S.v.w)) / GRID);
-  const k0 = Math.ceil((L.water + 0.25) / GRID), k1 = Math.floor(Math.min(b.y1 + 1, wy(0)) / GRID);
+  const k0 = Math.ceil(Math.max(L.water + 0.25, wy(S.v.h)) / GRID), k1 = Math.floor(Math.min(b.y1 + 1, wy(0)) / GRID);
+  if ((i1 - i0) * (k1 - k0) > 40000) return;
   ctx.fillStyle = C.grid;
   for (let i = i0; i <= i1; i++) for (let k = k0; k <= k1; k++) {
     const x = i * GRID, y = k * GRID;
-    if (blocked(x, y)) continue;
+    if (blocked(x, y, b)) continue;
     const rr = (i % 2 === 0 && k % 2 === 0) ? r * 1.4 : r;
     ctx.fillRect(x - rr, y - rr, rr * 2, rr * 2);
   }
@@ -1202,13 +1675,57 @@ function drawGrid(C) {
 function drawFlag(t) {
   const L = S.L, x = L.right.edge + 4, base = L.right.top + RH, h = 2.6, q = 0.26;
   ctx.strokeStyle = '#1d1f23'; ctx.lineWidth = 0.1; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(x, base); ctx.lineTo(x, base + h); ctx.stroke();
+  line(x, base, x, base + h);
   ctx.strokeStyle = '#eceae3'; ctx.lineWidth = 0.06;
-  ctx.beginPath(); ctx.moveTo(x, base); ctx.lineTo(x, base + h); ctx.stroke();
+  line(x, base, x, base + h);
   for (let c = 0; c < 4; c++) for (let r = 0; r < 3; r++) {
     const wave = reduced.matches ? 0 : Math.sin(t * 4 - c * 0.9) * 0.05 * c;
     ctx.fillStyle = (c + r) % 2 ? '#1d1f23' : '#f6f4ee';
     ctx.fillRect(x + 0.04 + c * q, base + h - 0.05 - (r + 1) * q + wave, q + 0.005, q + 0.005);
+  }
+}
+
+function drawLight() {
+  const L = S.L;
+  if (!L.boat) return;
+  const x = L.left.edge - 1.6, base = L.left.top + RH, h = 2.2;
+  const go = S.mode === 'sim' && S.world && S.world.ship && S.world.ship.cleared;
+  ctx.strokeStyle = '#1d1f23'; ctx.lineWidth = 0.1; ctx.lineCap = 'butt';
+  line(x, base, x, base + h);
+  ctx.fillStyle = '#1d1f23'; ctx.fillRect(x - 0.24, base + h, 0.48, 0.95);
+  circle(x, base + h + 0.68, 0.15); ctx.fillStyle = go ? '#5a1a14' : RED; ctx.fill();
+  circle(x, base + h + 0.27, 0.15); ctx.fillStyle = go ? GREEN : '#173d24'; ctx.fill();
+}
+
+function piston(ax, ay, bx, by, base, stress, mode) {
+  const st = STYLE.hydro, len = Math.hypot(bx - ax, by - ay) || 1e-6, ux = (bx - ax) / len, uy = (by - ay) / len;
+  const cyl = Math.min(len, base * 0.55), cx = ax + ux * cyl, cy = ay + uy * cyl;
+  let fill = st.fill;
+  if (S.mode === 'sim') {
+    if (S.stress) fill = stressCol(stress);
+    else if (stress > 0.4) fill = mix(st.fill, RED, smooth(0.4, 1, stress) * 0.9);
+  }
+  const w = Math.max(st.w, px(4.2));
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#4c535c'; ctx.lineWidth = w * 0.45 + px(2); line(cx, cy, bx, by);
+  ctx.strokeStyle = st.rod; ctx.lineWidth = w * 0.45; line(cx, cy, bx, by);
+  ctx.strokeStyle = st.edge; ctx.lineWidth = w + Math.max(0.06, px(2.4)); line(ax, ay, cx, cy);
+  ctx.strokeStyle = fill; ctx.lineWidth = w; line(ax, ay, cx, cy);
+  if (!(S.mode === 'sim' && S.stress)) {
+    ctx.strokeStyle = st.lite; ctx.globalAlpha = 0.6; ctx.lineWidth = w * 0.25;
+    line(ax, ay + w * 0.18, cx, cy + w * 0.18); ctx.globalAlpha = 1;
+  }
+  if (S.mode !== 'sim') {
+    const mx = ax + ux * len * 0.5, my = ay + uy * len * 0.5, a = Math.max(0.13, px(5)), dir = mode === 'pull' ? -1 : 1;
+    ctx.fillStyle = '#fff';
+    for (const sg of [-1, 1]) {
+      const fx = ux * sg * dir, fy = uy * sg * dir, tx = mx + ux * sg * a * 1.7, ty = my + uy * sg * a * 1.7;
+      ctx.beginPath();
+      ctx.moveTo(tx + fx * a, ty + fy * a);
+      ctx.lineTo(tx - fx * a * 0.6 - fy * a * 0.75, ty - fy * a * 0.6 + fx * a * 0.75);
+      ctx.lineTo(tx - fx * a * 0.6 + fy * a * 0.75, ty - fy * a * 0.6 - fx * a * 0.75);
+      ctx.closePath(); ctx.fill();
+    }
   }
 }
 
@@ -1232,11 +1749,11 @@ function beam(ax, ay, bx, by, key, stress, rest) {
   ctx.strokeStyle = fill; ctx.lineWidth = w; ctx.stroke();
   if (key === 'road') {
     ctx.strokeStyle = PAINT; ctx.lineWidth = Math.max(0.035, px(1.2)); ctx.setLineDash([0.32, 0.28]);
-    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke(); ctx.setLineDash([]);
+    line(ax, ay, bx, by); ctx.setLineDash([]);
   } else if (!cable && !(S.mode === 'sim' && S.stress)) {
     const o = w * 0.2;
     ctx.strokeStyle = st.lite; ctx.globalAlpha = 0.7; ctx.lineWidth = w * 0.26;
-    ctx.beginPath(); ctx.moveTo(ax, ay + o); ctx.lineTo(bx, by + o); ctx.stroke(); ctx.globalAlpha = 1;
+    line(ax, ay + o, bx, by + o); ctx.globalAlpha = 1;
   }
 }
 
@@ -1251,23 +1768,30 @@ function joint(x, y, anchor, ring) {
 
 function drawBridge() {
   const sim = S.mode === 'sim' && S.world;
-  const del = !sim && S.tool === 'erase' && S.hover;
+  const del = !sim && S.mode === 'build' && S.tool === 'erase' && S.hover;
   const hotJ = del && S.hover.type === 'joint' ? S.hover.id : null;
   const hotB = del && S.hover.type === 'beam' ? S.hover.id : null;
-  for (const pass of [0, 1]) {
+  const hotP = !sim && S.tool === 'hydro' && S.hover && S.hover.type === 'beam' ? S.hover.id : null;
+  const order = ['cable', 'wood', 'steel', 'hydro', 'road'];
+  for (const key of order) {
     if (sim) {
       for (const b of S.world.beams) {
-        if (b.broken || (b.key === 'road') !== !!pass) continue;
-        beam(b.a.x, b.a.y, b.b.x, b.b.y, b.key, b.stress, b.key === 'cable' ? b.rest : 0);
+        if (b.broken || b.key !== key) continue;
+        if (key === 'hydro') piston(b.a.x, b.a.y, b.b.x, b.b.y, b.debris ? b.rest : b.base, b.stress, b.mode);
+        else beam(b.a.x, b.a.y, b.b.x, b.b.y, key, b.stress, key === 'cable' ? b.rest : 0);
       }
     } else {
       for (const b of S.design.beams) {
-        if ((b.mat === 'road') !== !!pass) continue;
+        if (b.mat !== key) continue;
         const A = S.jm.get(b.a), B = S.jm.get(b.b);
-        beam(A.x, A.y, B.x, B.y, b.mat, 0, 0);
+        if (key === 'hydro') piston(A.x, A.y, B.x, B.y, Math.hypot(B.x - A.x, B.y - A.y), 0, b.mode);
+        else beam(A.x, A.y, B.x, B.y, key, 0, 0);
         if (b.id === hotB || (hotJ && (b.a === hotJ || b.b === hotJ))) {
           ctx.strokeStyle = 'rgba(229,72,59,0.75)'; ctx.lineWidth = Math.max(0.3, px(8));
-          ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
+          line(A.x, A.y, B.x, B.y);
+        } else if (b.id === hotP) {
+          ctx.strokeStyle = 'rgba(255,197,46,0.6)'; ctx.lineWidth = Math.max(0.34, px(9));
+          line(A.x, A.y, B.x, B.y);
         }
       }
     }
@@ -1282,12 +1806,54 @@ function drawBridge() {
       if (!S.drag && S.hover && S.hover.type === 'joint' && S.hover.id === id) return S.tool === 'erase' ? RED : PAINT;
       return null;
     };
-    for (const [id, j] of S.jm) joint(j.x, j.y, !!j.anchor, ring(id));
+    for (const [id, j] of S.jm) joint(j.x, j.y, !!j.anchor, S.mode === 'build' ? ring(id) : null);
   }
+}
+
+/* The tall ship, seen head-on as it sails toward the camera. */
+function drawShip(z, ghost) {
+  const L = S.L, sh = P.shipShapes(L, L.boat.mast || P.SHIP.mast), H = S.scene.horizon, cx = sh.x;
+  const s = DEPTH / (DEPTH + z);
+  const T = (x, y) => [cx + (x - cx) * s, H + (y - H) * s];
+  const shape = pts => { ctx.beginPath(); pts.forEach((q, i) => { const [X, Y] = T(q[0], q[1]); if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); }); ctx.closePath(); };
+  const [hull, cabin, sail1, sail2] = sh.polys;
+  const [m0x, m0y] = T(sh.mast[0][0], sh.mast[0][1]), [m1x, m1y] = T(sh.mast[1][0], sh.mast[1][1]);
+  ctx.save();
+  if (ghost) {
+    ctx.globalAlpha = 0.85; ctx.strokeStyle = '#fff'; ctx.lineWidth = px(2); ctx.setLineDash([px(7), px(5)]);
+    for (const p of sh.polys) { shape(p); ctx.stroke(); }
+    line(m0x, m0y, m1x, m1y);
+    ctx.restore();
+    return;
+  }
+  if (z < -4) ctx.globalAlpha = clamp(1 - (-4 - z) / 6, 0, 1);
+  ctx.strokeStyle = '#4a2f17'; ctx.lineWidth = Math.max(px(2), 0.16 * s); ctx.lineCap = 'butt';
+  line(m0x, m0y, m1x, m1y);
+  ctx.lineWidth = Math.max(px(1.5), 0.09 * s);
+  line(...T(sh.x - 1.75, sh.y + 2.3), ...T(sh.x + 1.75, sh.y + 2.3));
+  line(...T(sh.x - 1.35, sh.y + 4.0), ...T(sh.x + 1.35, sh.y + 4.0));
+  for (const sail of [sail1, sail2]) {
+    shape(sail); ctx.fillStyle = '#f4ead2'; ctx.fill();
+    ctx.save(); shape(sail); ctx.clip();
+    const yb = sail[0][1], yt = sail[2][1], ym = (yb + yt) / 2;
+    shape([[sh.x - 2, ym - 0.18], [sh.x + 2, ym - 0.18], [sh.x + 2, ym + 0.18], [sh.x - 2, ym + 0.18]]);
+    ctx.fillStyle = '#d6453a'; ctx.fill();
+    ctx.restore();
+  }
+  shape(cabin); ctx.fillStyle = '#e9e2d0'; ctx.fill();
+  shape(hull); ctx.fillStyle = '#5b3a1e'; ctx.fill();
+  shape([[sh.x - 1.45, sh.y + 0.65], [sh.x + 1.45, sh.y + 0.65], [sh.x + 1.36, sh.y + 0.45], [sh.x - 1.36, sh.y + 0.45]]);
+  ctx.fillStyle = '#e2b13c'; ctx.fill();
+  shape([[sh.x, sh.y + L.boat.mast], [sh.x + 0.7, sh.y + L.boat.mast - 0.2], [sh.x, sh.y + L.boat.mast - 0.4]]);
+  ctx.fillStyle = RED; ctx.fill();
+  ctx.restore();
 }
 
 const CAR = new Path2D('M-1.95 -0.62 L1.92 -0.62 Q2.1 -0.6 2.1 -0.4 L2.08 -0.12 Q2.05 0 1.85 0.03 L1.15 0.1 Q0.95 0.14 0.8 0.3 L0.5 0.56 Q0.42 0.63 0.3 0.63 L-0.7 0.64 Q-0.86 0.64 -0.96 0.55 L-1.5 0.15 L-1.98 0.08 Q-2.08 0.05 -2.08 -0.08 L-2.05 -0.5 Q-2.03 -0.62 -1.95 -0.62 Z');
 const CAB = new Path2D('M0.92 -0.36 L3.06 -0.36 L3.1 0.55 Q3.08 0.7 2.92 0.8 L2.52 1.38 Q2.44 1.46 2.3 1.46 L1.0 1.46 Q0.92 1.46 0.92 1.38 Z');
+const BUS = new Path2D('M-3.75 -0.78 L3.55 -0.78 Q3.8 -0.78 3.82 -0.52 L3.84 1.22 Q3.82 1.56 3.46 1.6 L-3.5 1.6 Q-3.8 1.58 -3.8 1.3 L-3.8 -0.6 Q-3.8 -0.78 -3.75 -0.78 Z');
+const DUMP_CAB = new Path2D('M1.0 -0.45 L3.3 -0.45 L3.32 0.55 Q3.3 0.72 3.1 0.82 L2.75 1.55 Q2.68 1.62 2.55 1.62 L1.05 1.62 Q1.0 1.62 1.0 1.55 Z');
+const DUMP_BED = new Path2D('M-3.35 -0.25 L0.85 -0.25 L0.95 1.25 L-3.2 1.45 Z');
 
 function carBody(C) {
   ctx.fillStyle = '#2f7fe0'; ctx.fill(CAR);
@@ -1301,9 +1867,9 @@ function carBody(C) {
   ctx.beginPath(); ctx.moveTo(0.98, 0.14); ctx.lineTo(0.5, 0.53); ctx.lineTo(-0.08, 0.55); ctx.lineTo(-0.08, 0.14); ctx.closePath(); ctx.fill();
   ctx.beginPath(); ctx.moveTo(-0.22, 0.14); ctx.lineTo(-0.22, 0.55); ctx.lineTo(-0.72, 0.56); ctx.lineTo(-1.34, 0.15); ctx.closePath(); ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 0.05;
-  ctx.beginPath(); ctx.moveTo(0.62, 0.2); ctx.lineTo(0.36, 0.46); ctx.stroke();
+  line(0.62, 0.2, 0.36, 0.46);
   ctx.strokeStyle = '#1e5db8'; ctx.lineWidth = 0.03;
-  ctx.beginPath(); ctx.moveTo(-0.15, 0.13); ctx.lineTo(-0.15, -0.42); ctx.stroke();
+  line(-0.15, 0.13, -0.15, -0.42);
   ctx.fillStyle = '#1e5db8'; ctx.fillRect(0.12, -0.06, 0.22, 0.05); ctx.fillRect(-0.58, -0.06, 0.22, 0.05);
   ctx.fillStyle = '#fff4c2'; ctx.fillRect(1.94, -0.2, 0.15, 0.12);
   ctx.fillStyle = RED; ctx.fillRect(-2.08, -0.14, 0.1, 0.14);
@@ -1316,7 +1882,7 @@ function truckBody(C) {
   for (const x of [-2.2, -1.05]) { circle(x, -0.75, 0.55); ctx.fill(); }
   ctx.fillStyle = '#efece3'; ctx.fillRect(-3.3, -0.36, 4.05, 1.95);
   ctx.strokeStyle = '#d2cdc2'; ctx.lineWidth = 0.04;
-  for (let x = -2.95; x < 0.7; x += 0.45) { ctx.beginPath(); ctx.moveTo(x, -0.3); ctx.lineTo(x, 1.53); ctx.stroke(); }
+  for (let x = -2.95; x < 0.7; x += 0.45) line(x, -0.3, x, 1.53);
   ctx.fillStyle = '#2f7fe0'; ctx.fillRect(-3.3, -0.12, 4.05, 0.24);
   ctx.fillStyle = 'rgba(0,0,0,0.12)'; ctx.fillRect(-3.3, -0.36, 0.35, 1.95);
   ctx.strokeStyle = '#8f8a80'; ctx.lineWidth = 0.04; ctx.strokeRect(-3.3, -0.36, 4.05, 1.95);
@@ -1328,11 +1894,75 @@ function truckBody(C) {
   ctx.fillStyle = C.windows;
   ctx.beginPath(); ctx.moveTo(1.75, 0.72); ctx.lineTo(2.8, 0.72); ctx.lineTo(2.4, 1.3); ctx.lineTo(1.75, 1.3); ctx.closePath(); ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 0.05;
-  ctx.beginPath(); ctx.moveTo(2.45, 0.8); ctx.lineTo(2.22, 1.15); ctx.stroke();
+  line(2.45, 0.8, 2.22, 1.15);
   ctx.fillStyle = '#2a2c31'; ctx.fillRect(2.98, -0.56, 0.24, 0.32);
   ctx.fillStyle = '#fff4c2'; ctx.fillRect(3.0, 0.1, 0.1, 0.22);
   ctx.fillStyle = '#5d626b'; ctx.fillRect(0.8, 0.95, 0.09, 0.95);
   ctx.strokeStyle = '#8a5d06'; ctx.lineWidth = 0.035; ctx.stroke(CAB);
+}
+
+function busBody(C) {
+  ctx.fillStyle = '#f5b50f'; ctx.fill(BUS);
+  ctx.save(); ctx.clip(BUS);
+  ctx.fillStyle = '#d29507'; ctx.fillRect(-4, -0.8, 8, 0.3);
+  ctx.fillStyle = '#1d1f23'; ctx.fillRect(-4, -0.2, 8, 0.07); ctx.fillRect(-4, 0.04, 8, 0.07);
+  ctx.fillStyle = '#121417';
+  for (const x of [-2.4, 2.4]) { circle(x, -0.95, 0.6); ctx.fill(); }
+  ctx.restore();
+  ctx.fillStyle = C.windows;
+  for (let x = -3.45; x < 2.0; x += 0.78) ctx.fillRect(x, 0.42, 0.62, 0.74);
+  ctx.fillRect(3.05, 0.32, 0.66, 0.96);
+  ctx.fillStyle = '#1d1f23'; ctx.fillRect(2.3, -0.62, 0.56, 1.86);
+  ctx.fillStyle = C.windows; ctx.fillRect(2.38, 0.42, 0.4, 0.74);
+  ctx.fillStyle = '#fff4c2'; ctx.fillRect(3.74, -0.46, 0.1, 0.2);
+  ctx.fillStyle = RED; ctx.fillRect(-3.82, -0.46, 0.08, 0.22); ctx.fillRect(-3.55, 1.44, 0.28, 0.1); ctx.fillRect(3.2, 1.44, 0.28, 0.1);
+  ctx.strokeStyle = '#9a6a06'; ctx.lineWidth = 0.035; ctx.stroke(BUS);
+}
+
+function motoBody() {
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#2a2c31'; ctx.lineWidth = 0.09;
+  line(-0.72, -0.5, -0.12, -0.18); line(-0.12, -0.18, 0.45, 0.04); line(0.45, 0.04, 0.72, -0.5);
+  ctx.fillStyle = '#5d626b'; ctx.fillRect(-0.3, -0.44, 0.52, 0.32);
+  ctx.fillStyle = RED;
+  ctx.beginPath(); ctx.moveTo(-0.06, -0.08); ctx.quadraticCurveTo(0.24, 0.2, 0.52, 0.06); ctx.lineTo(0.44, -0.12); ctx.lineTo(-0.06, -0.14); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#1d1f23'; ctx.fillRect(-0.58, -0.1, 0.56, 0.1);
+  ctx.strokeStyle = '#2a2c31'; ctx.lineWidth = 0.06;
+  line(0.45, 0.04, 0.4, 0.33); line(0.4, 0.33, 0.26, 0.36);
+  ctx.strokeStyle = '#1d1f23'; ctx.lineWidth = 0.13;
+  line(-0.26, -0.02, 0.06, -0.22); line(0.06, -0.22, 0.02, -0.44);
+  ctx.fillStyle = '#2f7fe0';
+  ctx.beginPath(); ctx.moveTo(-0.36, -0.02); ctx.lineTo(-0.16, 0.54); ctx.lineTo(0.1, 0.62); ctx.lineTo(0.3, 0.36); ctx.lineTo(0.06, 0.04); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#2f7fe0'; ctx.lineWidth = 0.1; line(0.06, 0.5, 0.3, 0.32);
+  circle(0.08, 0.78, 0.17); ctx.fillStyle = PAINT; ctx.fill();
+  ctx.fillStyle = '#1d1f23'; ctx.fillRect(0.12, 0.74, 0.14, 0.08);
+  circle(0.56, 0.1, 0.05); ctx.fillStyle = '#fff4c2'; ctx.fill();
+}
+
+function dumpBody(C) {
+  ctx.fillStyle = '#2a2c31'; ctx.fillRect(-3.2, -0.7, 6.55, 0.3);
+  ctx.fillStyle = '#121417';
+  for (const x of [-2.1, -0.9]) { circle(x, -0.85, 0.64); ctx.fill(); }
+  for (const [x, y, r] of [[-2.6, 1.45, 0.4], [-1.8, 1.6, 0.45], [-0.9, 1.5, 0.42], [-0.1, 1.38, 0.35], [-1.3, 1.85, 0.32]]) {
+    circle(x, y, r); ctx.fillStyle = '#8b6a4f'; ctx.fill();
+    circle(x - r * 0.25, y + r * 0.25, r * 0.4); ctx.fillStyle = '#a5846a'; ctx.fill();
+  }
+  ctx.fillStyle = '#9aa3ad'; ctx.fill(DUMP_BED);
+  ctx.save(); ctx.clip(DUMP_BED);
+  ctx.fillStyle = '#7d8691';
+  for (let x = -3; x < 1; x += 0.6) ctx.fillRect(x, -0.3, 0.08, 1.8);
+  ctx.restore();
+  ctx.strokeStyle = '#4b535c'; ctx.lineWidth = 0.04; ctx.stroke(DUMP_BED);
+  ctx.fillStyle = '#f0a020'; ctx.fill(DUMP_CAB);
+  ctx.save(); ctx.clip(DUMP_CAB);
+  ctx.fillStyle = '#c98410'; ctx.fillRect(0.9, -0.5, 2.5, 0.35);
+  ctx.fillStyle = '#121417'; circle(2.1, -0.85, 0.64); ctx.fill();
+  ctx.restore();
+  ctx.fillStyle = C.windows;
+  ctx.beginPath(); ctx.moveTo(1.8, 0.8); ctx.lineTo(2.95, 0.8); ctx.lineTo(2.55, 1.4); ctx.lineTo(1.8, 1.4); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#2a2c31'; ctx.fillRect(3.2, -0.62, 0.22, 0.34);
+  ctx.fillStyle = '#fff4c2'; ctx.fillRect(3.22, 0.12, 0.1, 0.22);
+  ctx.strokeStyle = '#8a5d06'; ctx.lineWidth = 0.035; ctx.stroke(DUMP_CAB);
 }
 
 function wheel(x, y, r, rot) {
@@ -1341,12 +1971,13 @@ function wheel(x, y, r, rot) {
   ctx.strokeStyle = '#6b7078'; ctx.lineWidth = r * 0.1; ctx.lineCap = 'round';
   for (let i = 0; i < 5; i++) {
     const a = rot + i * 1.2566;
-    ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r * 0.16, y + Math.sin(a) * r * 0.16); ctx.lineTo(x + Math.cos(a) * r * 0.46, y + Math.sin(a) * r * 0.46); ctx.stroke();
+    line(x + Math.cos(a) * r * 0.16, y + Math.sin(a) * r * 0.16, x + Math.cos(a) * r * 0.46, y + Math.sin(a) * r * 0.46);
   }
   circle(x, y, r * 0.15); ctx.fillStyle = '#6b7078'; ctx.fill();
   ctx.beginPath(); ctx.arc(x, y, r * 0.84, 0.35, 1.35); ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = r * 0.08; ctx.stroke();
 }
 
+const LAMP = { car: [2.05, -0.14], truck: [3.05, 0.2], bus: [3.8, -0.36], moto: [0.58, 0.1], dump: [3.3, 0.22] };
 function vehicle(v, C) {
   const sp = v.spec, W = v.wheels, B = v.bodies, b0 = B[0], b1 = B[B.length - 1];
   let dx = b1.x - b0.x, dy = b1.y - b0.y;
@@ -1361,17 +1992,17 @@ function vehicle(v, C) {
     let gy = Infinity;
     for (const w of W) gy = Math.min(gy, w.y - sp.radius);
     ctx.fillStyle = 'rgba(0,0,0,0.22)';
-    ctx.beginPath(); ctx.ellipse(mx - dy * 0.1, gy + 0.03, sp.key === 'car' ? 2.1 : 3.3, 0.13, Math.atan2(dy, dx), 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(mx - dy * 0.1, gy + 0.03, sp.length / 2, 0.13, Math.atan2(dy, dx), 0, 7); ctx.fill();
   }
   ctx.save(); ctx.translate(mx, my); ctx.rotate(Math.atan2(dy, dx));
   if (S.night) {
-    const fx = sp.key === 'car' ? 2.05 : 3.05, fy = sp.key === 'car' ? -0.14 : 0.2;
+    const [fx, fy] = LAMP[sp.key] || LAMP.car;
     const g = ctx.createLinearGradient(fx, 0, fx + 5, 0);
     g.addColorStop(0, 'rgba(255,240,190,0.45)'); g.addColorStop(1, 'rgba(255,240,190,0)');
     ctx.fillStyle = g;
     ctx.beginPath(); ctx.moveTo(fx, fy + 0.08); ctx.lineTo(fx + 5, fy + 0.9); ctx.lineTo(fx + 5, fy - 1.1); ctx.lineTo(fx, fy - 0.08); ctx.closePath(); ctx.fill();
   }
-  if (sp.key === 'car') carBody(C); else truckBody(C);
+  ({ car: carBody, truck: truckBody, bus: busBody, moto: motoBody, dump: dumpBody }[sp.key] || carBody)(C);
   ctx.restore();
   for (const w of W) wheel(w.x, w.y, sp.radius, w.rot || 0);
 }
@@ -1380,8 +2011,12 @@ let parked = null;
 function parkedVehicles() {
   const L = S.L;
   if (parked && parked.L === L) return parked.list;
-  const list = (L.vehicles || ['car']).map((k, i) => {
-    const spec = P.VEHICLES[k], cx = L.left.edge - 5 - 9 * i, y = L.left.top + RH + spec.radius;
+  let cx = null, prev = 0;
+  const list = (L.vehicles || ['car']).filter(k => VS[k]).map(k => {
+    const spec = VS[k];
+    cx = cx === null ? L.left.edge - Math.max(5, spec.length / 2 + 1.5) : cx - (prev / 2 + spec.length / 2 + 3);
+    prev = spec.length;
+    const y = L.left.top + RH + spec.radius;
     return { spec, wheels: spec.wheelX.map(o => ({ x: cx + o, y, rot: 0 })), bodies: spec.wheelX.map(o => ({ x: cx + o, y: y + spec.bodyH })) };
   });
   parked = { L, list };
@@ -1423,27 +2058,37 @@ function drawEditor() {
   circle(A.x, A.y, mat.maxLen); ctx.stroke();
   ctx.setLineDash([]);
   ctx.globalAlpha = 0.85;
-  beam(A.x, A.y, E.x, E.y, S.tool, 0, 0);
+  if (S.tool === 'hydro') piston(A.x, A.y, E.x, E.y, Math.hypot(E.x - A.x, E.y - A.y), 0, 'push');
+  else beam(A.x, A.y, E.x, E.y, S.tool, 0, 0);
   ctx.globalAlpha = 1;
   if (!E.ok) {
     ctx.strokeStyle = 'rgba(229,72,59,0.85)'; ctx.lineWidth = Math.max(0.22, px(6));
-    ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(E.x, E.y); ctx.stroke();
+    line(A.x, A.y, E.x, E.y);
   }
   if (!E.joint) joint(E.x, E.y, false, E.ok ? PAINT : RED);
 }
 
+function pill(text, x, y, bad) {
+  ctx.font = '600 14px Overpass, system-ui, sans-serif';
+  const w = ctx.measureText(text).width + 20;
+  x = clamp(x, 8, S.v.w - w - 8); y = clamp(y, 8, S.v.h - 36);
+  ctx.fillStyle = bad ? 'rgba(150,30,22,0.95)' : 'rgba(30,32,36,0.92)';
+  ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, 28, 14); else ctx.rect(x, y, w, 28); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.fillText(text, x + 10, y + 14.5);
+}
 function drawLabels() {
+  const L = S.L;
+  if (L.boat && S.mode !== 'sim') {
+    const sh = P.shipShapes(L, L.boat.mast || P.SHIP.mast);
+    pill('The ship needs this space', sx(sh.x) - 95, sy(sh.y + L.boat.mast) - 40);
+  }
   const d = S.drag;
   if (!d || !d.end || d.end.x == null || d.end.len == null) return;
   const E = d.end, mat = M[S.tool];
   const text = E.ok
     ? E.len.toFixed(1) + ' m · ' + money(E.len * mat.cost) + (E.clamped ? ' · max length' : '')
     : (E.why || 'Can’t build here');
-  ctx.font = '600 14px Overpass, system-ui, sans-serif';
-  const w = ctx.measureText(text).width + 20, x = clamp(sx(E.x) + 16, 8, S.v.w - w - 8), y = clamp(sy(E.y) - 40, 8, S.v.h - 36);
-  ctx.fillStyle = E.ok ? 'rgba(30,32,36,0.92)' : 'rgba(150,30,22,0.95)';
-  ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, 28, 14) : ctx.rect(x, y, w, 28); ctx.fill();
-  ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.fillText(text, x + 10, y + 14.5);
+  pill(text, sx(E.x) + 16, sy(E.y) - 40, !E.ok);
 }
 
 let last = performance.now();
@@ -1460,17 +2105,22 @@ function frame(now) {
   worldT((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh);
   drawBackdrop(C);
   drawWater(C, t, false);
+  const ship = S.mode === 'sim' && S.world && S.world.ship;
+  if (ship && ship.z > 0) drawShip(ship.z, false);
   drawTowers();
   drawGround(C);
-  if (S.mode === 'build') drawGrid(C);
+  if (S.mode !== 'sim') drawGrid(C);
   drawFlag(t);
+  drawLight();
   drawBridge();
   drawVehicles(C);
+  if (ship && ship.z <= 0) drawShip(ship.z, false);
+  if (S.L.boat && S.mode !== 'sim') drawShip(0, true);
   drawWater(C, t, true);
   drawParticles(dt);
   if (S.mode === 'build') drawEditor();
   screenT();
-  if (S.mode === 'build') drawLabels();
+  drawLabels();
   requestAnimationFrame(frame);
 }
 
@@ -1509,6 +2159,7 @@ function sfx(n) {
     if (n === 'place') { tone(660, 0.06, 'triangle', 0.06); tone(990, 0.05, 'triangle', 0.04, 0.03); }
     else if (n === 'erase') tone(330, 0.09, 'triangle', 0.06, 0, 200);
     else if (n === 'go') { tone(392, 0.09, 'square', 0.03); tone(523, 0.13, 'square', 0.03, 0.08); }
+    else if (n === 'lift') { tone(140, 0.5, 'sawtooth', 0.025, 0, 220); noise(0.5, 0.05, 900, 400); }
     else if (n === 'crack') {
       const now = performance.now();
       if (now - lastCrack < 80) return;
@@ -1522,50 +2173,104 @@ function sfx(n) {
 }
 
 /* ---------- input ---------- */
-function toWorld(e) { const r = cv.getBoundingClientRect(); return [wx(e.clientX - r.left), wy(e.clientY - r.top)]; }
+function local(e) { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
 function hoverAt(x, y) {
   if (S.mode !== 'build' || S.drag) { S.hover = null; return; }
   const j = pickJoint(x, y);
   if (S.tool === 'erase') {
     if (j && j[0] === 'J') S.hover = { type: 'joint', id: j };
     else { const b = pickBeam(x, y); S.hover = b ? { type: 'beam', id: b } : null; }
-  } else S.hover = j ? { type: 'joint', id: j } : null;
+  } else if (j) S.hover = { type: 'joint', id: j };
+  else if (S.tool === 'hydro') { const b = pickBeam(x, y, 'hydro'); S.hover = b ? { type: 'beam', id: b } : null; }
+  else S.hover = null;
   cv.style.cursor = S.hover ? 'pointer' : 'crosshair';
+}
+function pinchInfo() {
+  const [a, b] = [...S.ptrs.values()];
+  return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 };
+}
+function tapEmpty(x, y) {
+  if (S.mode === 'edit') editClick(x, y);
+  else if (S.mode === 'build' && S.tool !== 'erase') toast('Start from a joint: a red anchor or a white dot. Drag empty space to look around.');
 }
 cv.addEventListener('pointerdown', e => {
   audio();
-  if (S.mode !== 'build') return;
-  const [x, y] = toWorld(e);
+  const [lx, ly] = local(e);
+  S.ptrs.set(e.pointerId, { x: lx, y: ly });
   try { cv.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
-  if (e.button === 2 || (e.button === 0 && S.tool === 'erase')) {
-    S.erasing = 1; S.hover = null; eraseAt(x, y); return;
+  if (S.ptrs.size === 2) {
+    S.drag = null; S.erasing = 0;
+    const i = pinchInfo();
+    S.gesture = { type: 'pinch', d: i.d, cx: i.cx, cy: i.cy, s: S.v.s, ox: S.v.ox, oy: S.v.oy };
+    return;
   }
-  if (e.button !== 0) return;
-  const j = pickJoint(x, y);
-  if (j) { S.drag = { from: j, end: endPoint(j, x, y) }; S.hover = null; hide('card'); }
-  else toast('Start from a joint: a red anchor or a white dot');
+  if (S.ptrs.size > 2) return;
+  const x = wx(lx), y = wy(ly);
+  if (S.mode === 'build') {
+    if (e.button === 2 || (e.button === 0 && S.tool === 'erase')) {
+      if (hitSomething(x, y)) { S.erasing = 1; S.hover = null; eraseAt(x, y); return; }
+      if (e.button === 2) return;
+    } else if (e.button === 0) {
+      const j = pickJoint(x, y);
+      if (j) { S.drag = { from: j, end: endPoint(j, x, y) }; S.hover = null; hide('card'); return; }
+      if (S.tool === 'hydro') { const b = pickBeam(x, y, 'hydro'); if (b) { togglePiston(b); return; } }
+    }
+  }
+  if (e.button === 0 || e.pointerType !== 'mouse') S.gesture = { type: 'pan', sx: lx, sy: ly, ox: S.v.ox, oy: S.v.oy, moved: false };
 });
 cv.addEventListener('pointermove', e => {
-  const [x, y] = toWorld(e);
+  const [lx, ly] = local(e);
+  if (S.ptrs.has(e.pointerId)) S.ptrs.set(e.pointerId, { x: lx, y: ly });
+  const g = S.gesture;
+  if (g && g.type === 'pinch') {
+    if (S.ptrs.size < 2) return;
+    const i = pinchInfo(), s = clamp(g.s * i.d / g.d, S.base.s * 0.5, S.base.s * 5), k = s / g.s;
+    S.v.s = s; S.v.ox = i.cx - (g.cx - g.ox) * k; S.v.oy = i.cy - (g.cy - g.oy) * k;
+    refreshFit();
+    return;
+  }
+  if (g && g.type === 'pan') {
+    const dx = lx - g.sx, dy = ly - g.sy;
+    if (!g.moved && Math.hypot(dx, dy) > 5) { g.moved = true; cv.style.cursor = 'grabbing'; }
+    if (g.moved) { S.v.ox = g.ox + dx; S.v.oy = g.oy + dy; refreshFit(); }
+    return;
+  }
   if (S.mode !== 'build') return;
+  const x = wx(lx), y = wy(ly);
   if (S.drag) S.drag.end = endPoint(S.drag.from, x, y);
   else if (S.erasing && e.buttons) eraseAt(x, y);
   hoverAt(x, y);
 });
-cv.addEventListener('pointerup', e => {
+function endPointer(e) {
+  const [lx, ly] = local(e);
+  S.ptrs.delete(e.pointerId);
+  const g = S.gesture;
+  if (g && g.type === 'pinch') { if (S.ptrs.size === 0) S.gesture = null; return; }
+  if (g && g.type === 'pan') {
+    S.gesture = null;
+    refreshButtons();
+    if (!g.moved && e.type === 'pointerup') tapEmpty(wx(lx), wy(ly));
+    return;
+  }
   if (S.erasing) { S.erasing = 0; return; }
   const d = S.drag;
   if (!d) return;
   S.drag = null;
-  const [x, y] = toWorld(e);
-  const end = endPoint(d.from, x, y);
+  if (e.type !== 'pointerup') return;
+  const end = endPoint(d.from, wx(lx), wy(ly));
   if (end.ok) placeBeam(d.from, end);
   else if (end.why) toast(end.why);
-  hoverAt(x, y);
-});
-cv.addEventListener('pointercancel', () => { S.drag = null; S.erasing = 0; });
+  hoverAt(wx(lx), wy(ly));
+}
+cv.addEventListener('pointerup', endPointer);
+cv.addEventListener('pointercancel', endPointer);
 cv.addEventListener('pointerleave', () => { if (!S.drag) S.hover = null; });
 cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('wheel', e => {
+  e.preventDefault();
+  const [lx, ly] = local(e);
+  zoomAt(lx, ly, Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0015)));
+}, { passive: false });
 
 document.querySelectorAll('.mat').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
 document.querySelectorAll('.mat small').forEach(el => {
@@ -1576,7 +2281,7 @@ $('undo').addEventListener('click', undo);
 $('clear').addEventListener('click', clearAll);
 $('test').addEventListener('click', () => { audio(); S.mode === 'sim' ? stopTest() : startTest(); });
 $('lvl').addEventListener('click', openPicker);
-$('help').addEventListener('click', () => { if (S.mode === 'sim') stopTest(); showHint(); });
+$('help').addEventListener('click', () => { if (S.mode === 'edit') return; if (S.mode === 'sim') stopTest(); showHint(); });
 $('snd').addEventListener('click', () => {
   S.sound = !S.sound; S.save.sound = S.sound; writeSave();
   if (S.sound) { audio(); sfx('place'); }
@@ -1584,36 +2289,84 @@ $('snd').addEventListener('click', () => {
 });
 $('stressBtn').addEventListener('click', () => { S.stress = !S.stress; refreshButtons(); });
 $('slowBtn').addEventListener('click', () => { S.slow = !S.slow; refreshButtons(); });
+$('liftBtn').addEventListener('click', toggleLift);
+$('fitBtn').addEventListener('click', () => fit());
 $('go').addEventListener('click', () => hide('card'));
+$('cardEdit').addEventListener('click', () => openEditor(S.cid));
 $('closePicker').addEventListener('click', () => hide('picker'));
 $('picker').addEventListener('click', e => {
-  const b = e.target.closest('[data-i]');
-  if (b) setLevel(+b.dataset.i);
-  else if (e.target.id === 'picker') hide('picker');
+  const t = e.target.closest('button');
+  if (e.target.id === 'picker') { hide('picker'); return; }
+  if (!t) return;
+  if (t.dataset.i != null) setLevel(+t.dataset.i);
+  else if (t.dataset.c) setCustom(t.dataset.c);
+  else if (t.dataset.edit) openEditor(t.dataset.edit);
+  else if (t.dataset.del) deleteCustom(t.dataset.del, t);
 });
+$('newLevel').addEventListener('click', () => openEditor(null));
+$('codeGo').addEventListener('click', loadCode);
+$('codeIn').addEventListener('keydown', e => { if (e.key === 'Enter') loadCode(); });
 $('resActs').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act); });
+
+$('edClose').addEventListener('click', closeEditor);
+$('edPlay').addEventListener('click', editorPlay);
+$('edShare').addEventListener('click', editorShare);
+$('edName').addEventListener('input', e => { S.edit.p.name = e.target.value.slice(0, 30); $('lvlName').textContent = S.edit.p.name || 'New level'; });
+[['edGap', 'gap'], ['edLh', 'lh'], ['edRh', 'rh'], ['edDepth', 'depth']].forEach(([id, key]) => {
+  $(id).addEventListener('input', e => {
+    S.edit.p[key] = +e.target.value;
+    $(id + 'V').textContent = e.target.value + ' m';
+    previewEdit(true);
+  });
+});
+$('edBudget').addEventListener('input', e => {
+  const v = e.target.value.trim();
+  S.edit.p.budget = v === '' || !isFinite(+v) ? null : Math.max(0, Math.round(+v));
+  refreshBudget();
+});
+$('edShip').addEventListener('change', e => { S.edit.p.ship = e.target.checked; previewEdit(true); });
+$('edVeh').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const p = S.edit.p, k = b.dataset.veh, i = p.veh.indexOf(k);
+  if (i >= 0) { if (p.veh.length > 1) p.veh.splice(i, 1); else toast('A level needs at least one vehicle'); }
+  else if (p.veh.length < 4) p.veh.push(k);
+  else toast('Four vehicles at most');
+  syncEditor(); previewEdit(false); parked = null;
+});
+$('edTools').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  S.edit.tool = b.dataset.et;
+  syncEditor();
+  toast({ anchor: 'Click the map to add or remove an anchor', pillar: 'Click in the gap to add or remove a rock pillar. Where you click sets its height.', tower: 'Click above the land to add or remove a tower. Where you click sets its height.' }[S.edit.tool]);
+});
 
 addEventListener('keydown', e => {
   const k = e.key, mod = e.ctrlKey || e.metaKey;
+  if (e.target.closest && e.target.closest('input, textarea')) return;
   if (mod && k.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
   if (mod && k.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
   if (mod || e.altKey) return;
   if (k === 'Escape') {
     if (S.drag) S.drag = null;
     else if (!$('picker').hidden) hide('picker');
+    else if (S.mode === 'edit') closeEditor();
     else if (!$('result').hidden) stopTest();
     else if (!$('card').hidden) hide('card');
     return;
   }
-  if (!$('picker').hidden) return;
+  if (!$('picker').hidden || S.mode === 'edit') return;
+  if (k === '0') { fit(); return; }
   const focusKey = e.target instanceof HTMLButtonElement && e.target.matches(':focus-visible');
   if (k === ' ' && !focusKey) { e.preventDefault(); audio(); S.mode === 'sim' ? stopTest() : startTest(); return; }
   if (S.mode === 'build') {
-    const i = '12345'.indexOf(k);
+    const i = '123456'.indexOf(k);
     if (i >= 0) setTool(TOOLS[i]);
     else if (k === 'x' || k === 'Delete' || k === 'Backspace') setTool('erase');
   } else if (k === 's') { S.stress = !S.stress; refreshButtons(); }
   else if (k === 'm') { S.slow = !S.slow; refreshButtons(); }
+  else if (k === 'l') toggleLift();
 });
 
 /* ---------- boot ---------- */
@@ -1621,14 +2374,17 @@ function start(data) {
   const saved = readSave(), base = data && data.designs ? data : (saved || {});
   S.save = {
     li: +base.li || 0,
+    cid: typeof base.cid === 'string' ? base.cid : null,
     done: base.done && typeof base.done === 'object' ? base.done : {},
     designs: base.designs && typeof base.designs === 'object' ? base.designs : {},
+    custom: Array.isArray(base.custom) ? base.custom.map(c => c && typeof c.id === 'string' && /^c[0-9a-z]+$/.test(c.id) ? { id: c.id, p: cleanParams(c.p) } : null).filter(c => c && c.p) : [],
     sound: base.sound !== false
   };
   S.sound = S.save.sound;
-  const ro = new ResizeObserver(() => fit());
+  S.li = clamp(S.save.li | 0, 0, LEVELS.length - 1);
+  const ro = new ResizeObserver(() => fit(true));
   ro.observe(stage);
-  setLevel(S.save.li, true);
+  if (S.save.cid && S.save.custom.some(c => c.id === S.save.cid)) setCustom(S.save.cid, true); else setLevel(S.li, true);
   requestAnimationFrame(t => { last = t; frame(t); });
 }
 try { window.claude?.hot?.snapshot?.(() => S.save); } catch (e) { /* no hot reload */ }
