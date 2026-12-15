@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bridge Builder</title>
-<meta name="claude:search" content="A side-view bridge building physics game. Drag road, wood, steel and cable beams between red anchors to span a canyon river on a budget, then press Test to watch a car or truck drive across while the beams flex, glow red under stress and snap. Includes reinforced road, rope and springs, split joints, hydraulic pistons in three phases, checkpoints, a mirror tool, three-star challenges, a level editor with share codes, and zoom and pan. Similar to Poly Bridge and classic bridge construction puzzle games, with fifteen levels and a sandbox.">
+<meta name="claude:search" content="A side-view bridge building physics game. Drag road, wood, steel and cable beams between red anchors to span a canyon river on a budget, then press Test to watch a car or truck drive across while the beams flex, glow red under stress and snap. Includes reinforced road, rope and springs, split joints, hydraulic pistons in three phases, checkpoints, a mirror tool, a select tool for moving, copying and flipping parts, test speeds from quarter speed to four times, exact replays you can save as GIFs, bridge codes to share your bridge, three worlds, three-star challenges, a level editor with share codes, and zoom and pan. Similar to Poly Bridge and classic bridge construction puzzle games, with fifteen levels and a sandbox.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"%3E %3Cdefs%3E %3ClinearGradient id="sky" x1="0" y1="0" x2="0" y2="1"%3E%3Cstop offset="0" stop-color="%232f86d6"/%3E%3Cstop offset="1" stop-color="%23a6d8f2"/%3E%3C/linearGradient%3E %3ClinearGradient id="river" x1="0" y1="0" x2="0" y2="1"%3E%3Cstop offset="0" stop-color="%232b96b8"/%3E%3Cstop offset="1" stop-color="%230e4a63"/%3E%3C/linearGradient%3E %3C/defs%3E %3Crect width="512" height="512" fill="url(%23sky)"/%3E %3Ccircle cx="404" cy="104" r="44" fill="%23fff3c2"/%3E %3Crect y="408" width="512" height="104" fill="url(%23river)"/%3E %3Cpath d="M40 440h70M300 462h90M180 486h60" stroke="%23d2f2fb" stroke-width="7" stroke-linecap="round" opacity=".55"/%3E %3Crect x="0" y="276" width="122" height="236" fill="%23c4623a"/%3E %3Crect x="390" y="276" width="122" height="236" fill="%23c4623a"/%3E %3Cpath d="M0 334h122M0 396h122M390 334h122M390 396h122" stroke="%239d4627" stroke-width="18" opacity=".6"/%3E %3Cpath d="M98 276h24v236H98Z" fill="%23e8996a" opacity=".8"/%3E %3Cpath d="M390 276h22v236h-22Z" fill="%237e3519" opacity=".75"/%3E %3Cpath d="M120 290L154 348L188 290L222 348L256 290L290 348L324 290L358 348L392 290M154 348H358M120 290L122 360M392 290L390 360" fill="none" stroke="%236a3f1d" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/%3E %3Cpath d="M120 290L154 348L188 290L222 348L256 290L290 348L324 290L358 348L392 290M154 348H358" fill="none" stroke="%23d39a5a" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/%3E %3Crect x="0" y="262" width="512" height="30" fill="%233b3e45"/%3E %3Crect x="0" y="262" width="512" height="5" fill="%235d626b"/%3E %3Cpath d="M8 278H504" stroke="%23ffc52e" stroke-width="5" stroke-dasharray="26 18"/%3E %3Cg transform="translate(196 186)"%3E %3Cpath d="M6 74H110Q120 74 120 66V58Q119 50 108 49L88 46L72 26Q66 19 56 19H28Q20 19 15 26L4 46Q0 52 0 60V68Q0 74 6 74Z" fill="%232f7fe0"/%3E %3Cpath d="M22 44L31 28H48V44ZM54 28H62Q66 28 70 33L78 44H54Z" fill="%23cfe9f7"/%3E %3Crect x="0" y="62" width="120" height="12" rx="4" fill="%231e5db8"/%3E %3Ccircle cx="28" cy="74" r="15" fill="%231b1d21"/%3E%3Ccircle cx="28" cy="74" r="7" fill="%23cdd2da"/%3E %3Ccircle cx="94" cy="74" r="15" fill="%231b1d21"/%3E%3Ccircle cx="94" cy="74" r="7" fill="%23cdd2da"/%3E %3C/g%3E %3Ccircle cx="120" cy="277" r="15" fill="%23e2483d" stroke="%237a1c14" stroke-width="5"/%3E %3Ccircle cx="392" cy="277" r="15" fill="%23e2483d" stroke="%237a1c14" stroke-width="5"/%3E %3Cg fill="%23f7f3e8" stroke="%23202226" stroke-width="4"%3E %3Ccircle cx="154" cy="348" r="9"/%3E%3Ccircle cx="222" cy="348" r="9"/%3E%3Ccircle cx="290" cy="348" r="9"/%3E%3Ccircle cx="358" cy="348" r="9"/%3E %3C/g%3E %3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -60,10 +60,16 @@ h2,p{margin:0}
 #simbar>*,#buildbar>*{pointer-events:auto}
 .pill .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px;box-shadow:0 0 0 1.5px rgba(255,255,255,.75)}
 #mirrorBtn svg{display:inline-block;width:18px;height:18px;margin-right:6px;vertical-align:-4px}
+#selbar{display:contents}
+#selbar .info{display:inline-flex;align-items:center;background:rgba(20,60,90,.88);border-color:#54beff;color:#e6f5ff;font-weight:700;pointer-events:none}
+.pill:disabled{opacity:.45}
+@media(max-width:600px){#simbar,#buildbar{right:12px;gap:6px}#fitBtn{top:auto;bottom:12px}#selbar .info{display:none}#buildbar .pill,#simbar .pill{padding:8px 12px;font-size:14px}#speed button{min-width:36px;padding:3px 6px;font-size:14px}}
 .pill{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(30,32,36,.82);font-weight:600;font-size:15px}
 .pill[aria-pressed=true]{background:var(--sign);border-color:var(--sign);color:#1b1c1f}
-#toast{position:absolute;top:12px;left:50%;max-width:calc(100% - 24px);padding:10px 18px;border-radius:999px;background:rgba(30,32,36,.94);font-size:15px;text-align:center;opacity:0;transform:translate(-50%,-6px);transition:opacity .2s,transform .2s;pointer-events:none}
+#toast{position:absolute;top:12px;left:50%;width:max-content;max-width:calc(100% - 24px);padding:10px 18px;border-radius:999px;background:rgba(30,32,36,.94);font-size:15px;text-align:center;opacity:0;transform:translate(-50%,-6px);transition:opacity .2s,transform .2s;pointer-events:none}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+#toast{top:66px}
+@media(max-width:900px){#toast{top:auto;bottom:12px;transform:translate(-50%,6px)}#toast.on{transform:translate(-50%,0)}}
 .card{position:absolute;max-width:calc(100% - 24px);padding:18px 20px 20px;border-radius:16px;background:rgba(30,32,36,.96);border:1px solid var(--line);box-shadow:0 18px 44px rgba(0,0,0,.35)}
 .card h2{font-size:clamp(28px,4vw,38px);line-height:1.05;font-weight:800;margin:2px 0 10px}
 .card small{color:var(--mut);font-size:14px}
@@ -78,6 +84,23 @@ h2,p{margin:0}
 .ghost{border:1px solid var(--line);background:transparent;font-weight:600;font-size:16px}
 #result{left:50%;top:50%;width:420px;transform:translate(-50%,-50%)}
 #result p{margin-bottom:18px}
+#result .more{margin-top:10px}
+#result .code{margin:12px 0 0;max-height:96px;overflow:auto}
+.mini svg{margin-right:-2px}
+#replayTag{display:inline-flex;align-items:center;gap:8px;background:rgba(30,32,36,.9);border-color:rgba(255,255,255,.3);font-weight:800;pointer-events:none}
+#replayTag .rdot{width:11px;height:11px;border-radius:50%;background:var(--sign)}
+#replayTag.rec .rdot{background:var(--red);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+#speed{display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:3px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(30,32,36,.82)}
+#speed button{min-width:42px;min-height:36px;padding:3px 8px;border:0;border-radius:999px;background:transparent;font-weight:700;font-size:15px}
+#speed button[aria-pressed=true]{background:var(--sign);color:#1b1c1f}
+#gifCard{left:50%;top:50%;width:min(540px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;transform:translate(-50%,-50%);display:grid;gap:12px}
+#gifCard .head{margin:0}#gifCard h2{font-size:26px;margin:0}
+#gifImg{display:block;width:100%;height:auto;border-radius:10px;background:#000;image-rendering:auto}
+.meter.big{height:10px;border-radius:5px}
+#gifBar{display:block;height:100%;width:0;background:var(--sign);transition:width .15s}
+.note{font-size:14px;color:var(--mut);line-height:1.4}
+a.go,a.ghost{text-decoration:none;color:#1b1c1f}
 .stars{display:flex;gap:6px;margin:-2px 0 12px;font-size:34px;line-height:1;letter-spacing:0}
 .stars i{font-style:normal;color:#5a5e66}
 .stars i.on{color:var(--sign);text-shadow:0 0 14px rgba(255,197,46,.45)}
@@ -99,6 +122,12 @@ h2,p{margin:0}
 #picker .card{position:relative;width:min(660px,100%);max-height:100%;overflow:auto}
 .head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
 #levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+#levels .world{grid-column:1/-1;display:flex;align-items:center;gap:9px;margin:10px 0 -2px;font-size:14px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
+#levels .world:first-child{margin-top:4px}
+#levels .world::before{content:"";width:14px;height:14px;border-radius:4px;background:#c4623a;box-shadow:inset 0 -5px #9d4627}
+#levels .w-pine::before{background:#4c8a58;box-shadow:inset 0 -5px #2c5d3c}
+#levels .w-snow::before{background:#f5f9fc;box-shadow:inset 0 -5px #9cb2c6}
+#levels .w-sandbox::before{background:var(--sign);box-shadow:none}
 .lv{display:flex;align-items:center;gap:14px;min-height:68px;padding:10px 14px;text-align:left;background:var(--bar2);border:1px solid var(--line);border-radius:12px}
 .lv .n{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:8px;background:var(--sign);color:#1b1c1f;font-weight:800;font-size:18px}
 .lv b{display:block;font-size:17px}
@@ -138,8 +167,8 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border
 </style>
 <main id="stage">
   <canvas id="cv" aria-label="Bridge building area. Drag from a joint to place beams."></canvas>
-  <div id="simbar" hidden><button id="stressBtn" class="pill" aria-pressed="false">Stress view</button><button id="slowBtn" class="pill" aria-pressed="false">Slow motion</button><button id="pauseBtn" class="pill" aria-pressed="false">Pause</button><span id="lifts" style="display:contents"></span></div>
-  <div id="buildbar"><button id="mirrorBtn" class="pill" aria-pressed="false" title="Build both sides at once (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.5"/><path d="M9 6 3 17h6zM15 6l6 11h-6z" fill="currentColor"/></svg>Mirror</button></div>
+  <div id="simbar" hidden><span id="replayTag" class="pill tag" hidden><i class="rdot" aria-hidden="true"></i><span>Replay</span></span><button id="stressBtn" class="pill" aria-pressed="false">Stress view</button><span id="speed" role="group" aria-label="Speed" title="Speed ([ and ])"><button data-k="0.25" aria-label="Quarter speed">¼×</button><button data-k="0.5" aria-label="Half speed">½×</button><button data-k="1" aria-label="Normal speed">1×</button><button data-k="2" aria-label="Double speed">2×</button><button data-k="4" aria-label="Four times as fast">4×</button></span><button id="pauseBtn" class="pill" aria-pressed="false">Pause</button><span id="lifts" style="display:contents"></span></div>
+  <div id="buildbar"><button id="mirrorBtn" class="pill" aria-pressed="false" title="Build both sides at once (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.5"/><path d="M9 6 3 17h6zM15 6l6 11h-6z" fill="currentColor"/></svg>Mirror</button><span id="selbar" hidden><span id="selInfo" class="pill info" aria-live="polite">Drag a box over beams</span><button id="selCopy" class="pill" title="Copy (Ctrl+C)">Copy</button><button id="selPaste" class="pill" title="Paste (Ctrl+V)">Paste</button><button id="selFlip" class="pill" title="Flip it left to right (F)">Flip</button><button id="selDel" class="pill" title="Delete (Delete key)">Delete</button></span></div>
   <button id="fitBtn" class="pill" hidden>Reset view</button>
   <div id="toast" role="status" aria-live="polite"></div>
   <section id="card" class="card" hidden aria-labelledby="cardTitle">
@@ -148,7 +177,7 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border
     <p id="cardHint">Drag from a red anchor to lay road all the way across.</p>
     <div class="facts"><div>Budget<b id="cardBudget">$2,250</b></div><div>Vehicle<b id="cardVeh">Car</b></div><div>Best<b id="cardBest">Not cleared yet</b></div></div>
     <ul id="cardGoals" class="goals"></ul>
-    <p class="keys">Drag from a joint to build. Drag empty space to look around, and scroll or pinch to zoom. Right-click or the Delete tool removes. M turns on Mirror. Space runs the test.</p>
+    <p class="keys">Drag from a joint to build. Drag empty space to look around, and scroll or pinch to zoom. Right-click or the Delete tool removes. M turns on Mirror. S picks Select, for moving and copying parts. Space runs the test.</p>
     <div class="row"><button id="go" class="go">Start building</button><button id="cardEdit" class="ghost" hidden>Edit level</button></div>
   </section>
   <section id="pop" class="card" hidden aria-labelledby="popTitle">
@@ -163,6 +192,15 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border
     <div id="resStars" class="stars" role="img"></div>
     <p id="resText"></p>
     <div id="resActs" class="row"></div>
+    <div id="resMore" class="row more"><button data-act="replay" class="ghost mini" title="Watch it again (R)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Replay</button><button data-act="gif" class="ghost mini"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg>Save GIF</button><button data-act="share" class="ghost mini"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 13v6h14v-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Share bridge</button></div>
+    <p id="resCode" class="code" hidden></p>
+  </section>
+  <section id="gifCard" class="card" hidden role="dialog" aria-labelledby="gifTitle">
+    <div class="head"><h2 id="gifTitle">Your GIF</h2><button id="gifClose" class="icon" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
+    <div id="gifProg" class="meter big"><i id="gifBar"></i></div>
+    <img id="gifImg" alt="" hidden>
+    <p id="gifInfo" class="note" hidden></p>
+    <div id="gifActs" class="row" hidden><a id="gifSave" class="go" href="#" download="bridge.gif"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Download</a><button id="gifShare" class="ghost" hidden>Share</button></div>
   </section>
   <div id="picker" hidden><section class="card" role="dialog" aria-modal="true" aria-labelledby="pkTitle"><div class="head"><h2 id="pkTitle">Levels</h2><button id="closePicker" class="icon" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div><div id="levels"></div>
     <h3 class="sub">Your levels</h3>
@@ -182,6 +220,8 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border
     <label class="chk"><input type="checkbox" id="edShip"> A tall ship sails through, so the bridge has to open</label>
     <p class="lbl">Materials you can build with</p>
     <div id="edMats" class="chips"><button data-m="road">Road</button><button data-m="rroad">Reinforced</button><button data-m="wood">Wood</button><button data-m="steel">Steel</button><button data-m="rope">Rope</button><button data-m="cable">Cable</button><button data-m="spring">Spring</button><button data-m="hydro">Piston</button></div>
+    <p class="lbl">World</p>
+    <div id="edWorld" class="chips"><button data-w="canyon">Red Canyon</button><button data-w="pine">Pine Valley</button><button data-w="snow">Snowy Peaks</button></div>
     <p class="lbl">Tap the map to add or remove</p>
     <div id="edTools" class="chips"><button data-et="anchor">Anchors</button><button data-et="pillar">Rock pillars</button><button data-et="tower">Towers</button><button data-et="checkpoint">Checkpoints</button></div>
     <div class="row"><button id="edPlay" class="go">Build on it</button><button id="edShare" class="ghost">Share code</button></div>
@@ -226,6 +266,7 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border
     <button class="mat" data-tool="spring" aria-pressed="false" title="Spring (7)"><svg viewBox="0 0 30 16" aria-hidden="true"><path d="M1 8h4l2.2-6 3.2 12 3.2-12 3.2 12 3.2-12 3.2 12L25 8h4" fill="none" stroke="#9ad94a" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg><span>Spring</span><small data-info="spring"></small></button>
     <button class="mat" data-tool="hydro" aria-pressed="false" aria-label="Hydraulic piston" title="Hydraulic piston (8)"><i class="sw hydro"></i><span>Piston</span><small data-info="hydro"></small></button>
     <i class="sep" aria-hidden="true"></i>
+    <button class="mat" data-tool="select" aria-pressed="false" aria-label="Select and move" title="Select and move (S)"><svg viewBox="0 0 30 18" aria-hidden="true"><rect x="1.5" y="1.5" width="19" height="12.5" rx="1.5" fill="rgba(84,190,255,.18)" stroke="#54beff" stroke-width="1.8" stroke-dasharray="3.6 2.6"/><path d="M16.5 7.5l10.5 4.4-4.6 1.3 2.8 3.8-1.8 1.3-2.8-3.8-2.9 3.6z" fill="#f3f0e7" stroke="#1b1c1f" stroke-width=".9" stroke-linejoin="round"/></svg><span>Select</span><small>&amp; move</small></button>
     <button class="mat" data-tool="split" aria-pressed="false" aria-label="Split joints" title="Split a joint (9)"><svg viewBox="0 0 30 16" aria-hidden="true"><path d="M13.6 1.5a6.5 6.5 0 0 0 0 13z" fill="#f7f3e8" stroke="#202226" stroke-width="1.4"/><path d="M16.4 1.5a6.5 6.5 0 0 1 0 13z" fill="#f7f3e8" stroke="#202226" stroke-width="1.4"/><path d="M1 8h9M20 8h9" stroke="#ffc52e" stroke-width="2.4" stroke-linecap="round"/></svg><span>Split</span><small>joints</small></button>
     <button class="mat" data-tool="erase" aria-pressed="false" title="Delete (X)"><svg viewBox="0 0 30 22" aria-hidden="true" style="height:18px"><path d="M4 15.5 13.5 6l9 9-5.5 5.5H9z" fill="#e5483b"/><path d="M4 15.5 13.5 6l9 9-5.5 5.5H9zM9 10.5l9 9M12 20.5h14" fill="none" stroke="#f3f0e7" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Delete</span><small>or right-click</small></button>
   </div>

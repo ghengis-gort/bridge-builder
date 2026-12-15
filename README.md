@@ -22,7 +22,10 @@ The online copy lives in the `math` repo's `bridge-builder/` folder. Copy `index
 - **Mirror** (top left, or M) builds both sides at once: whatever you place or delete on one side happens on the other side too.
 - Ramps work too: the motorcycle is fast enough to jump a gap.
 - Triangles hold their shape. Squares fold.
-- Press **Test**. Turn on **Stress view** to see which beams are close to snapping, **Slow motion** to watch a failure up close, and **Pause** to freeze it. After a collapse, the beam that snapped first glows red when you go back to building.
+- **Select** (S) lets you change what you've built. Drag a box over part of the bridge, then drag it somewhere else. The beams that connect it to the rest stretch to follow, as long as they don't get longer than their material allows. Grab a single joint to move just that one. A joint you drop exactly on another joint joins it. **Copy** and **Paste** make another copy you can put anywhere, **Flip** turns the selection around left to right, and **Delete** removes it. Shift adds to the selection.
+- Press **Test**. Turn on **Stress view** to see which beams are close to snapping, and point at a beam (or tap it) to see how hard it's working and whether it's pulling or pushing. Run the test at **¼×, ½×, 1×, 2× or 4×**, and **Pause** to freeze it. After a collapse, the beam that snapped first glows red when you go back to building.
+- When a test ends, **Replay** plays the exact same run again, so you can watch it at a different speed or with Stress view on. **Save GIF** films the replay and turns it into an animated GIF you can send to friends. **Share bridge** gives you a code (a link, on the website) that loads your actual bridge on a friend's screen.
+- The levels come in three worlds: Red Canyon, Pine Valley and Snowy Peaks.
 - You clear a level when every vehicle reaches the flag and the bridge costs no more than the budget. Each level has three stars: get across under budget, don't let a single beam snap, and spend no more than the challenge price.
 - Some levels only let you use some materials.
 - Drag empty space to look around, and scroll or pinch to zoom.
@@ -32,12 +35,21 @@ The online copy lives in the `math` repo's `bridge-builder/` folder. Copy `index
 | 1–8 | Road, reinforced road, wood, steel, rope, cable, spring, piston |
 | 9 | Split tool |
 | X | Delete tool |
+| S | Select tool |
 | M | Mirror on or off |
+| Ctrl+C / Ctrl+X / Ctrl+V | Copy / cut / paste what's selected |
+| Ctrl+A | Select the whole bridge |
+| F | Flip what's selected |
+| Delete | Delete what's selected |
+| Esc | Cancel a paste, or let go of the selection |
 | Right-click | Delete a beam or joint |
 | Space | Start or stop the test |
 | Ctrl+Z / Ctrl+Shift+Z | Undo / redo |
 | 0 | Reset the view |
-| S / M / P (while testing) | Stress view / slow motion / pause |
+| S / P (while testing) | Stress view / pause |
+| [ / ] (while testing) | Slower / faster |
+| M (while testing) | Quarter speed on or off |
+| R (after a test) | Replay |
 | L / 1 / 2 / 3 (while testing) | Work every piston / work phase 1, 2 or 3 |
 
 Your bridges, your stars, your own levels and cleared levels are saved in your browser.
@@ -46,16 +58,19 @@ Your bridges, your stars, your own levels and cleared levels are saved in your b
 
 | # | Level | Vehicles | Budget | Challenge |
 | --- | --- | --- | --- | --- |
+| | **Red Canyon** | | | |
 | 1 | Creek Crossing | Car | $2,250 | $1,850 |
 | 2 | Wide Ravine | Car | $3,500 | $2,900 |
 | 3 | Heavy Hauler | Truck | $4,500 | $3,750 |
 | 4 | Up the Hill | Car | $3,750 | $3,200 |
 | 5 | Island Hop | Car | $5,000 | $4,300 |
+| | **Pine Valley** | | | |
 | 6 | School Run | Car, bus | $7,000 | $6,250 |
 | 7 | Jump! | Motorcycle | $2,250 | $1,950 |
 | 8 | Drawbridge | Car, and a tall ship | $5,000 | $4,600 |
 | 9 | Rock Quarry | Dump truck | $7,500 | $6,550 |
 | 10 | The Big Gap | Car | $9,500 | $8,150 |
+| | **Snowy Peaks** | | | |
 | 11 | Convoy | Car, bus, truck | $12,000 | $10,800 |
 | 12 | Rope Bridge | Motorcycle, car (road, wood and rope only) | $3,000 | $2,450 |
 | 13 | Twin Leaf | Car, and a tall ship | $4,500 | $3,700 |
@@ -65,9 +80,11 @@ Your bridges, your stars, your own levels and cleared levels are saved in your b
 
 ## Make your own levels
 
-Open the level menu and press **Make a level**. Set the gap, the height of each side and the water depth, pick the vehicles, a budget and the materials allowed, and tap the map to add anchors, rock pillars, towers and checkpoints. Tick the tall ship to make it a drawbridge level.
+Open the level menu and press **Make a level**. Set the gap, the height of each side and the water depth, pick the vehicles, a budget and the materials allowed, and tap the map to add anchors, rock pillars, towers and checkpoints. Tick the tall ship to make it a drawbridge level, and pick which world it's in.
 
 **Share code** copies a code like `BB1-eyJ…`. A friend pastes it into **Load** in their level menu to play your level.
+
+Bridge codes start with `BB2-` and go in the same **Load** box. They carry the level (even one you made) and the bridge on it. On the website, **Share bridge** copies a link instead, with the code after the `#`.
 
 ## Materials and vehicles
 
@@ -98,7 +115,7 @@ Open the level menu and press **Make a level**. Set the gap, the height of each 
 | `logo.svg` | The game's logo, also built into `index.html` as the browser tab icon |
 | `src/physics.js` | Physics engine: beams, cables, pistons, breaking, vehicles, the ship |
 | `src/levels.js` | Level data |
-| `src/game.js` | Editor, drawing, level maker, sound and menus |
+| `src/game.js` | Editor, select tool, drawing, replays and GIFs, level maker, sound and menus |
 | `src/template.html` | Page layout and styles |
 | `build.py` | Inlines everything in `src/` into `index.html` |
 | `test.js` | Runs a working bridge for every level, plus lazy ones that should fail (spoilers!) |
@@ -113,7 +130,7 @@ The tests build a known-good bridge for each level, run the physics without a sc
 
 ### Adding a level
 
-Add an entry to `src/levels.js` with the cliff edges and heights, water level, anchor points, budget, challenge price (`par`) and vehicles (plus optional `pillars`, `towers`, `boat`, `checkpoints` and `mats`). Then add a working design for it in `test.js` and run the tests. The reference design has to earn all three stars.
+Add an entry to `src/levels.js` with the cliff edges and heights, water level, anchor points, budget, challenge price (`par`) and vehicles (plus optional `pillars`, `towers`, `boat`, `checkpoints`, `mats` and `world`). Then add a working design for it in `test.js` and run the tests. The reference design has to earn all three stars.
 
 ## How the physics works
 
@@ -122,4 +139,5 @@ Add an entry to `src/levels.js` with the cliff edges and heights, water level, a
 - Cables and ropes only resist stretching, so they go slack instead of pushing. Springs are about 250 times softer than steel and keep most of their bounce. Pistons change their own length over 1.6 seconds, each phase on its own.
 - A split joint becomes two pins in the same spot: one for the beams heading left, one for the beams heading right (straight up or down counts as left).
 - Vehicles are soft bodies: wheel points and body points joined by stiff links and springy suspension. The wheels collide with road beams and the ground, and grip through friction to hold their driving speed. That's why a car going over a sharp crest in the road can catch a little air, and why its landing can break a weak bridge.
+- Replays don't record what you saw. They record every step size and every Lift press, then run the same physics again from the start, so the replay comes out exactly the same. GIFs are filmed from a replay at 15 frames a second, with a palette built from the first frame plus the bridge's own colours, and only the part of each frame that changed is stored.
 - The ship sails along the river toward the camera. As it passes the bridge, its outline has to miss every beam, so the bridge must be lifted out of its way.

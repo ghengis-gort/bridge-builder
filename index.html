@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bridge Builder</title>
-<meta name="claude:search" content="A side-view bridge building physics game. Drag road, wood, steel and cable beams between red anchors to span a canyon river on a budget, then press Test to watch a car or truck drive across while the beams flex, glow red under stress and snap. Includes reinforced road, rope and springs, split joints, hydraulic pistons in three phases, checkpoints, a mirror tool, three-star challenges, a level editor with share codes, and zoom and pan. Similar to Poly Bridge and classic bridge construction puzzle games, with fifteen levels and a sandbox.">
+<meta name="claude:search" content="A side-view bridge building physics game. Drag road, wood, steel and cable beams between red anchors to span a canyon river on a budget, then press Test to watch a car or truck drive across while the beams flex, glow red under stress and snap. Includes reinforced road, rope and springs, split joints, hydraulic pistons in three phases, checkpoints, a mirror tool, a select tool for moving, copying and flipping parts, test speeds from quarter speed to four times, exact replays you can save as GIFs, bridge codes to share your bridge, three worlds, three-star challenges, a level editor with share codes, and zoom and pan. Similar to Poly Bridge and classic bridge construction puzzle games, with fifteen levels and a sandbox.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"%3E %3Cdefs%3E %3ClinearGradient id="sky" x1="0" y1="0" x2="0" y2="1"%3E%3Cstop offset="0" stop-color="%232f86d6"/%3E%3Cstop offset="1" stop-color="%23a6d8f2"/%3E%3C/linearGradient%3E %3ClinearGradient id="river" x1="0" y1="0" x2="0" y2="1"%3E%3Cstop offset="0" stop-color="%232b96b8"/%3E%3Cstop offset="1" stop-color="%230e4a63"/%3E%3C/linearGradient%3E %3C/defs%3E %3Crect width="512" height="512" fill="url(%23sky)"/%3E %3Ccircle cx="404" cy="104" r="44" fill="%23fff3c2"/%3E %3Crect y="408" width="512" height="104" fill="url(%23river)"/%3E %3Cpath d="M40 440h70M300 462h90M180 486h60" stroke="%23d2f2fb" stroke-width="7" stroke-linecap="round" opacity=".55"/%3E %3Crect x="0" y="276" width="122" height="236" fill="%23c4623a"/%3E %3Crect x="390" y="276" width="122" height="236" fill="%23c4623a"/%3E %3Cpath d="M0 334h122M0 396h122M390 334h122M390 396h122" stroke="%239d4627" stroke-width="18" opacity=".6"/%3E %3Cpath d="M98 276h24v236H98Z" fill="%23e8996a" opacity=".8"/%3E %3Cpath d="M390 276h22v236h-22Z" fill="%237e3519" opacity=".75"/%3E %3Cpath d="M120 290L154 348L188 290L222 348L256 290L290 348L324 290L358 348L392 290M154 348H358M120 290L122 360M392 290L390 360" fill="none" stroke="%236a3f1d" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/%3E %3Cpath d="M120 290L154 348L188 290L222 348L256 290L290 348L324 290L358 348L392 290M154 348H358" fill="none" stroke="%23d39a5a" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/%3E %3Crect x="0" y="262" width="512" height="30" fill="%233b3e45"/%3E %3Crect x="0" y="262" width="512" height="5" fill="%235d626b"/%3E %3Cpath d="M8 278H504" stroke="%23ffc52e" stroke-width="5" stroke-dasharray="26 18"/%3E %3Cg transform="translate(196 186)"%3E %3Cpath d="M6 74H110Q120 74 120 66V58Q119 50 108 49L88 46L72 26Q66 19 56 19H28Q20 19 15 26L4 46Q0 52 0 60V68Q0 74 6 74Z" fill="%232f7fe0"/%3E %3Cpath d="M22 44L31 28H48V44ZM54 28H62Q66 28 70 33L78 44H54Z" fill="%23cfe9f7"/%3E %3Crect x="0" y="62" width="120" height="12" rx="4" fill="%231e5db8"/%3E %3Ccircle cx="28" cy="74" r="15" fill="%231b1d21"/%3E%3Ccircle cx="28" cy="74" r="7" fill="%23cdd2da"/%3E %3Ccircle cx="94" cy="74" r="15" fill="%231b1d21"/%3E%3Ccircle cx="94" cy="74" r="7" fill="%23cdd2da"/%3E %3C/g%3E %3Ccircle cx="120" cy="277" r="15" fill="%23e2483d" stroke="%237a1c14" stroke-width="5"/%3E %3Ccircle cx="392" cy="277" r="15" fill="%23e2483d" stroke="%237a1c14" stroke-width="5"/%3E %3Cg fill="%23f7f3e8" stroke="%23202226" stroke-width="4"%3E %3Ccircle cx="154" cy="348" r="9"/%3E%3Ccircle cx="222" cy="348" r="9"/%3E%3Ccircle cx="290" cy="348" r="9"/%3E%3Ccircle cx="358" cy="348" r="9"/%3E %3C/g%3E %3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -60,10 +60,16 @@ h2,p{margin:0}
 #simbar>*,#buildbar>*{pointer-events:auto}
 .pill .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px;box-shadow:0 0 0 1.5px rgba(255,255,255,.75)}
 #mirrorBtn svg{display:inline-block;width:18px;height:18px;margin-right:6px;vertical-align:-4px}
+#selbar{display:contents}
+#selbar .info{display:inline-flex;align-items:center;background:rgba(20,60,90,.88);border-color:#54beff;color:#e6f5ff;font-weight:700;pointer-events:none}
+.pill:disabled{opacity:.45}
+@media(max-width:600px){#simbar,#buildbar{right:12px;gap:6px}#fitBtn{top:auto;bottom:12px}#selbar .info{display:none}#buildbar .pill,#simbar .pill{padding:8px 12px;font-size:14px}#speed button{min-width:36px;padding:3px 6px;font-size:14px}}
 .pill{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(30,32,36,.82);font-weight:600;font-size:15px}
 .pill[aria-pressed=true]{background:var(--sign);border-color:var(--sign);color:#1b1c1f}
-#toast{position:absolute;top:12px;left:50%;max-width:calc(100% - 24px);padding:10px 18px;border-radius:999px;background:rgba(30,32,36,.94);font-size:15px;text-align:center;opacity:0;transform:translate(-50%,-6px);transition:opacity .2s,transform .2s;pointer-events:none}
+#toast{position:absolute;top:12px;left:50%;width:max-content;max-width:calc(100% - 24px);padding:10px 18px;border-radius:999px;background:rgba(30,32,36,.94);font-size:15px;text-align:center;opacity:0;transform:translate(-50%,-6px);transition:opacity .2s,transform .2s;pointer-events:none}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+#toast{top:66px}
+@media(max-width:900px){#toast{top:auto;bottom:12px;transform:translate(-50%,6px)}#toast.on{transform:translate(-50%,0)}}
 .card{position:absolute;max-width:calc(100% - 24px);padding:18px 20px 20px;border-radius:16px;background:rgba(30,32,36,.96);border:1px solid var(--line);box-shadow:0 18px 44px rgba(0,0,0,.35)}
 .card h2{font-size:clamp(28px,4vw,38px);line-height:1.05;font-weight:800;margin:2px 0 10px}
 .card small{color:var(--mut);font-size:14px}
@@ -78,6 +84,23 @@ h2,p{margin:0}
 .ghost{border:1px solid var(--line);background:transparent;font-weight:600;font-size:16px}
 #result{left:50%;top:50%;width:420px;transform:translate(-50%,-50%)}
 #result p{margin-bottom:18px}
+#result .more{margin-top:10px}
+#result .code{margin:12px 0 0;max-height:96px;overflow:auto}
+.mini svg{margin-right:-2px}
+#replayTag{display:inline-flex;align-items:center;gap:8px;background:rgba(30,32,36,.9);border-color:rgba(255,255,255,.3);font-weight:800;pointer-events:none}
+#replayTag .rdot{width:11px;height:11px;border-radius:50%;background:var(--sign)}
+#replayTag.rec .rdot{background:var(--red);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+#speed{display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:3px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(30,32,36,.82)}
+#speed button{min-width:42px;min-height:36px;padding:3px 8px;border:0;border-radius:999px;background:transparent;font-weight:700;font-size:15px}
+#speed button[aria-pressed=true]{background:var(--sign);color:#1b1c1f}
+#gifCard{left:50%;top:50%;width:min(540px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;transform:translate(-50%,-50%);display:grid;gap:12px}
+#gifCard .head{margin:0}#gifCard h2{font-size:26px;margin:0}
+#gifImg{display:block;width:100%;height:auto;border-radius:10px;background:#000;image-rendering:auto}
+.meter.big{height:10px;border-radius:5px}
+#gifBar{display:block;height:100%;width:0;background:var(--sign);transition:width .15s}
+.note{font-size:14px;color:var(--mut);line-height:1.4}
+a.go,a.ghost{text-decoration:none;color:#1b1c1f}
 .stars{display:flex;gap:6px;margin:-2px 0 12px;font-size:34px;line-height:1;letter-spacing:0}
 .stars i{font-style:normal;color:#5a5e66}
 .stars i.on{color:var(--sign);text-shadow:0 0 14px rgba(255,197,46,.45)}
@@ -99,6 +122,12 @@ h2,p{margin:0}
 #picker .card{position:relative;width:min(660px,100%);max-height:100%;overflow:auto}
 .head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
 #levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+#levels .world{grid-column:1/-1;display:flex;align-items:center;gap:9px;margin:10px 0 -2px;font-size:14px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
+#levels .world:first-child{margin-top:4px}
+#levels .world::before{content:"";width:14px;height:14px;border-radius:4px;background:#c4623a;box-shadow:inset 0 -5px #9d4627}
+#levels .w-pine::before{background:#4c8a58;box-shadow:inset 0 -5px #2c5d3c}
+#levels .w-snow::before{background:#f5f9fc;box-shadow:inset 0 -5px #9cb2c6}
+#levels .w-sandbox::before{background:var(--sign);box-shadow:none}
 .lv{display:flex;align-items:center;gap:14px;min-height:68px;padding:10px 14px;text-align:left;background:var(--bar2);border:1px solid var(--line);border-radius:12px}
 .lv .n{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:8px;background:var(--sign);color:#1b1c1f;font-weight:800;font-size:18px}
 .lv b{display:block;font-size:17px}
@@ -138,8 +167,8 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border
 </style>
 <main id="stage">
   <canvas id="cv" aria-label="Bridge building area. Drag from a joint to place beams."></canvas>
-  <div id="simbar" hidden><button id="stressBtn" class="pill" aria-pressed="false">Stress view</button><button id="slowBtn" class="pill" aria-pressed="false">Slow motion</button><button id="pauseBtn" class="pill" aria-pressed="false">Pause</button><span id="lifts" style="display:contents"></span></div>
-  <div id="buildbar"><button id="mirrorBtn" class="pill" aria-pressed="false" title="Build both sides at once (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.5"/><path d="M9 6 3 17h6zM15 6l6 11h-6z" fill="currentColor"/></svg>Mirror</button></div>
+  <div id="simbar" hidden><span id="replayTag" class="pill tag" hidden><i class="rdot" aria-hidden="true"></i><span>Replay</span></span><button id="stressBtn" class="pill" aria-pressed="false">Stress view</button><span id="speed" role="group" aria-label="Speed" title="Speed ([ and ])"><button data-k="0.25" aria-label="Quarter speed">¼×</button><button data-k="0.5" aria-label="Half speed">½×</button><button data-k="1" aria-label="Normal speed">1×</button><button data-k="2" aria-label="Double speed">2×</button><button data-k="4" aria-label="Four times as fast">4×</button></span><button id="pauseBtn" class="pill" aria-pressed="false">Pause</button><span id="lifts" style="display:contents"></span></div>
+  <div id="buildbar"><button id="mirrorBtn" class="pill" aria-pressed="false" title="Build both sides at once (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.5"/><path d="M9 6 3 17h6zM15 6l6 11h-6z" fill="currentColor"/></svg>Mirror</button><span id="selbar" hidden><span id="selInfo" class="pill info" aria-live="polite">Drag a box over beams</span><button id="selCopy" class="pill" title="Copy (Ctrl+C)">Copy</button><button id="selPaste" class="pill" title="Paste (Ctrl+V)">Paste</button><button id="selFlip" class="pill" title="Flip it left to right (F)">Flip</button><button id="selDel" class="pill" title="Delete (Delete key)">Delete</button></span></div>
   <button id="fitBtn" class="pill" hidden>Reset view</button>
   <div id="toast" role="status" aria-live="polite"></div>
   <section id="card" class="card" hidden aria-labelledby="cardTitle">
@@ -148,7 +177,7 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border
     <p id="cardHint">Drag from a red anchor to lay road all the way across.</p>
     <div class="facts"><div>Budget<b id="cardBudget">$2,250</b></div><div>Vehicle<b id="cardVeh">Car</b></div><div>Best<b id="cardBest">Not cleared yet</b></div></div>
     <ul id="cardGoals" class="goals"></ul>
-    <p class="keys">Drag from a joint to build. Drag empty space to look around, and scroll or pinch to zoom. Right-click or the Delete tool removes. M turns on Mirror. Space runs the test.</p>
+    <p class="keys">Drag from a joint to build. Drag empty space to look around, and scroll or pinch to zoom. Right-click or the Delete tool removes. M turns on Mirror. S picks Select, for moving and copying parts. Space runs the test.</p>
     <div class="row"><button id="go" class="go">Start building</button><button id="cardEdit" class="ghost" hidden>Edit level</button></div>
   </section>
   <section id="pop" class="card" hidden aria-labelledby="popTitle">
@@ -163,6 +192,15 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border
     <div id="resStars" class="stars" role="img"></div>
     <p id="resText"></p>
     <div id="resActs" class="row"></div>
+    <div id="resMore" class="row more"><button data-act="replay" class="ghost mini" title="Watch it again (R)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Replay</button><button data-act="gif" class="ghost mini"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg>Save GIF</button><button data-act="share" class="ghost mini"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 13v6h14v-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Share bridge</button></div>
+    <p id="resCode" class="code" hidden></p>
+  </section>
+  <section id="gifCard" class="card" hidden role="dialog" aria-labelledby="gifTitle">
+    <div class="head"><h2 id="gifTitle">Your GIF</h2><button id="gifClose" class="icon" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
+    <div id="gifProg" class="meter big"><i id="gifBar"></i></div>
+    <img id="gifImg" alt="" hidden>
+    <p id="gifInfo" class="note" hidden></p>
+    <div id="gifActs" class="row" hidden><a id="gifSave" class="go" href="#" download="bridge.gif"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Download</a><button id="gifShare" class="ghost" hidden>Share</button></div>
   </section>
   <div id="picker" hidden><section class="card" role="dialog" aria-modal="true" aria-labelledby="pkTitle"><div class="head"><h2 id="pkTitle">Levels</h2><button id="closePicker" class="icon" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div><div id="levels"></div>
     <h3 class="sub">Your levels</h3>
@@ -182,6 +220,8 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border
     <label class="chk"><input type="checkbox" id="edShip"> A tall ship sails through, so the bridge has to open</label>
     <p class="lbl">Materials you can build with</p>
     <div id="edMats" class="chips"><button data-m="road">Road</button><button data-m="rroad">Reinforced</button><button data-m="wood">Wood</button><button data-m="steel">Steel</button><button data-m="rope">Rope</button><button data-m="cable">Cable</button><button data-m="spring">Spring</button><button data-m="hydro">Piston</button></div>
+    <p class="lbl">World</p>
+    <div id="edWorld" class="chips"><button data-w="canyon">Red Canyon</button><button data-w="pine">Pine Valley</button><button data-w="snow">Snowy Peaks</button></div>
     <p class="lbl">Tap the map to add or remove</p>
     <div id="edTools" class="chips"><button data-et="anchor">Anchors</button><button data-et="pillar">Rock pillars</button><button data-et="tower">Towers</button><button data-et="checkpoint">Checkpoints</button></div>
     <div class="row"><button id="edPlay" class="go">Build on it</button><button id="edShare" class="ghost">Share code</button></div>
@@ -226,6 +266,7 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border
     <button class="mat" data-tool="spring" aria-pressed="false" title="Spring (7)"><svg viewBox="0 0 30 16" aria-hidden="true"><path d="M1 8h4l2.2-6 3.2 12 3.2-12 3.2 12 3.2-12 3.2 12L25 8h4" fill="none" stroke="#9ad94a" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg><span>Spring</span><small data-info="spring"></small></button>
     <button class="mat" data-tool="hydro" aria-pressed="false" aria-label="Hydraulic piston" title="Hydraulic piston (8)"><i class="sw hydro"></i><span>Piston</span><small data-info="hydro"></small></button>
     <i class="sep" aria-hidden="true"></i>
+    <button class="mat" data-tool="select" aria-pressed="false" aria-label="Select and move" title="Select and move (S)"><svg viewBox="0 0 30 18" aria-hidden="true"><rect x="1.5" y="1.5" width="19" height="12.5" rx="1.5" fill="rgba(84,190,255,.18)" stroke="#54beff" stroke-width="1.8" stroke-dasharray="3.6 2.6"/><path d="M16.5 7.5l10.5 4.4-4.6 1.3 2.8 3.8-1.8 1.3-2.8-3.8-2.9 3.6z" fill="#f3f0e7" stroke="#1b1c1f" stroke-width=".9" stroke-linejoin="round"/></svg><span>Select</span><small>&amp; move</small></button>
     <button class="mat" data-tool="split" aria-pressed="false" aria-label="Split joints" title="Split a joint (9)"><svg viewBox="0 0 30 16" aria-hidden="true"><path d="M13.6 1.5a6.5 6.5 0 0 0 0 13z" fill="#f7f3e8" stroke="#202226" stroke-width="1.4"/><path d="M16.4 1.5a6.5 6.5 0 0 1 0 13z" fill="#f7f3e8" stroke="#202226" stroke-width="1.4"/><path d="M1 8h9M20 8h9" stroke="#ffc52e" stroke-width="2.4" stroke-linecap="round"/></svg><span>Split</span><small>joints</small></button>
     <button class="mat" data-tool="erase" aria-pressed="false" title="Delete (X)"><svg viewBox="0 0 30 22" aria-hidden="true" style="height:18px"><path d="M4 15.5 13.5 6l9 9-5.5 5.5H9z" fill="#e5483b"/><path d="M4 15.5 13.5 6l9 9-5.5 5.5H9zM9 10.5l9 9M12 20.5h14" fill="none" stroke="#f3f0e7" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Delete</span><small>or right-click</small></button>
   </div>
@@ -826,7 +867,8 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border
 /* Bridge Builder levels. Coordinates in metres, y up. Anchors are the fixed red bolts.
    par is the challenge price for the third star. mats limits the materials a level allows.
    checkpoints are x positions where traffic stops while a phase of pistons works.
-   boat.start puts the ship somewhere else on the river; boat.auto false means it won't work your pistons. */
+   boat.start puts the ship somewhere else on the river; boat.auto false means it won't work your pistons.
+   world picks the scenery: Red Canyon (the default), Pine Valley or Snowy Peaks. */
 (function (root) {
   'use strict';
   var LEVELS = [
@@ -867,7 +909,7 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border
       budget: 5000, par: 4300, vehicles: ['car']
     },
     {
-      id: 'school', name: 'School Run',
+      id: 'school', name: 'School Run', world: 'pine',
       hint: 'A school bus is long and heavy. Lean on the rock in the middle, and use steel where the wood turns red.',
       left: { edge: -7, top: 0 }, right: { edge: 7, top: 0 }, water: -6,
       pillars: [{ x: 0, hw: 1, top: -3 }],
@@ -875,28 +917,28 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border
       budget: 7000, par: 6250, vehicles: ['car', 'bus']
     },
     {
-      id: 'jump', name: 'Jump!',
+      id: 'jump', name: 'Jump!', world: 'pine',
       hint: 'There’s no money for a whole bridge. The motorcycle is fast, so build a ramp and let it fly across.',
       left: { edge: -6, top: 1 }, right: { edge: 6, top: -1 }, water: -6,
       anchors: [[-6, 1], [6, -1], [-6, -1], [-6, -3], [6, -3]],
       budget: 2250, par: 1950, vehicles: ['moto']
     },
     {
-      id: 'draw', name: 'Drawbridge',
+      id: 'draw', name: 'Drawbridge', world: 'pine',
       hint: 'A tall ship is coming down the river. Hydraulic pistons push when it gets close and pull back once it has passed, so build halves that swing up out of its way.',
       left: { edge: -4, top: 0 }, right: { edge: 4, top: 0 }, water: -5,
       anchors: [[-4, 0], [4, 0], [-4, -2], [4, -2], [-4, -4], [4, -4]],
       budget: 5000, par: 4600, vehicles: ['car'], boat: { mast: 5.8 }
     },
     {
-      id: 'quarry', name: 'Rock Quarry',
+      id: 'quarry', name: 'Rock Quarry', world: 'pine',
       hint: 'Six tonnes of rock in one truck. Go deep, go steel, and use every anchor you have.',
       left: { edge: -5, top: 0 }, right: { edge: 5, top: 0 }, water: -6,
       anchors: [[-5, 0], [5, 0], [-5, -2], [5, -2], [-5, -4], [5, -4]],
       budget: 7500, par: 6550, vehicles: ['dump']
     },
     {
-      id: 'gap', name: 'The Big Gap',
+      id: 'gap', name: 'The Big Gap', world: 'pine',
       hint: 'Too far for wood alone. Hang the road from the tower tops with cables. Cables can pull but never push.',
       left: { edge: -11, top: 0 }, right: { edge: 11, top: 0 }, water: -7,
       towers: [{ x: -12, top: 6 }, { x: 12, top: 6 }],
@@ -904,7 +946,7 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border
       budget: 9500, par: 8150, vehicles: ['car']
     },
     {
-      id: 'convoy', name: 'Convoy',
+      id: 'convoy', name: 'Convoy', world: 'snow',
       hint: 'A car, a bus and a truck, one after another. Every bit of the bridge gets tested, so plan for the heaviest.',
       left: { edge: -9, top: 0 }, right: { edge: 9, top: 0 }, water: -7,
       pillars: [{ x: 0, hw: 1, top: -3 }],
@@ -913,7 +955,7 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border
       budget: 12000, par: 10800, vehicles: ['car', 'bus', 'truck']
     },
     {
-      id: 'rope', name: 'Rope Bridge',
+      id: 'rope', name: 'Rope Bridge', world: 'snow',
       hint: 'Rope is cheap and long, but it can only pull and it snaps under big loads. String a rope between the towers and hang the road from it, like a real suspension bridge.',
       left: { edge: -8, top: 0 }, right: { edge: 8, top: 0 }, water: -7,
       towers: [{ x: -9, top: 5 }, { x: 9, top: 5 }],
@@ -921,14 +963,14 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border
       budget: 3000, par: 2450, vehicles: ['moto', 'car'], mats: ['road', 'wood', 'rope']
     },
     {
-      id: 'twin', name: 'Twin Leaf',
+      id: 'twin', name: 'Twin Leaf', world: 'snow',
       hint: 'Two halves that meet in the middle. Pick the Split tool and tap the middle joint, so the halves can part for the ship and then meet again flush for the car.',
       left: { edge: -5, top: 0 }, right: { edge: 5, top: 0 }, water: -5,
       anchors: [[-5, 0], [5, 0], [-5, -2], [5, -2], [-5, -4], [5, -4]],
       budget: 4500, par: 3700, vehicles: ['car'], boat: { mast: 5.8 }
     },
     {
-      id: 'heavy', name: 'Heavy Load',
+      id: 'heavy', name: 'Heavy Load', world: 'snow',
       hint: 'The river is too shallow for a deep truss, so hang the road from the towers. Plain road crumples under a dump truck. Reinforced road costs more, but it holds twice as much.',
       left: { edge: -7, top: 0 }, right: { edge: 7, top: 0 }, water: -2,
       towers: [{ x: -8, top: 6 }, { x: 8, top: 6 }],
@@ -936,7 +978,7 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border
       budget: 8500, par: 7500, vehicles: ['truck', 'dump']
     },
     {
-      id: 'lower', name: 'Lower the Bridge',
+      id: 'lower', name: 'Lower the Bridge', world: 'snow',
       hint: 'A ship is moored right where the bridge goes, and it sails off when you press Test. Build the bridge raised so it misses the ship. The car stops at the checkpoint flag, and that is when phase 1 pistons work, so use them to lower the bridge. Try pull pistons from the cliff.',
       left: { edge: -4, top: 0 }, right: { edge: 4, top: 0 }, water: -5,
       anchors: [[-4, 0], [4, 0], [-4, -1.5], [4, -1.5], [-4, -3], [4, -3]],
@@ -982,6 +1024,50 @@ const NIGHT = {
   waterTop: '#1a546f', waterLow: '#051b28', waterLite: '#7cc0db',
   grid: 'rgba(205,218,255,0.5)', windows: '#2b3b57', cable: '#d3d8e0'
 };
+/* the other two worlds, by day and by night */
+const PINE = {
+  skyTop: '#3d8fd0', skyLow: '#c3e6ef', sun: '#fff6d2', glow: 'rgba(255,246,206,',
+  far: '#9dbcd0', mid: '#4c8a58', midLow: '#2c5d3c', cloud: 'rgba(255,255,255,0.92)',
+  rock: '#80786f', rockDark: '#5f5850', rockLite: '#aaa298', rockShade: '#443e38',
+  scrub: '#2f7d48', scrubDark: '#1b5731', dirt: '#4f7a2e',
+  waterTop: '#2a8f9a', waterLow: '#0d434d', waterLite: '#c9eef0',
+  grid: 'rgba(255,255,255,0.62)', windows: '#cfe9f7', cable: '#26292e',
+  pine: '#2a6a40', pineDark: '#184a2b', trunk: '#5a3b22'
+};
+const PINE_NIGHT = {
+  skyTop: '#06142a', skyLow: '#1d3b52', sun: '#f4f1e2', glow: 'rgba(190,210,255,',
+  far: '#2b3e55', mid: '#1f3a2c', midLow: '#11231a', cloud: 'rgba(160,175,215,0.2)',
+  rock: '#4d4842', rockDark: '#3a3631', rockLite: '#6b645c', rockShade: '#2a2622',
+  scrub: '#1d4a2c', scrubDark: '#12301c', dirt: '#2c4421',
+  waterTop: '#164e57', waterLow: '#04181c', waterLite: '#7cc4cb',
+  grid: 'rgba(205,218,255,0.5)', windows: '#2b3b57', cable: '#d3d8e0',
+  pine: '#173b28', pineDark: '#0d2619', trunk: '#3b2615'
+};
+const SNOW = {
+  skyTop: '#5f97c6', skyLow: '#e4eff6', sun: '#fffbea', glow: 'rgba(255,251,234,',
+  far: '#c3d3e2', mid: '#9cb2c6', midLow: '#6d859b', cloud: 'rgba(255,255,255,0.95)',
+  rock: '#7e8c9b', rockDark: '#5e6b79', rockLite: '#b2bfcc', rockShade: '#47525e',
+  scrub: '#2d5b48', scrubDark: '#1c3d30', dirt: '#eef4f8',
+  waterTop: '#4b9fbb', waterLow: '#15465c', waterLite: '#eafbff',
+  grid: 'rgba(30,60,92,0.42)', windows: '#cfe9f7', cable: '#26292e',
+  pine: '#2b5a47', pineDark: '#1b3d30', trunk: '#4e3a2a', snow: '#f5f9fc', snowShade: '#cddbe6', ice: 'rgba(240,250,255,0.85)'
+};
+const SNOW_NIGHT = {
+  skyTop: '#081429', skyLow: '#2f4766', sun: '#f4f1e2', glow: 'rgba(190,210,255,',
+  far: '#4b5d78', mid: '#3a4a60', midLow: '#253244', cloud: 'rgba(170,185,220,0.22)',
+  rock: '#4a5563', rockDark: '#38414d', rockLite: '#6d7987', rockShade: '#2a313a',
+  scrub: '#1d3d31', scrubDark: '#122a21', dirt: '#b9c8d8',
+  waterTop: '#1d5670', waterLow: '#061c28', waterLite: '#9fd6ea',
+  grid: 'rgba(205,218,255,0.5)', windows: '#2b3b57', cable: '#d3d8e0',
+  pine: '#1a3a2e', pineDark: '#10261d', trunk: '#33261b', snow: '#c9d6e6', snowShade: '#93a6bb', ice: 'rgba(200,220,240,0.7)'
+};
+const WORLDS = {
+  canyon: { name: 'Red Canyon', day: DAY, night: NIGHT },
+  pine: { name: 'Pine Valley', day: PINE, night: PINE_NIGHT },
+  snow: { name: 'Snowy Peaks', day: SNOW, night: SNOW_NIGHT }
+};
+const worldOf = L => L && WORLDS[L.world] ? L.world : 'canyon';
+const pal = () => { const w = WORLDS[worldOf(S.L)]; return S.night ? w.night : w.day; };
 const PAINT = '#ffc52e', RED = '#e5483b', GREEN = '#43d675';
 const STYLE = {
   road:   { fill: '#3b3e45', edge: '#17191c', lite: '#5d626b', w: 0.26 },
@@ -994,7 +1080,7 @@ const STYLE = {
   hydro:  { fill: '#c9452e', edge: '#4a1a10', lite: '#f19a86', w: 0.22, rod: '#dfe6ee' }
 };
 const MATS = ['road', 'rroad', 'wood', 'steel', 'rope', 'cable', 'spring', 'hydro'];
-const TOOLS = MATS.concat(['split', 'erase']);
+const TOOLS = MATS.concat(['split', 'erase', 'select']);
 const PHASE_COL = ['#d0452e', '#2f7fe0', '#a05ad8'];     // piston phases 1-3
 const TIPS = {
   rroad: 'Reinforced road: drivable like road, twice as strong, and pricier.',
@@ -1002,8 +1088,10 @@ const TIPS = {
   cable: 'Cable only pulls. It goes slack instead of pushing.',
   spring: 'Springs squash and stretch, then bounce back. Good for soaking up bumps.',
   hydro: 'Pistons push out when they work. Tap one to make it pull, or to put it in phase 2 or 3.',
-  split: 'Tap a joint to split it. The beams to its left and right come apart there. Tap again to join.'
+  split: 'Tap a joint to split it. The beams to its left and right come apart there. Tap again to join.',
+  select: 'Drag a box over part of your bridge to select it, then drag it to move it. Grab a single joint to move just that one.'
 };
+const SEL = '#54beff';
 const VEH_KEYS = ['car', 'truck', 'bus', 'moto', 'dump'];
 const DEPTH = 24;   // how far the camera sits from the bridge, for the ship's perspective (m)
 
@@ -1011,7 +1099,9 @@ const S = {
   li: 0, L: LEVELS[0], cid: null, design: { joints: [], beams: [] }, jm: new Map(), nid: 1,
   tool: 'road', mode: 'build', world: null, acc: 0,
   hist: [], fut: [], hover: null, drag: null, erasing: 0,
-  stress: false, slow: false, paused: false, sound: true, mirror: false,
+  stress: false, speed: 1, paused: false, sound: true, mirror: false,
+  rec: null, replay: null, lastRec: null, probe: null, gifJob: null,
+  sel: null, box: null, move: null, clip: null, float: null,
   save: { li: 0, cid: null, done: {}, stars: {}, designs: {}, custom: [], sound: true, mirror: false },
   parts: [], shake: 0, endAt: 0, shown: false, snap: null, pop: null, cpFlash: [],
   v: { s: 30, ox: 0, oy: 0, w: 1, h: 1, dpr: 1 }, base: null, scene: null, night: false,
@@ -1081,7 +1171,7 @@ function cleanDesign(d, L) {
 }
 
 /* ---------- levels you make ---------- */
-const newParams = () => ({ name: '', gap: 12, lh: 0, rh: 0, depth: 6, budget: null, veh: ['car'], ship: false, anchors: [], pillars: [], towers: [], cps: [], mats: null });
+const newParams = () => ({ name: '', gap: 12, lh: 0, rh: 0, depth: 6, budget: null, veh: ['car'], ship: false, anchors: [], pillars: [], towers: [], cps: [], mats: null, world: null });
 function cleanParams(p) {
   if (!p || typeof p !== 'object') return null;
   const num = (v, a, b, d) => { v = +v; return isFinite(v) ? clamp(v, a, b) : d; };
@@ -1101,7 +1191,8 @@ function cleanParams(p) {
     budget: p.budget == null || p.budget === '' ? null : Math.round(num(p.budget, 0, 1e6, 5000)),
     veh: veh.length ? veh : ['car'],
     ship: !!p.ship,
-    anchors: pts(p.anchors, 40), pillars: pts(p.pillars, 4), towers: pts(p.towers, 4), cps, mats
+    anchors: pts(p.anchors, 40), pillars: pts(p.pillars, 4), towers: pts(p.towers, 4), cps, mats,
+    world: p.world === 'pine' || p.world === 'snow' ? p.world : null
   };
 }
 function compileLevel(p, id) {
@@ -1127,6 +1218,7 @@ function compileLevel(p, id) {
   const cps = (p.cps || []).filter(x => x >= le - 6 && x <= re + 2.5);
   if (cps.length) L.checkpoints = cps;
   if (p.mats) L.mats = p.mats.slice();
+  if (p.world) L.world = p.world;
   return L;
 }
 const b64e = s => { let bin = ''; new TextEncoder().encode(s).forEach(b => { bin += String.fromCharCode(b); }); return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
@@ -1154,6 +1246,8 @@ function commit() {
   S.snap = null;
   writeSave();
   reindex();
+  selPrune();
+  refreshSelBar();
   refreshBudget();
   refreshButtons();
   if (S.pop) syncPop();
@@ -1348,6 +1442,240 @@ function toggleSplit(id) {
   sfx('place');
 }
 
+/* ---------- select: box part of the bridge to move, copy, flip or delete it ---------- */
+function selClear() { S.sel = null; S.box = null; S.move = null; S.float = null; refreshSelBar(); }
+function selPrune() {
+  if (!S.sel) return;
+  const J = new Set(S.design.joints.map(j => j.id)), B = new Set(S.design.beams.map(b => b.id));
+  for (const id of [...S.sel.j]) if (!J.has(id)) S.sel.j.delete(id);
+  for (const id of [...S.sel.b]) if (!B.has(id)) S.sel.b.delete(id);
+  if (!S.sel.j.size && !S.sel.b.size) S.sel = null;
+}
+function selectIn(x0, y0, x1, y1, add) {
+  const ax = Math.min(x0, x1) - 1e-6, bx = Math.max(x0, x1) + 1e-6, ay = Math.min(y0, y1) - 1e-6, by = Math.max(y0, y1) + 1e-6;
+  const inside = p => p.x >= ax && p.x <= bx && p.y >= ay && p.y <= by;
+  const j = new Set(add && S.sel ? S.sel.j : []), b = new Set(add && S.sel ? S.sel.b : []);
+  for (const q of S.design.joints) if (inside(q)) j.add(q.id);
+  for (const q of S.design.beams) if (inside(S.jm.get(q.a)) && inside(S.jm.get(q.b))) b.add(q.id);
+  S.sel = j.size || b.size ? { j, b } : null;
+  refreshSelBar();
+}
+function selectAll() {
+  if (S.mode !== 'build' || !S.design.beams.length) return;
+  setTool('select');
+  S.sel = { j: new Set(S.design.joints.map(j => j.id)), b: new Set(S.design.beams.map(b => b.id)) };
+  refreshSelBar();
+}
+/* one tap picks a single joint, or a beam along with its joints */
+function selectThing(jid, bid, add) {
+  const j = new Set(add && S.sel ? S.sel.j : []), b = new Set(add && S.sel ? S.sel.b : []);
+  if (jid) j.add(jid);
+  else { const q = beamById(bid); b.add(bid); for (const e of [q.a, q.b]) if (e[0] === 'J') j.add(e); }
+  S.sel = { j, b };
+  refreshSelBar();
+}
+function selBox() {
+  if (!S.sel) return null;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const add = p => { if (p) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); } };
+  for (const id of S.sel.j) add(S.jm.get(id));
+  for (const id of S.sel.b) { const q = beamById(id); if (q) { add(S.jm.get(q.a)); add(S.jm.get(q.b)); } }
+  return x0 <= x1 ? { x0, y0, x1, y1 } : null;
+}
+function onSelection(x, y) {
+  if (!S.sel || !S.sel.j.size) return false;
+  const j = pickJoint(x, y), b = pickBeam(x, y);
+  if (j) return S.sel.j.has(j);
+  if (b) return S.sel.b.has(b);
+  const bx = selBox(), m = Math.max(0.25, 10 / S.v.s);
+  return !!bx && x >= bx.x0 - m && x <= bx.x1 + m && y >= bx.y0 - m && y <= bx.y1 + m;
+}
+/* Checks where the selected joints would end up: not in rock or water, and no stretched beam longer than its material allows.
+   A joint dropped exactly on another one joins it. */
+function trySel(pos) {
+  const moved = new Set(pos.keys()), bnd = bounds(S.L), merge = new Map(), still = new Map();
+  for (const [id, j] of S.jm) if (!moved.has(id)) still.set(j.x.toFixed(3) + ',' + j.y.toFixed(3), id);
+  for (const [id, [x, y]] of pos) {
+    const hit = still.get(x.toFixed(3) + ',' + y.toFixed(3));
+    if (hit) { merge.set(id, hit); continue; }
+    if (blocked(x, y, bnd)) return { ok: false, why: 'Joints can’t go inside rock, water or off the map' };
+  }
+  const at = id => { const m = merge.get(id); if (m) return S.jm.get(m); const p = pos.get(id); return p ? { x: p[0], y: p[1] } : S.jm.get(id); };
+  const fin = id => merge.get(id) || id;
+  for (const b of S.design.beams) {
+    if (!moved.has(b.a) && !moved.has(b.b)) continue;
+    if (fin(b.a) === fin(b.b)) continue;
+    const A = at(b.a), B = at(b.b), len = Math.hypot(B.x - A.x, B.y - A.y), mx = M[b.mat].maxLen;
+    if (len > mx + 1e-6) return { ok: false, why: M[b.mat].name + ' only reaches ' + mx + ' m', bad: b.id };
+  }
+  return { ok: true, merge };
+}
+function applySel(pos, merge) {
+  change(() => {
+    for (const j of S.design.joints) if (pos.has(j.id) && !merge.has(j.id)) { const p = pos.get(j.id); j.x = p[0]; j.y = p[1]; }
+    if (!merge.size) return;
+    for (const b of S.design.beams) { if (merge.has(b.a)) b.a = merge.get(b.a); if (merge.has(b.b)) b.b = merge.get(b.b); }
+    const seen = new Set();
+    S.design.beams = S.design.beams.filter(b => {
+      if (b.a === b.b) return false;
+      const k = b.a < b.b ? b.a + ' ' + b.b : b.b + ' ' + b.a;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+    dropOrphans();
+    if (S.sel) for (const [from, to] of merge) { S.sel.j.delete(from); if (to[0] === 'J') S.sel.j.add(to); }
+  });
+  sfx('place');
+}
+function deleteSel() {
+  if (!S.sel || S.mode !== 'build') return;
+  const J = S.sel.j, B = S.sel.b;
+  change(() => { S.design.beams = S.design.beams.filter(b => !B.has(b.id) && !J.has(b.a) && !J.has(b.b)); dropOrphans(); });
+  selClear();
+  sfx('erase');
+}
+function flipSel() {
+  if (!S.sel || !S.sel.j.size || S.mode !== 'build') { toast('Select part of your bridge to flip it'); return; }
+  let x0 = Infinity, x1 = -Infinity;
+  for (const id of S.sel.j) { const j = S.jm.get(id); x0 = Math.min(x0, j.x); x1 = Math.max(x1, j.x); }
+  const c = Math.round((x0 + x1) / 2 / (GRID / 2)) * (GRID / 2), pos = new Map();
+  for (const id of S.sel.j) { const j = S.jm.get(id); pos.set(id, [2 * c - j.x, j.y]); }
+  const chk = trySel(pos);
+  if (!chk.ok) { toast('It won’t flip here. ' + chk.why + '.'); return; }
+  applySel(pos, chk.merge);
+}
+function copySel(cut) {
+  if (!S.sel || !S.sel.b.size) { toast('Select some beams first: drag a box over them'); return false; }
+  const ids = new Map(), J = [], B = [];
+  const jid = id => {
+    if (!ids.has(id)) { const p = S.jm.get(id); ids.set(id, J.length); J.push([p.x, p.y, p.split ? 1 : 0]); }
+    return ids.get(id);
+  };
+  for (const id of S.sel.b) { const b = beamById(id); if (b) B.push([jid(b.a), jid(b.b), b.mat, b.mode || null, b.grp || null]); }
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const [x, y] of J) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  S.clip = { j: J.map(([x, y, s]) => [x - x0, y - y0, s]), b: B, w: x1 - x0, h: y1 - y0, x0, y0 };
+  toast((cut ? 'Cut ' : 'Copied ') + B.length + (B.length === 1 ? ' beam' : ' beams') + '. Paste makes a copy you can put anywhere.');
+  refreshSelBar();
+  return true;
+}
+function pasteClip() {
+  if (S.mode !== 'build' || !S.clip) { if (!S.clip) toast('Copy part of your bridge first'); return; }
+  setTool('select');
+  S.sel = null; S.box = null; S.move = null;
+  const p = S.ptr && performance.now() - S.ptr.t < 4000 ? S.ptr : { x: wx(S.v.w / 2), y: wy(S.v.h / 2) };
+  S.float = { ox: 0, oy: 0, drag: false, chk: null };
+  floatTo(p.x, p.y);
+  refreshSelBar();
+  toast('Move the copy where you want it, then click or tap to put it down. Esc cancels.');
+}
+function floatTo(x, y) {
+  const f = S.float, c = S.clip, ox = snap(x - c.w / 2), oy = snap(y - c.h / 2);
+  if (ox !== f.ox || oy !== f.oy) { f.ox = ox; f.oy = oy; f.chk = null; }
+}
+function floatCheck(f) {
+  const bnd = bounds(S.L), at = new Map(), map = [];
+  for (const [id, j] of S.jm) at.set(j.x.toFixed(3) + ',' + j.y.toFixed(3), id);
+  for (const [x, y] of S.clip.j) {
+    const X = f.ox + x, Y = f.oy + y, hit = at.get(X.toFixed(3) + ',' + Y.toFixed(3));
+    if (!hit && blocked(X, Y, bnd)) return { ok: false, why: 'Joints can’t go inside rock, water or off the map' };
+    map.push(hit || null);
+  }
+  return { ok: true, map };
+}
+function placeFloat() {
+  const f = S.float, c = f && (f.chk || floatCheck(f));
+  if (!c) return;
+  if (!c.ok) { toast(c.why); return; }
+  const fresh = new Set(), beams = new Set();
+  let skipped = 0;
+  change(() => {
+    const ids = c.map.map((hit, i) => {
+      if (hit) return hit;
+      const [x, y, s] = S.clip.j[i], id = 'J' + S.nid++, j = { id, x: f.ox + x, y: f.oy + y };
+      if (s) j.split = true;
+      S.design.joints.push(j); fresh.add(id);
+      return id;
+    });
+    for (const [a, b, mat, mode, grp] of S.clip.b) {
+      const A = ids[a], B = ids[b];
+      if (A === B || hasBeam(A, B)) continue;
+      if (!allowed(S.L, mat)) { skipped++; continue; }
+      const q = { id: 'B' + S.nid++, a: A, b: B, mat };
+      if (mat === 'hydro') { if (mode) q.mode = mode; if (grp) q.grp = grp; }
+      S.design.beams.push(q); beams.add(q.id);
+    }
+    dropOrphans();
+  });
+  S.float = null;
+  S.sel = beams.size ? { j: new Set([...fresh].filter(id => S.jm.has(id))), b: beams } : null;
+  refreshSelBar();
+  if (skipped) toast(skipped + (skipped === 1 ? ' beam is' : ' beams are') + ' made of something this level doesn’t allow, so they stayed behind');
+  sfx('place');
+}
+function selDown(x, y, add) {
+  closePop(); hide('card');
+  if (S.float) { S.float.drag = true; floatTo(x, y); return; }
+  if (!add && onSelection(x, y)) { S.move = { x, y, dx: 0, dy: 0, pos: null, chk: null }; return; }
+  const jid = pickJoint(x, y), bid = jid ? null : pickBeam(x, y);
+  if ((jid && jid[0] === 'J') || bid) {          // grab one joint or one beam and drag it straight away
+    selectThing(jid && jid[0] === 'J' ? jid : null, bid, add);
+    if (!add) S.move = { x, y, dx: 0, dy: 0, pos: null, chk: null };
+    return;
+  }
+  S.box = { x0: x, y0: y, x1: x, y1: y, add };
+}
+function selMove(x, y) {
+  if (S.float) floatTo(x, y);
+  else if (S.box) { S.box.x1 = x; S.box.y1 = y; }
+  else if (S.move && S.sel) {
+    const m = S.move, dx = snap(x - m.x), dy = snap(y - m.y);
+    if (dx !== m.dx || dy !== m.dy) {
+      m.dx = dx; m.dy = dy;
+      if (dx || dy) {
+        const pos = new Map();
+        for (const id of S.sel.j) { const j = S.jm.get(id); pos.set(id, [j.x + dx, j.y + dy]); }
+        m.pos = pos; m.chk = trySel(pos);
+      } else { m.pos = null; m.chk = null; }
+    }
+  }
+  cv.style.cursor = S.move ? 'grabbing' : S.float ? 'copy' : onSelection(x, y) ? 'grab' : 'crosshair';
+}
+function selUp(x, y, up) {
+  if (S.float) {
+    if (up && S.float.drag) { floatTo(x, y); placeFloat(); }
+    else if (S.float) S.float.drag = false;
+    return;
+  }
+  if (S.box) {
+    const b = S.box;
+    S.box = null;
+    if (!up) return;
+    if (Math.hypot(sx(b.x1) - sx(b.x0), sy(b.y1) - sy(b.y0)) < 6) { if (!b.add) selClear(); return; }      // a tap on empty space
+    selectIn(b.x0, b.y0, b.x1, b.y1, b.add);
+    if (!S.sel) toast('Nothing in there. Drag the box over some beams.');
+    return;
+  }
+  if (S.move) {
+    const m = S.move;
+    S.move = null;
+    if (!up || !m.pos) return;
+    if (m.chk && m.chk.ok) applySel(m.pos, m.chk.merge); else if (m.chk) toast(m.chk.why);
+  }
+}
+function refreshSelBar() {
+  const el = $('selbar');
+  if (!el) return;
+  el.hidden = S.mode !== 'build' || S.tool !== 'select';
+  const sel = S.sel, nb = sel ? sel.b.size : 0, nj = sel ? sel.j.size : 0;
+  $('selInfo').textContent = S.float ? 'Put the copy down' : sel ? (nb ? nb + (nb === 1 ? ' beam' : ' beams') : nj + (nj === 1 ? ' joint' : ' joints')) + ' selected' : 'Drag a box over beams';
+  $('selCopy').disabled = !nb;
+  $('selPaste').disabled = !S.clip;
+  $('selFlip').disabled = !nj;
+  $('selDel').disabled = !sel;
+}
+
 /* ---------- piston settings: push or pull, and which phase ---------- */
 function openPop(id) {
   if (!beamById(id)) return;
@@ -1406,6 +1734,7 @@ const tipped = new Set();
 function setTool(t) {
   if (!TOOLS.includes(t) || S.mode !== 'build') return;
   if (MATS.includes(t) && !allowed(S.L, t)) { toast(M[t].name + ' isn’t allowed on this level'); return; }
+  if (t !== 'select') selClear();
   S.tool = t;
   S.drag = null;
   closePop();
@@ -1426,6 +1755,7 @@ function loadLevel(L, card = true) {
   S.L = L;
   S.design = cleanDesign(S.save.designs[L.id], L) || { joints: [], beams: [] };
   S.hist = []; S.fut = []; S.drag = null; S.hover = null; S.tool = 'road'; S.snap = null;
+  S.sel = null; S.box = null; S.move = null; S.float = null;
   closePop();
   reindex();
   fit();
@@ -1463,7 +1793,7 @@ function starText(L, have) {
 }
 function showHint() {
   const L = S.L, best = S.save.done[L.id];
-  $('cardNo').textContent = L.custom ? 'A level you made' : 'Level ' + (S.li + 1) + ' of ' + LEVELS.length;
+  $('cardNo').textContent = L.custom ? 'A level you made' : (L.budget === Infinity ? 'Free build' : WORLDS[worldOf(L)].name) + ' · Level ' + (S.li + 1) + ' of ' + LEVELS.length;
   $('cardTitle').textContent = L.name;
   $('cardHint').textContent = L.hint;
   $('cardBudget').textContent = L.budget === Infinity ? 'No limit' : money(L.budget);
@@ -1506,7 +1836,15 @@ function openPicker() {
   closePop();
   const list = $('levels'), mine = $('mine');
   list.textContent = ''; mine.textContent = '';
+  let lastW = null;
   LEVELS.forEach((L, i) => {
+    const w = L.budget === Infinity ? 'sandbox' : worldOf(L);
+    if (w !== lastW) {
+      lastW = w;
+      const h = document.createElement('h3');
+      h.className = 'world w-' + w; h.textContent = w === 'sandbox' ? 'Free build' : WORLDS[w].name;
+      list.append(h);
+    }
     const best = S.save.done[L.id];
     const sub = best != null ? 'Cleared for ' + money(best) : L.budget === Infinity ? 'Free build' : 'Budget ' + money(L.budget);
     list.append(levelButton(L.name, sub, String(i + 1), (i === S.li && !S.cid ? 'cur' : '') + (best != null ? ' done' : ''), { i }, starText(L, starsOf(L.id))));
@@ -1569,6 +1907,7 @@ function syncEditor() {
   });
   document.querySelectorAll('#edTools button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.et === S.edit.tool)));
   document.querySelectorAll('#edMats button').forEach(b => b.setAttribute('aria-pressed', String(!p.mats || p.mats.includes(b.dataset.m))));
+  document.querySelectorAll('#edWorld button').forEach(b => b.setAttribute('aria-pressed', String((p.world || 'canyon') === b.dataset.w)));
 }
 function closeEditor() {
   const back = S.edit ? S.edit.back : { li: S.li, cid: null };
@@ -1602,14 +1941,21 @@ function editorShare() {
   } catch (err) { toast('Copy the code under the buttons and send it to a friend.'); }
 }
 function loadCode() {
-  const p = readCode($('codeIn').value);
-  if (!p) { toast('That code didn’t work. Check it was copied whole.'); return; }
+  if (!loadAnyCode($('codeIn').value)) { toast('That code didn’t work. Check it was copied whole.'); return; }
+  $('codeIn').value = '';
+}
+/* level codes start BB1, bridge codes start BB2 */
+function loadAnyCode(code) {
+  const b = readBridge(code);
+  if (b) { loadBridge(b); return true; }
+  const p = readCode(code);
+  if (!p) return false;
   const id = 'c' + Date.now().toString(36);
   S.save.custom.push({ id, p });
   writeSave();
-  $('codeIn').value = '';
   setCustom(id);
   toast('Loaded ' + (p.name || 'a new level'));
+  return true;
 }
 function deleteCustom(id, btn) {
   if (btn.dataset.sure !== '1') { btn.dataset.sure = '1'; btn.textContent = 'Sure?'; setTimeout(() => { btn.dataset.sure = ''; btn.textContent = 'Delete'; }, 2500); return; }
@@ -1659,9 +2005,13 @@ function editClick(x, y) {
 /* ---------- test mode ---------- */
 function startTest() {
   if (S.mode !== 'build') return;
-  S.drag = null; S.hover = null; S.snap = null; S.paused = false;
+  S.drag = null; S.hover = null; S.snap = null; S.paused = false; S.probe = null;
+  selClear();
   closePop();
   S.world = new P.World(S.L, S.design);
+  /* every step of the test and every lift press is written down, so the run can be played back exactly */
+  S.rec = { L: S.L, design: JSON.parse(JSON.stringify(S.design)), steps: [], inputs: [], n: 0, t: 0, full: false };
+  S.replay = null; S.lastRec = null;
   S.mode = 'sim'; S.acc = 0; S.parts = []; S.rings = []; S.cpFlash = []; S.endAt = 0; S.shown = false;
   hide('card'); hide('result');
   refreshButtons();
@@ -1672,26 +2022,64 @@ function stopTest() {
   const fb = S.world && S.world.firstBreak;
   S.snap = fb && fb.ref ? { id: fb.ref, key: fb.key } : null;      // show which beam gave way first
   S.mode = 'build'; S.world = null; S.parts = []; S.rings = []; S.paused = false;
-  hide('result');
+  if (S.replay && S.replay.gif && !S.replay.gif.done) S.speed = S.speed0 || 1;
+  S.rec = null; S.replay = null; S.probe = null;
+  hide('result'); $('resCode').hidden = true;
   refreshButtons();
 }
 function toggleLift(g) {
-  if (S.mode !== 'sim' || !S.world || !S.world.pistons.length) return;
+  if (S.mode !== 'sim' || !S.world || !S.world.pistons.length || S.replay) return;
   S.world.toggleHydraulics(g);
+  if (S.rec) S.rec.inputs.push([S.rec.n, g == null ? -1 : g]);
 }
 function togglePause() {
   if (S.mode !== 'sim') return;
   S.paused = !S.paused;
   refreshButtons();
 }
+const SPEEDS = [0.25, 0.5, 1, 2, 4];
+function setSpeed(k) {
+  if (!SPEEDS.includes(k) || (S.replay && S.replay.gif && !S.replay.gif.done)) return;
+  S.speed = k;
+  refreshButtons();
+}
+/* the size of the next recorded step of a replay, or 0 when the recording runs out */
+function replayDt(r) {
+  const st = r.rec.steps;
+  while (r.si < st.length && r.sk >= st[r.si][1]) { r.si++; r.sk = 0; }
+  return r.si < st.length ? st[r.si][0] : 0;
+}
+function record(w, d) {
+  const R = S.rec;
+  if (!R || R.full) return;
+  if (w.status !== 'running' && w.time > w.endTime + 2.5) { R.full = true; return; }     // that's enough of the aftermath
+  const st = R.steps, last = st[st.length - 1];
+  if (last && last[0] === d) last[1]++; else st.push([d, 1]);
+  R.n++; R.t += d;
+}
 function simulate(dt) {
-  const w = S.world;
+  const w = S.world, r = S.replay;
   if (!S.paused) {
-    const step = w.dt * (S.slow ? 0.25 : 1);
-    S.acc += dt;
-    let n = 0;
-    while (S.acc >= w.dt && n < 8) { w.step(step); S.acc -= w.dt; n++; }
-    if (n === 8) S.acc = 0;
+    const k = S.speed;
+    if (r) {          // a replay takes exactly the recorded steps, so everything happens just the same way again
+      S.acc += dt * k;
+      let n = 0;
+      for (;;) {
+        const d = replayDt(r);
+        if (!d) { r.done = true; S.acc = 0; break; }
+        if (S.acc < d) break;
+        if (++n > 64 * Math.max(1, k)) { S.acc = 0; break; }
+        const ins = r.rec.inputs;
+        while (r.ii < ins.length && ins[r.ii][0] <= r.n) { const g = ins[r.ii++][1]; w.toggleHydraulics(g < 0 ? undefined : g); }
+        w.step(d); r.sk++; r.n++; S.acc -= d;
+      }
+    } else {        // slower than normal takes smaller steps, so slow motion stays smooth; faster takes more of them
+      const step = w.dt * Math.min(1, k), per = Math.max(1, k), cap = 8 * per;
+      S.acc += dt * per;
+      let n = 0;
+      while (S.acc >= w.dt && n < cap) { w.step(step); record(w, step); S.acc -= w.dt; n++; }
+      if (n >= cap) S.acc = 0;
+    }
   }
   let lift = false;
   for (const e of w.events) {
@@ -1712,7 +2100,8 @@ function simulate(dt) {
   }
   if (lift) { sfx('lift'); refreshButtons(); }
   w.events.length = 0;
-  if (w.status !== 'running' && !S.paused) {
+  if (r && r.done && r.gif && !r.gif.done) gifFinish();
+  if ((w.status !== 'running' || (r && r.done)) && !S.paused) {
     const now = performance.now();
     if (!S.endAt) S.endAt = now;
     else if (!S.shown && now - S.endAt > (w.status === 'success' ? 1200 : 1700)) showResult();
@@ -1720,6 +2109,8 @@ function simulate(dt) {
 }
 function showResult() {
   S.shown = true;
+  if (S.replay) { if (!S.replay.gif) showAgain(); return; }
+  S.lastRec = S.rec;
   const w = S.world, L = S.L, cost = P.designCost(L, S.design);
   const list = L.vehicles || ['car'], who = whoText(list), one = list.length > 1 ? 'A vehicle' : who;
   let title, text, acts;
@@ -1755,7 +2146,7 @@ function showResult() {
   } else if (w.status === 'success') {
     title = 'Made it, but over budget';
     text = 'It works, but it cost ' + money(cost) + '. Trim ' + money(cost - L.budget) + ' to clear the level.';
-    acts = [['build', 'Back to building', 1], ['again', 'Watch again']];
+    acts = [['build', 'Back to building', 1], ['again', 'Try again']];
     sfx('meh');
   } else {
     if (w.reason === 'ship' && L.boat && L.boat.auto === false) {
@@ -1774,7 +2165,7 @@ function showResult() {
       title = 'Stuck';
       text = one + ' couldn’t get across. Look for steep, broken or bumpy spots in the road.';
     }
-    acts = [['build', 'Back to building', 1], ['again', 'Watch again']];
+    acts = [['build', 'Back to building', 1], ['again', 'Try again']];
     sfx('fail');
   }
   stars.hidden = !stars.childElementCount;
@@ -1787,8 +2178,17 @@ function showResult() {
     b.dataset.act = k; b.className = primary ? 'go' : 'ghost'; b.textContent = label;
     row.append(b);
   }
+  $('resMore').hidden = !S.lastRec || !S.lastRec.n;
+  $('resCode').hidden = true;
   show('result');
   row.firstChild.focus({ preventScroll: true });
+}
+function showAgain() {          // after a replay or a GIF the result card comes back just as it was
+  S.shown = true;
+  $('resCode').hidden = true;
+  show('result');
+  const b = $('resActs').firstChild;
+  if (b) b.focus({ preventScroll: true });
 }
 function act(k) {
   if (k === 'next') setLevel(S.li + 1);
@@ -1796,6 +2196,288 @@ function act(k) {
   else if (k === 'again') { stopTest(); startTest(); }
   else if (k === 'levels') openPicker();
   else if (k === 'edit') { stopTest(); openEditor(S.cid); }
+  else if (k === 'replay') startReplay(false);
+  else if (k === 'gif') startReplay(true);
+  else if (k === 'share') shareBridge();
+}
+
+/* ---------- replays ---------- */
+function startReplay(gif) {
+  const R = S.lastRec;
+  if (S.mode !== 'sim' || !R || !R.n || S.gifJob) return;
+  hide('result'); $('resCode').hidden = true;
+  S.world = new P.World(R.L, R.design);
+  S.replay = { rec: R, si: 0, sk: 0, n: 0, ii: 0, done: false, gif: gif ? gifBegin(R) : null };
+  if (gif) { S.speed0 = S.speed; S.speed = 2; }      // the GIF is filmed at double speed so it doesn't keep you waiting
+  S.rec = null; S.acc = 0; S.parts = []; S.rings = []; S.cpFlash = []; S.endAt = 0; S.shown = false; S.paused = false; S.probe = null;
+  refreshButtons();
+  sfx('go');
+}
+
+/* ---------- bridge codes: send a friend your actual bridge, not just the level ---------- */
+function bridgeCode() {
+  const L = S.L, d = S.mode === 'sim' && S.lastRec ? S.lastRec.design : S.design;
+  const idx = new Map(d.joints.map((j, i) => [j.id, i]));
+  const ref = id => id[0] === 'A' ? -1 - +id.slice(1) : idx.get(id);
+  const c = L.custom ? S.save.custom.find(q => q.id === L.id) : null;
+  const o = {
+    l: c ? { p: c.p } : L.id,
+    j: d.joints.map(j => j.split ? [j.x, j.y, 1] : [j.x, j.y]),
+    b: d.beams.map(b => {
+      const q = [ref(b.a), ref(b.b), MATS.indexOf(b.mat)], f = (b.mode === 'pull' ? 1 : 0) | ((b.grp || 1) - 1) << 1;
+      if (f) q.push(f);
+      return q;
+    })
+  };
+  return 'BB2-' + b64e(JSON.stringify(o));
+}
+function readBridge(code) {
+  try {
+    const m = String(code).trim().match(/^BB2-([A-Za-z0-9_-]+)$/);
+    if (!m) return null;
+    const o = JSON.parse(b64d(m[1]));
+    let li = -1, p = null;
+    if (typeof o.l === 'string') { li = LEVELS.findIndex(L => L.id === o.l); if (li < 0) return null; }
+    else { p = cleanParams(o.l && o.l.p); if (!p) return null; }
+    const J = Array.isArray(o.j) ? o.j.slice(0, 3000) : [], B = Array.isArray(o.b) ? o.b.slice(0, 6000) : [];
+    const ref = r => r < 0 ? 'A' + (-1 - r) : 'J' + (r + 1);
+    const joints = J.filter(q => Array.isArray(q) && isFinite(q[0]) && isFinite(q[1]))
+      .map((q, i) => { const j = { id: 'J' + (i + 1), x: snap(+q[0]), y: snap(+q[1]) }; if (q[2]) j.split = true; return j; });
+    const beams = B.filter(q => Array.isArray(q) && Number.isInteger(q[0]) && Number.isInteger(q[1]) && MATS[q[2]]).map((q, i) => {
+      const b = { id: 'B' + (i + 1), a: ref(q[0]), b: ref(q[1]), mat: MATS[q[2]] }, f = q[3] | 0;
+      if (b.mat === 'hydro') { if (f & 1) b.mode = 'pull'; const g = (f >> 1 & 3) + 1; if (g === 2 || g === 3) b.grp = g; }
+      return b;
+    });
+    return { li, p, design: { joints, beams } };
+  } catch (e) { return null; }
+}
+function loadBridge(info) {
+  if (info.li >= 0) setLevel(info.li, false);
+  else {          // a friend's own level comes along with their bridge; reuse it if we have it already
+    const key = JSON.stringify(info.p);
+    let c = S.save.custom.find(q => JSON.stringify(q.p) === key);
+    if (!c) { c = { id: 'c' + Date.now().toString(36), p: info.p }; S.save.custom.push(c); writeSave(); }
+    setCustom(c.id, false);
+  }
+  const L = S.L, d = cleanDesign(info.design, L), bnd = bounds(L);
+  if (!d) { toast('That bridge code didn’t work'); return; }
+  d.joints = d.joints.filter(j => !blocked(j.x, j.y, bnd));
+  const at = new Map(d.joints.map(j => [j.id, j]));
+  L.anchors.forEach((a, i) => at.set('A' + i, { x: a[0], y: a[1] }));
+  d.beams = d.beams.filter(b => {
+    const A = at.get(b.a), B = at.get(b.b);
+    return A && B && Math.hypot(B.x - A.x, B.y - A.y) <= M[b.mat].maxLen + 1e-6;
+  });
+  const used = new Set();
+  d.beams.forEach(b => { used.add(b.a); used.add(b.b); });
+  d.joints = d.joints.filter(j => used.has(j.id));
+  if (!d.beams.length && info.design.beams.length) { toast('That bridge doesn’t fit this level'); return; }
+  change(() => { S.design = d; });
+  selClear();
+  toast('Here’s the bridge from that code. Press Test to watch it, or Undo to get yours back.');
+  sfx('place');
+}
+function shareBridge() {
+  const code = bridgeCode(), el = $('resCode');
+  const link = /^https?:$/.test(location.protocol) && !/claude/i.test(location.hostname) ? location.origin + location.pathname + '#' + code : null;
+  const text = link || code;
+  el.textContent = text; el.hidden = false;
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
+  const msg = link ? 'Link copied. Send it to a friend to show them your bridge.' : 'Code copied. A friend can paste it into Levels, then Load, to see your bridge.';
+  try { navigator.clipboard.writeText(text).then(() => toast(msg), () => toast('Copy the code on the card and send it to a friend.')); }
+  catch (err) { toast('Copy the code on the card and send it to a friend.'); }
+}
+
+/* ---------- GIFs: film a replay and save it as an animated picture ---------- */
+const GIF_MAX = 300;
+let lzwTab = null, lzwStamp = null, lzwGen = 0, gifUrl = null, gifFile = null;
+class Bytes {
+  constructor() { this.b = new Uint8Array(1 << 20); this.n = 0; }
+  byte(v) { if (this.n === this.b.length) { const nb = new Uint8Array(this.b.length * 2); nb.set(this.b); this.b = nb; } this.b[this.n++] = v; }
+  word(v) { this.byte(v & 255); this.byte(v >> 8 & 255); }
+  bytes(a) { for (let i = 0; i < a.length; i++) this.byte(a[i]); }
+  str(s) { for (let i = 0; i < s.length; i++) this.byte(s.charCodeAt(i)); }
+}
+function gifBegin(R) {
+  const w = Math.max(2, Math.min(480, Math.round(S.v.w))), h = Math.max(2, Math.round(w * S.v.h / S.v.w));
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  return { w, h, c, x: c.getContext('2d', { willReadFrequently: true }), frames: [], times: [], next: 0, step: Math.max(1 / 15, R.t / GIF_MAX), pal: null, lut: null, done: false };
+}
+function gifGrab() {
+  const g = S.replay.gif, t = S.world.time;
+  if (t + 1e-6 < g.next || g.frames.length >= GIF_MAX) return;
+  g.next = t + g.step;
+  g.x.drawImage(cv, 0, 0, g.w, g.h);
+  const d = g.x.getImageData(0, 0, g.w, g.h).data;
+  if (!g.pal) gifPalette(g, d);
+  g.frames.push(gifIndex(g, d)); g.times.push(t);
+}
+const rgbOf = c => c[0] === '#' ? hex(c) : c.match(/\d+/g).slice(0, 3).map(Number);
+/* 255 colours at most: the bridge's own colours exactly, and the rest shared out over the first frame's colours */
+function gifPalette(g, d) {
+  const keys = new Map(), add = c => { const q = rgbOf(c); keys.set(q.join(), q); };
+  for (const s of Object.values(STYLE)) for (const k of ['fill', 'edge', 'lite', 'under', 'rod']) if (s[k]) add(s[k]);
+  for (let i = 0; i <= 10; i++) add(stressCol(i / 10));
+  [PAINT, RED, GREEN, '#ffffff', '#000000', '#1d1f23', '#f7f3e8', '#202226', '#e2483d', '#7a1c14', '#ffd5cb', ...PHASE_COL].forEach(add);
+  const key = [...keys.values()].slice(0, 72), hist = new Uint32Array(32768);
+  for (let i = 0; i < d.length; i += 4) hist[(d[i] >> 3) << 10 | (d[i + 1] >> 3) << 5 | d[i + 2] >> 3]++;
+  g.pal = key.concat(medianCut(hist, 255 - key.length));
+  g.lut = new Uint8Array(32768).fill(255);
+}
+function medianCut(hist, max) {
+  const cols = [];
+  for (let i = 0; i < 32768; i++) if (hist[i]) cols.push(i);
+  if (!cols.length) return [];
+  const ch = (c, k) => k === 0 ? c >> 10 : k === 1 ? c >> 5 & 31 : c & 31;
+  const measure = bx => {
+    const lo = [31, 31, 31], hi = [0, 0, 0];
+    let n = 0;
+    for (let i = bx.a; i < bx.b; i++) {
+      const c = cols[i]; n += hist[c];
+      for (let k = 0; k < 3; k++) { const v = ch(c, k); if (v < lo[k]) lo[k] = v; if (v > hi[k]) hi[k] = v; }
+    }
+    const r = [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]], m = Math.max(...r);
+    bx.k = r.indexOf(m); bx.n = n; bx.score = m * Math.sqrt(n);
+  };
+  const boxes = [{ a: 0, b: cols.length }];
+  measure(boxes[0]);
+  while (boxes.length < max) {
+    let bi = -1, bs = 0;
+    boxes.forEach((bx, i) => { if (bx.b - bx.a > 1 && bx.score > bs) { bs = bx.score; bi = i; } });
+    if (bi < 0) break;
+    const bx = boxes[bi], k = bx.k, part = cols.slice(bx.a, bx.b).sort((p, q) => ch(p, k) - ch(q, k));
+    for (let i = 0; i < part.length; i++) cols[bx.a + i] = part[i];
+    let acc = 0, m = bx.a + 1;
+    for (let i = bx.a; i < bx.b - 1; i++) { acc += hist[cols[i]]; if (acc * 2 >= bx.n) { m = i + 1; break; } }
+    const nb = { a: m, b: bx.b };
+    bx.b = m;
+    measure(bx); measure(nb); boxes.push(nb);
+  }
+  return boxes.map(bx => {
+    let n = 0, r = 0, gg = 0, b = 0;
+    for (let i = bx.a; i < bx.b; i++) { const c = cols[i], w = hist[c]; n += w; r += ch(c, 0) * w; gg += ch(c, 1) * w; b += ch(c, 2) * w; }
+    return [Math.round(r / n * 255 / 31), Math.round(gg / n * 255 / 31), Math.round(b / n * 255 / 31)];
+  });
+}
+function gifIndex(g, d) {
+  const n = g.w * g.h, out = new Uint8Array(n), lut = g.lut, pal = g.pal;
+  for (let i = 0, p = 0; i < n; i++, p += 4) {
+    const bin = (d[p] >> 3) << 10 | (d[p + 1] >> 3) << 5 | d[p + 2] >> 3;
+    let v = lut[bin];
+    if (v === 255) {
+      const r = (bin >> 10) * 8 + 4, gg = (bin >> 5 & 31) * 8 + 4, b = (bin & 31) * 8 + 4;
+      let bd = Infinity;
+      for (let k = 0; k < pal.length; k++) {
+        const q = pal[k], dr = q[0] - r, dg = q[1] - gg, db = q[2] - b, dd = 2 * dr * dr + 4 * dg * dg + 3 * db * db;
+        if (dd < bd) { bd = dd; v = k; }
+      }
+      lut[bin] = v;
+    }
+    out[i] = v;
+  }
+  return out;
+}
+/* GIF's LZW compression: codes start 9 bits wide and grow to 12, with a clear code when the table fills up */
+function lzw(bw, px) {
+  if (!lzwTab) { lzwTab = new Uint16Array(1 << 20); lzwStamp = new Uint32Array(1 << 20); }
+  const tab = lzwTab, stamp = lzwStamp, blk = new Uint8Array(255);
+  let gen = ++lzwGen, size = 9, next = 258, acc = 0, nb = 0, bl = 0;
+  const out = v => { blk[bl++] = v; if (bl === 255) { bw.byte(255); bw.bytes(blk); bl = 0; } };
+  const put = c => { acc |= c << nb; nb += size; while (nb >= 8) { out(acc & 255); acc >>>= 8; nb -= 8; } };
+  bw.byte(8);
+  put(256);
+  let w = px[0];
+  for (let i = 1; i < px.length; i++) {
+    const k = px[i], key = w << 8 | k;
+    if (stamp[key] === gen) { w = tab[key]; continue; }
+    put(w);
+    if (next === 4096) { put(256); next = 258; size = 9; gen = ++lzwGen; }
+    else { if (next >= 1 << size) size++; stamp[key] = gen; tab[key] = next++; }
+    w = k;
+  }
+  put(w); put(257);
+  if (nb > 0) out(acc & 255);
+  if (bl) { bw.byte(bl); bw.bytes(blk.subarray(0, bl)); }
+  bw.byte(0);
+}
+function gifFinish() {
+  const g = S.replay.gif;
+  g.done = true;
+  S.speed = S.speed0 || 1;
+  refreshButtons();
+  if (g.frames.length < 2) { toast('That replay was too short for a GIF'); return; }
+  const job = S.gifJob = { g, i: 0, bw: new Bytes(), prev: null, at: 0, name: S.L.name };
+  const bw = job.bw;
+  bw.str('GIF89a'); bw.word(g.w); bw.word(g.h); bw.byte(0xf7); bw.byte(0); bw.byte(0);
+  for (let i = 0; i < 256; i++) { const q = g.pal[i] || [0, 0, 0]; bw.byte(q[0]); bw.byte(q[1]); bw.byte(q[2]); }
+  bw.bytes([0x21, 0xff, 0x0b]); bw.str('NETSCAPE2.0'); bw.bytes([3, 1, 0, 0, 0]);       // play it on a loop
+  openGifCard(true);
+  setTimeout(() => gifWork(job), 0);
+}
+function gifFrame(job, i) {
+  const g = job.g, bw = job.bw, cur = g.frames[i], W = g.w, H = g.h;
+  const t1 = i + 1 < g.times.length ? g.times[i + 1] : g.times[i] + g.step;
+  const delay = Math.max(2, Math.round((t1 - g.times[i]) * 100));
+  let x0 = 0, y0 = 0, x1 = W - 1, y1 = H - 1, px = cur;
+  if (job.prev) {        // only the part that changed goes in, and anything that stayed the same inside it is see-through
+    const prev = job.prev;
+    x0 = W; y0 = H; x1 = -1; y1 = -1;
+    for (let y = 0, p = 0; y < H; y++) for (let x = 0; x < W; x++, p++) if (cur[p] !== prev[p]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 < 0) {       // nothing moved: the last frame just stays up longer
+      const d0 = bw.b[job.at] | bw.b[job.at + 1] << 8, nd = Math.min(65535, d0 + delay);
+      bw.b[job.at] = nd & 255; bw.b[job.at + 1] = nd >> 8;
+      return;
+    }
+    const w = x1 - x0 + 1, h = y1 - y0 + 1;
+    px = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const p = (y0 + y) * W + x0 + x, v = cur[p];
+      if (v === prev[p]) px[y * w + x] = 255; else { px[y * w + x] = v; prev[p] = v; }
+    }
+  } else job.prev = cur.slice();
+  bw.bytes([0x21, 0xf9, 4, 0x05]); job.at = bw.n; bw.word(delay); bw.byte(255); bw.byte(0);
+  bw.byte(0x2c); bw.word(x0); bw.word(y0); bw.word(x1 - x0 + 1); bw.word(y1 - y0 + 1); bw.byte(0);
+  lzw(bw, px);
+}
+function gifWork(job) {
+  if (S.gifJob !== job) return;           // the card was closed
+  const g = job.g, t0 = performance.now();
+  while (job.i < g.frames.length && performance.now() - t0 < 30) gifFrame(job, job.i++);
+  $('gifBar').style.width = Math.round(job.i / g.frames.length * 100) + '%';
+  if (job.i < g.frames.length) { setTimeout(() => gifWork(job), 0); return; }
+  job.bw.byte(0x3b);
+  gifReady(job, new Blob([job.bw.b.subarray(0, job.bw.n)], { type: 'image/gif' }));
+}
+function openGifCard(busy) {
+  hide('result');
+  $('gifTitle').textContent = busy ? 'Making your GIF…' : 'Your GIF';
+  $('gifProg').hidden = !busy; $('gifBar').style.width = '0%';
+  $('gifImg').hidden = busy; $('gifActs').hidden = busy; $('gifInfo').hidden = busy;
+  show('gifCard');
+  $('gifClose').focus({ preventScroll: true });
+}
+function gifReady(job, blob) {
+  S.gifJob = null;
+  if (gifUrl) URL.revokeObjectURL(gifUrl);
+  const url = gifUrl = URL.createObjectURL(blob);
+  const name = ((job.name || 'bridge').replace(/[^A-Za-z0-9 -]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'bridge') + '.gif';
+  const img = $('gifImg');
+  img.src = url; img.alt = 'A replay of your bridge on ' + job.name;
+  const a = $('gifSave');
+  a.href = url; a.download = name;
+  try { gifFile = new File([blob], name, { type: 'image/gif' }); } catch (e) { gifFile = null; }
+  $('gifShare').hidden = !(gifFile && navigator.canShare && navigator.canShare({ files: [gifFile] }));
+  $('gifInfo').textContent = (blob.size / 1048576).toFixed(1) + ' MB. If Download doesn’t work here, right-click the picture (or press and hold it on a phone) to save or copy it.';
+  openGifCard(false);
+  sfx('ding');
+}
+function closeGifCard() {
+  S.gifJob = null;
+  hide('gifCard');
+  if (S.mode === 'sim') showAgain();
 }
 
 /* ---------- UI state ---------- */
@@ -1822,13 +2504,18 @@ function refreshButtons() {
   $('testLabel').textContent = sim ? 'Stop' : 'Test';
   $('simbar').hidden = !sim;
   $('buildbar').hidden = !build;
+  refreshSelBar();
   $('mirrorBtn').setAttribute('aria-pressed', String(S.mirror));
   $('stressBtn').setAttribute('aria-pressed', String(S.stress));
-  $('slowBtn').setAttribute('aria-pressed', String(S.slow));
+  document.querySelectorAll('#speed button').forEach(b => { b.setAttribute('aria-pressed', String(+b.dataset.k === S.speed)); b.disabled = !!(S.replay && S.replay.gif && !S.replay.gif.done); });
+  const rp = $('replayTag'), filming = !!(S.replay && S.replay.gif && !S.replay.gif.done);
+  rp.hidden = !(sim && S.replay);
+  rp.classList.toggle('rec', filming);
+  rp.lastChild.textContent = filming ? 'Filming the GIF' : 'Replay';
   $('pauseBtn').setAttribute('aria-pressed', String(S.paused));
   $('pauseBtn').textContent = S.paused ? 'Resume' : 'Pause';
   const w = sim && S.world, lifts = $('lifts');
-  const used = w ? [0, 1, 2].filter(g => w.phases[g]) : [];
+  const used = w && !S.replay ? [0, 1, 2].filter(g => w.phases[g]) : [];
   const key = used.map(g => g + ':' + (w.hydTarget[g] > 0.5 ? 1 : 0)).join(',');
   if (lifts.dataset.key !== key) {
     lifts.dataset.key = key;
@@ -1896,6 +2583,29 @@ function makeScene() {
     pts.push([x, low]);
     return pts;
   };
+  /* outside the canyon: pointed mountains behind rolling hills with a line of trees */
+  const peaks = (amp, a, c) => {
+    const pts = [];
+    let x = b.x0 - 90;
+    pts.push([x, low], [x, horizon + amp * 0.3]);
+    while (x < b.x1 + 90) {
+      const w = a + R() * (c - a);
+      pts.push([x + w * (0.35 + R() * 0.3), horizon + amp * (0.45 + R() * 0.55)]);
+      x += w; pts.push([x, horizon + amp * (0.12 + R() * 0.25)]);
+    }
+    pts.push([x, low]);
+    return pts;
+  };
+  const world = worldOf(L);
+  let hills = null, trees = [];
+  if (world !== 'canyon') {
+    const f1 = 0.07 + R() * 0.05, f2 = 0.2 + R() * 0.08, p1 = R() * 6.3, p2 = R() * 6.3, amp = sky * 0.22;
+    const hf = x => horizon + amp * (0.45 + 0.3 * Math.sin(x * f1 + p1) + 0.18 * Math.sin(x * f2 + p2));
+    hills = [[b.x0 - 90, low]];
+    for (let x = b.x0 - 90; x <= b.x1 + 90; x += 0.8) hills.push([x, hf(x)]);
+    hills.push([b.x1 + 90, low]);
+    for (let x = b.x0 - 90; x <= b.x1 + 90; x += 0.3 + R() * 0.8) trees.push({ x, y: hf(x) - 0.12, h: 0.45 + R() * 0.75 });
+  }
   const bushes = [], flagX = L.right.edge + 4, lightX = L.left.edge - 1.6;
   for (let i = 0; i < 16; i++) {
     const left = i < 8, x = left ? L.left.edge - 1.2 - R() * 13 : L.right.edge + 1.2 + R() * 13;
@@ -1906,8 +2616,9 @@ function makeScene() {
   }
   return {
     horizon,
-    far: layer(sky * 0.42, 1.2, 4.5, 0.25),
-    mid: layer(sky * 0.2, 1.6, 5.5, 0.45),
+    far: world === 'canyon' ? layer(sky * 0.42, 1.2, 4.5, 0.25) : peaks(sky * 0.55, 5, 12),
+    mid: hills || layer(sky * 0.2, 1.6, 5.5, 0.45),
+    trees, cap: horizon + sky * 0.55 * (world === 'snow' ? 0.58 : 0.82),
     clouds: Array.from({ length: 5 }, () => ({ x: R(), y: 0.1 + R() * 0.32, s: 0.7 + R() * 0.8, sp: 0.004 + R() * 0.006 })),
     stars: Array.from({ length: 90 }, () => ({ x: R(), y: R() * 0.7, r: 0.5 + R() * 1.1, a: 0.35 + R() * 0.65, p: R() * 6.3 })),
     bushes
@@ -1962,9 +2673,22 @@ function drawSky(C, t) {
 function drawBackdrop(C) {
   const sc = S.scene, L = S.L;
   ctx.fillStyle = C.far; poly(sc.far); ctx.fill();
+  if (worldOf(L) !== 'canyon') {          // snow on the peaks
+    ctx.save(); poly(sc.far); ctx.clip();
+    ctx.fillStyle = C.snow || (S.night ? 'rgba(190,200,215,0.55)' : 'rgba(246,250,252,0.92)');
+    const x0 = sc.far[0][0], x1 = sc.far[sc.far.length - 1][0];
+    ctx.fillRect(x0, sc.cap, x1 - x0, 500);
+    ctx.restore();
+  }
   const g = ctx.createLinearGradient(0, sc.horizon + 1.8, 0, L.water);
   g.addColorStop(0, C.mid); g.addColorStop(1, C.midLow);
   ctx.fillStyle = g; poly(sc.mid); ctx.fill();
+  if (sc.trees.length) {                  // a far-off line of pines along the hills
+    ctx.fillStyle = C.midLow;
+    ctx.beginPath();
+    for (const t of sc.trees) { ctx.moveTo(t.x - t.h * 0.32, t.y); ctx.lineTo(t.x, t.y + t.h); ctx.lineTo(t.x + t.h * 0.32, t.y); }
+    ctx.fill();
+  }
   if (L.boat) {   // the river runs away from us to the horizon
     const cx = (L.left.edge + L.right.edge) / 2, rg = ctx.createLinearGradient(0, L.water, 0, sc.horizon);
     rg.addColorStop(0, C.waterTop); rg.addColorStop(1, C.waterLite);
@@ -1985,6 +2709,15 @@ function drawWater(C, t, front) {
   ctx.lineTo(x1, yb); ctx.closePath(); ctx.fill();
   ctx.globalAlpha = 1;
   if (front) return;
+  if (C.ice) {          // ice drifting on the river
+    ctx.fillStyle = C.ice;
+    const R2 = rng(77), span = x1 - x0 + 8;
+    for (let i = 0; i < 7; i++) {
+      const base = R2() * span, dir = R2() < 0.5 ? -1 : 1, w = 0.45 + R2() * 0.9;
+      const x = x0 - 4 + (((base + tt * 0.22 * dir) % span) + span) % span;
+      ctx.beginPath(); ctx.ellipse(x, y0 + 0.02, w, 0.08, 0, 0, Math.PI * 2); ctx.fill();
+    }
+  }
   ctx.strokeStyle = C.waterLite; ctx.lineCap = 'round'; ctx.lineWidth = Math.max(0.04, px(1.5));
   const R = rng(5);
   for (let i = 0; i < 26; i++) {
@@ -2020,16 +2753,35 @@ function rockFace(x0, x1, top, yb, C, seed, lit, shade) {
   ctx.globalAlpha = 1;
 }
 
+function pineTree(x, y, h, C, snowy) {
+  const w = h * 0.36;
+  ctx.fillStyle = C.trunk; ctx.fillRect(x - w * 0.12, y, w * 0.24, h * 0.2);
+  for (let i = 0; i < 3; i++) {
+    const by = y + h * (0.14 + i * 0.24), tw = w * (1 - i * 0.24), th = h * (0.46 - i * 0.04);
+    ctx.fillStyle = i % 2 ? C.pineDark : C.pine;
+    ctx.beginPath(); ctx.moveTo(x - tw, by); ctx.lineTo(x + tw, by); ctx.lineTo(x, by + th); ctx.closePath(); ctx.fill();
+    if (snowy) {
+      ctx.fillStyle = C.snow;
+      ctx.beginPath(); ctx.moveTo(x - tw * 0.42, by + th * 0.58); ctx.lineTo(x + tw * 0.42, by + th * 0.58); ctx.lineTo(x, by + th); ctx.closePath(); ctx.fill();
+    }
+  }
+}
 function drawGround(C) {
-  const L = S.L, xl = wx(-30), xr = wx(S.v.w + 30), yb = wy(S.v.h + 30);
+  const L = S.L, xl = wx(-30), xr = wx(S.v.w + 30), yb = wy(S.v.h + 30), world = worldOf(L);
   rockFace(xl, L.left.edge, L.left.top + RH, yb, C, 11, [L.left.edge, -1, C.rockLite, 0.55], [null]);
   rockFace(L.right.edge, xr, L.right.top + RH, yb, C, 23, [null], [L.right.edge, 1, C.rockShade, 0.6]);
   for (const p of L.pillars || []) {
     rockFace(p.x - p.hw, p.x + p.hw, p.top + 0.05, yb, C, 41, [p.x + p.hw, -1, C.rockLite, 0.5], [p.x - p.hw, 1, C.rockShade, 0.55]);
     ctx.fillStyle = C.rockLite; ctx.fillRect(p.x - p.hw, p.top - 0.06, p.hw * 2, 0.11);
+    if (C.snow) { ctx.fillStyle = C.snow; ctx.beginPath(); ctx.ellipse(p.x, p.top, p.hw + 0.08, 0.17, 0, 0, Math.PI); ctx.fill(); }
   }
   for (const b of S.scene.bushes) {
     const y = b.top + RH - 0.05;
+    if (world !== 'canyon') {           // pines instead of desert scrub, in drifts of snow up in the peaks
+      if (C.snow) { ctx.fillStyle = C.snowShade; ctx.beginPath(); ctx.ellipse(b.x + 0.4, y, b.w * 1.6, b.h * 0.55, 0, 0, Math.PI); ctx.fill(); }
+      pineTree(b.x, y, 1.1 + b.h * 2.6, C, !!C.snow);
+      continue;
+    }
     ctx.fillStyle = C.scrubDark;
     ctx.beginPath(); ctx.ellipse(b.x, y, b.w, b.h, 0, 0, Math.PI); ctx.fill();
     ctx.fillStyle = C.scrub;
@@ -2168,7 +2920,7 @@ function coil(ax, ay, bx, by, stress, rest) {
 
 function beam(ax, ay, bx, by, key, stress, rest) {
   if (key === 'spring') { coil(ax, ay, bx, by, stress, rest); return; }
-  const st = STYLE[key], C = S.night ? NIGHT : DAY, cable = key === 'cable', rope = key === 'rope', road = key === 'road' || key === 'rroad';
+  const st = STYLE[key], C = pal(), cable = key === 'cable', rope = key === 'rope', road = key === 'road' || key === 'rroad';
   const base = cable ? C.cable : st.fill, plain = !(S.mode === 'sim' && S.stress);
   let fill = base;
   if (S.mode === 'sim') {
@@ -2232,7 +2984,20 @@ function drawBridge(t) {
   const hotJ = del && S.hover.type === 'joint' ? S.hover.id : null;
   const hotB = del && S.hover.type === 'beam' ? S.hover.id : null;
   const hotP = !sim && S.hover && S.hover.type === 'beam' && S.tool !== 'erase' ? S.hover.id : null;
+  const mv = !sim && S.move && S.move.pos, JP = id => { const p = mv && mv.get(id); return p ? { x: p[0], y: p[1] } : S.jm.get(id); };
+  if (!sim && S.sel && S.mode === 'build') {
+    const bad = S.move && S.move.chk && !S.move.chk.ok;
+    ctx.strokeStyle = bad ? 'rgba(229,72,59,0.6)' : 'rgba(84,190,255,0.5)'; ctx.lineWidth = Math.max(0.42, px(13)); ctx.lineCap = 'round';
+    for (const id of S.sel.b) { const b = beamById(id); if (!b) continue; const A = JP(b.a), B = JP(b.b); line(A.x, A.y, B.x, B.y); }
+    const wb = bad && S.move.chk.bad && beamById(S.move.chk.bad);
+    if (wb) { const A = JP(wb.a), B = JP(wb.b); ctx.strokeStyle = 'rgba(229,72,59,0.85)'; line(A.x, A.y, B.x, B.y); }
+  }
   const order = ['rope', 'cable', 'spring', 'wood', 'steel', 'hydro', 'road', 'rroad'];
+  const pb = sim && S.probe;
+  if (pb && !pb.broken) {          // the beam you're pointing at
+    ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = Math.max(0.36, px(12)); ctx.lineCap = 'round';
+    line(pb.a.x, pb.a.y, pb.b.x, pb.b.y);
+  }
   S.phaseTags = !sim && (P.checkpoints(S.L).length > 0 || S.design.beams.some(b => b.grp > 1));
   if (!sim && S.snap) {         // the beam that gave way first last time
     const b = beamById(S.snap.id), A = b && S.jm.get(b.a), B = b && S.jm.get(b.b);
@@ -2252,7 +3017,7 @@ function drawBridge(t) {
     } else {
       for (const b of S.design.beams) {
         if (b.mat !== key) continue;
-        const A = S.jm.get(b.a), B = S.jm.get(b.b);
+        const A = JP(b.a), B = JP(b.b);
         if (key === 'hydro') piston(A.x, A.y, B.x, B.y, Math.hypot(B.x - A.x, B.y - A.y), 0, b.mode, (b.grp || 1) - 1);
         else beam(A.x, A.y, B.x, B.y, key, 0, 0);
         if (b.id === hotB || (hotJ && (b.a === hotJ || b.b === hotJ))) {
@@ -2273,9 +3038,10 @@ function drawBridge(t) {
       if (S.drag && S.drag.end && S.drag.end.joint === id) return PAINT;
       if (S.drag && S.drag.from === id) return PAINT;
       if (!S.drag && S.hover && S.hover.type === 'joint' && S.hover.id === id) return S.tool === 'erase' ? RED : PAINT;
+      if (S.sel && S.sel.j.has(id)) return SEL;
       return null;
     };
-    for (const [id, j] of S.jm) joint(j.x, j.y, !!j.anchor, S.mode === 'build' ? ring(id) : null, j.split);
+    for (const [id, j] of S.jm) { const q = JP(id); joint(q.x, q.y, !!j.anchor, S.mode === 'build' ? ring(id) : null, j.split); }
   }
 }
 
@@ -2550,7 +3316,7 @@ function drawVehicles(C) {
 }
 
 function drawParticles(dt) {
-  const g = 9.81 * (S.slow ? 0.25 : 1), k = S.slow ? 0.25 : 1, water = S.L.water;
+  const k = S.mode === 'sim' ? S.speed : 1, g = 9.81 * k, water = S.L.water;
   S.parts = S.parts.filter(p => {
     p.vy -= g * dt; p.x += p.vx * dt * k; p.y += p.vy * dt * k; p.l -= dt;
     if (p.k === 'drop' && p.y < water - 0.1 && p.vy < 0) return false;
@@ -2564,14 +3330,37 @@ function drawParticles(dt) {
       ctx.fillStyle = p.c; ctx.fillRect(-0.12, -0.03, 0.24, 0.06);
       ctx.restore();
     } else {
-      ctx.fillStyle = S.night ? NIGHT.waterLite : DAY.waterLite;
+      ctx.fillStyle = pal().waterLite;
       circle(p.x, p.y, 0.07); ctx.fill();
     }
   }
   ctx.globalAlpha = 1;
 }
 
+function drawSelect() {
+  if (S.mode !== 'build' || S.tool !== 'select') return;
+  const b = S.box;
+  if (b) {
+    const x = Math.min(b.x0, b.x1), y = Math.min(b.y0, b.y1), w = Math.abs(b.x1 - b.x0), h = Math.abs(b.y1 - b.y0);
+    ctx.fillStyle = 'rgba(84,190,255,0.13)'; ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = SEL; ctx.lineWidth = px(1.8); ctx.setLineDash([px(7), px(5)]);
+    ctx.strokeRect(x, y, w, h); ctx.setLineDash([]);
+  }
+  const f = S.float;
+  if (f && S.clip) {
+    const c = f.chk || (f.chk = floatCheck(f)), J = S.clip.j;
+    ctx.globalAlpha = c.ok ? 0.75 : 0.5;
+    for (const [a, q, mat, mode, grp] of S.clip.b) {
+      const ax = f.ox + J[a][0], ay = f.oy + J[a][1], bx = f.ox + J[q][0], by = f.oy + J[q][1];
+      if (mat === 'hydro') piston(ax, ay, bx, by, Math.hypot(bx - ax, by - ay), 0, mode || 'push', (grp || 1) - 1);
+      else beam(ax, ay, bx, by, mat, 0, 0);
+    }
+    ctx.globalAlpha = 1;
+    for (const [x, y, s] of J) joint(f.ox + x, f.oy + y, false, c.ok ? SEL : RED, !!s);
+  }
+}
 function drawEditor() {
+  drawSelect();
   const d = S.drag;
   if (!d || !d.end || d.end.x == null) return;
   const A = S.jm.get(d.from), E = d.end, mat = M[S.tool];
@@ -2596,6 +3385,17 @@ function drawEditor() {
   if (!E.joint) joint(E.x, E.y, false, E.ok ? PAINT : RED);
 }
 
+function drawSnowfall(t) {
+  if (worldOf(S.L) !== 'snow' || reduced.matches) return;
+  const v = S.v, n = Math.round(Math.min(170, v.w * v.h / 8000)), W = v.w + 20, H = v.h + 20;
+  ctx.fillStyle = S.night ? 'rgba(220,230,250,0.7)' : 'rgba(255,255,255,0.88)';
+  for (let i = 0; i < n; i++) {
+    const a = (i * 0.618034) % 1, b = (i * 0.754877) % 1, fall = 16 + b * 30, sz = 1.4 + (i % 3) * 0.8;
+    const x = (((a * W + Math.sin(t * 0.8 + i * 1.7) * 16 + t * 9) % W) + W) % W - 10;
+    const y = ((b * H + t * fall) % H) - 10;
+    ctx.fillRect(x, y, sz, sz);
+  }
+}
 function pill(text, x, y, bad) {
   ctx.font = '600 14px Overpass, system-ui, sans-serif';
   const w = ctx.measureText(text).width + 20;
@@ -2625,6 +3425,12 @@ function drawLabels() {
     const b = beamById(S.snap.id), A = b && S.jm.get(b.a), B = b && S.jm.get(b.b);
     if (A && B) pill('This ' + (M[b.mat] ? M[b.mat].name.toLowerCase() : 'beam') + ' snapped first', sx((A.x + B.x) / 2) + 14, sy((A.y + B.y) / 2) - 44, true);
   }
+  const pb = S.mode === 'sim' && S.probe;
+  if (pb && !pb.broken) {
+    const pct = Math.round(pb.stress * 100), kn = Math.abs(pb.fs) / 1000;
+    const how = kn < 0.05 ? 'resting' : (pb.fs > 0 ? 'pulling ' : 'pushing ') + (kn < 10 ? kn.toFixed(1) : Math.round(kn)) + ' kN';
+    pill((M[pb.key] ? M[pb.key].name : 'Beam') + ' · ' + pct + '% of its strength · ' + how, sx((pb.a.x + pb.b.x) / 2) + 14, sy((pb.a.y + pb.b.y) / 2) - 44, pct >= 80);
+  } else if (pb) S.probe = null;
   const d = S.drag;
   if (!d || !d.end || d.end.x == null || d.end.len == null) return;
   const E = d.end, mat = M[S.tool];
@@ -2640,7 +3446,8 @@ function frame(now) {
   last = now;
   S.labels = [];
   if (S.mode === 'sim' && S.world) simulate(dt);
-  const t = now / 1000, C = (S.night = isNight()) ? NIGHT : DAY;
+  S.night = isNight();
+  const t = now / 1000, C = pal();
   screenT();
   ctx.clearRect(0, 0, S.v.w, S.v.h);
   drawSky(C, t);
@@ -2667,8 +3474,10 @@ function frame(now) {
   drawRings();
   if (S.mode === 'build') drawEditor();
   screenT();
+  drawSnowfall(t);
   drawLabels();
   if (S.pop) placePop();
+  if (S.replay && S.replay.gif && !S.replay.gif.done) gifGrab();
   requestAnimationFrame(frame);
 }
 
@@ -2724,7 +3533,19 @@ function sfx(n) {
 
 /* ---------- input ---------- */
 function local(e) { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+function probeAt(x, y) {
+  const w = S.world;
+  if (!w || (S.replay && S.replay.gif)) return null;
+  let best = null, bd = Math.max(0.2, 12 / S.v.s);
+  for (const b of w.beams) {
+    if (b.broken || b.debris) continue;
+    const d = segDist(x, y, b.a, b.b);
+    if (d < bd) { bd = d; best = b; }
+  }
+  return best;
+}
 function hoverAt(x, y) {
+  if (S.mode === 'sim') { S.hover = null; S.probe = probeAt(x, y); cv.style.cursor = S.probe ? 'help' : 'grab'; return; }
   if (S.mode !== 'build' || S.drag) { S.hover = null; return; }
   const j = pickJoint(x, y);
   if (S.tool === 'erase') {
@@ -2741,6 +3562,7 @@ function pinchInfo() {
 }
 function tapEmpty(x, y) {
   if (S.mode === 'edit') { editClick(x, y); return; }
+  if (S.mode === 'sim') { S.probe = probeAt(x, y); return; }
   if (S.mode !== 'build') return;
   if (S.pop) { closePop(); return; }
   const pb = S.tool !== 'erase' && pickBeam(x, y, 'hydro');
@@ -2754,14 +3576,15 @@ cv.addEventListener('pointerdown', e => {
   S.ptrs.set(e.pointerId, { x: lx, y: ly });
   try { cv.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
   if (S.ptrs.size === 2) {
-    S.drag = null; S.erasing = 0;
+    S.drag = null; S.erasing = 0; S.box = null; S.move = null;
     const i = pinchInfo();
     S.gesture = { type: 'pinch', d: i.d, cx: i.cx, cy: i.cy, s: S.v.s, ox: S.v.ox, oy: S.v.oy };
     return;
   }
   if (S.ptrs.size > 2) return;
   const x = wx(lx), y = wy(ly);
-  if (S.mode === 'build') {
+  if (S.mode === 'build' && S.tool === 'select' && e.button === 0) { selDown(x, y, e.shiftKey); return; }
+  if (S.mode === 'build' && S.tool !== 'select') {
     if (e.button === 2 || (e.button === 0 && S.tool === 'erase')) {
       if (hitSomething(x, y)) { S.erasing = 1; S.hover = null; eraseAt(x, y); return; }
       if (e.button === 2) return;
@@ -2772,7 +3595,7 @@ cv.addEventListener('pointerdown', e => {
       else if (S.tool === 'hydro') { const b = pickBeam(x, y, 'hydro'); if (b) { openPop(b); return; } }
     }
   }
-  if (e.button === 0 || e.pointerType !== 'mouse') S.gesture = { type: 'pan', sx: lx, sy: ly, ox: S.v.ox, oy: S.v.oy, moved: false };
+  if (e.button === 0 || e.pointerType !== 'mouse' || (S.mode === 'build' && S.tool === 'select')) S.gesture = { type: 'pan', sx: lx, sy: ly, ox: S.v.ox, oy: S.v.oy, moved: false };
 });
 cv.addEventListener('pointermove', e => {
   const [lx, ly] = local(e);
@@ -2791,8 +3614,10 @@ cv.addEventListener('pointermove', e => {
     if (g.moved) { S.v.ox = g.ox + dx; S.v.oy = g.oy + dy; refreshFit(); }
     return;
   }
-  if (S.mode !== 'build') return;
   const x = wx(lx), y = wy(ly);
+  S.ptr = { x, y, t: performance.now() };
+  if (S.mode === 'build' && S.tool === 'select') { selMove(x, y); return; }
+  if (S.mode !== 'build') { if (S.mode === 'sim') hoverAt(x, y); return; }
   if (S.drag) S.drag.end = endPoint(S.drag.from, x, y);
   else if (S.erasing && e.buttons) eraseAt(x, y);
   hoverAt(x, y);
@@ -2808,6 +3633,7 @@ function endPointer(e) {
     if (!g.moved && e.type === 'pointerup') tapEmpty(wx(lx), wy(ly));
     return;
   }
+  if (S.mode === 'build' && S.tool === 'select') { selUp(wx(lx), wy(ly), e.type === 'pointerup'); return; }
   if (S.erasing) { S.erasing = 0; return; }
   const d = S.drag;
   if (!d) return;
@@ -2845,10 +3671,17 @@ $('snd').addEventListener('click', () => {
   refreshButtons();
 });
 $('stressBtn').addEventListener('click', () => { S.stress = !S.stress; refreshButtons(); });
-$('slowBtn').addEventListener('click', () => { S.slow = !S.slow; refreshButtons(); });
+$('speed').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) setSpeed(+b.dataset.k); });
+$('resMore').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act); });
+$('gifClose').addEventListener('click', closeGifCard);
+$('gifShare').addEventListener('click', () => { if (gifFile) navigator.share({ files: [gifFile], title: 'My bridge' }).catch(() => {}); });
 $('pauseBtn').addEventListener('click', togglePause);
 $('lifts').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) toggleLift(+b.dataset.g); });
 $('mirrorBtn').addEventListener('click', toggleMirror);
+$('selCopy').addEventListener('click', () => copySel(false));
+$('selPaste').addEventListener('click', pasteClip);
+$('selFlip').addEventListener('click', flipSel);
+$('selDel').addEventListener('click', deleteSel);
 $('popClose').addEventListener('click', closePop);
 $('popMode').addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (b) setPiston({ mode: b.dataset.mode }); });
 $('popGrp').addEventListener('click', e => { const b = e.target.closest('[data-grp]'); if (b) setPiston({ grp: +b.dataset.grp }); });
@@ -2903,6 +3736,12 @@ $('edTools').addEventListener('click', e => {
   syncEditor();
   toast({ anchor: 'Click the map to add or remove an anchor', pillar: 'Click in the gap to add or remove a rock pillar. Where you click sets its height.', tower: 'Click above the land to add or remove a tower. Where you click sets its height.', checkpoint: 'Click to add or remove a checkpoint. Traffic stops there while that phase of pistons works: the first checkpoint works phase 1, the next phase 2.' }[S.edit.tool]);
 });
+$('edWorld').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  S.edit.p.world = b.dataset.w === 'canyon' ? null : b.dataset.w;
+  syncEditor(); previewEdit(false);
+});
 $('edMats').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
@@ -2922,9 +3761,18 @@ addEventListener('keydown', e => {
   if (e.target.closest && e.target.closest('input, textarea')) return;
   if (mod && k.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
   if (mod && k.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
+  if (mod && S.mode === 'build' && $('picker').hidden) {
+    const kk = k.toLowerCase();
+    if (kk === 'c' && S.sel) { e.preventDefault(); copySel(false); return; }
+    if (kk === 'x' && S.sel) { e.preventDefault(); if (copySel(true)) deleteSel(); return; }
+    if (kk === 'v' && S.clip) { e.preventDefault(); pasteClip(); return; }
+    if (kk === 'a') { e.preventDefault(); selectAll(); return; }
+  }
   if (mod || e.altKey) return;
   if (k === 'Escape') {
     if (S.drag) S.drag = null;
+    else if (S.float || S.box || S.move) { S.float = null; S.box = null; S.move = null; refreshSelBar(); }
+    else if (S.sel) selClear();
     else if (S.pop) closePop();
     else if (!$('picker').hidden) hide('picker');
     else if (S.mode === 'edit') closeEditor();
@@ -2939,10 +3787,15 @@ addEventListener('keydown', e => {
   if (S.mode === 'build') {
     const i = '123456789'.indexOf(k);
     if (i >= 0) setTool(TOOLS[i]);
+    else if ((k === 'Delete' || k === 'Backspace') && S.sel) deleteSel();
     else if (k === 'x' || k === 'Delete' || k === 'Backspace') setTool('erase');
     else if (k === 'm') toggleMirror();
+    else if (k === 's' || k === 'v') setTool('select');
+    else if (k === 'f' && S.sel) flipSel();
   } else if (k === 's') { S.stress = !S.stress; refreshButtons(); }
-  else if (k === 'm') { S.slow = !S.slow; refreshButtons(); }
+  else if (k === 'm') setSpeed(S.speed === 1 ? 0.25 : 1);
+  else if (k === '[' || k === ']') setSpeed(SPEEDS[clamp(SPEEDS.indexOf(S.speed) + (k === ']' ? 1 : -1), 0, SPEEDS.length - 1)]);
+  else if (k === 'r' && !$('result').hidden && S.lastRec) startReplay(false);
   else if (k === 'p') togglePause();
   else if (k === 'l') toggleLift();
   else if (k === '1' || k === '2' || k === '3') toggleLift(+k - 1);
@@ -2967,9 +3820,15 @@ function start(data) {
   const ro = new ResizeObserver(() => fit(true));
   ro.observe(stage);
   if (S.save.cid && S.save.custom.some(c => c.id === S.save.cid)) setCustom(S.save.cid, true); else setLevel(S.li, true);
+  let h = '';
+  try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) { /* not a code */ }
+  if (/^BB[12]-/.test(h)) {           // opened from a friend's link
+    if (loadAnyCode(h)) hide('card'); else toast('That link’s code didn’t work');
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* fine */ }
+  }
   requestAnimationFrame(t => { last = t; frame(t); });
 }
-if (/[?&]debug\b/.test(location.search)) window.__bb = { S, P, LEVELS, setLevel, setCustom, startTest, stopTest, commit, reindex, openPicker, openEditor, showHint, refreshButtons, fit, sx, sy };
+if (/[?&]debug\b/.test(location.search)) window.__bb = { S, P, LEVELS, setLevel, setCustom, startTest, stopTest, commit, reindex, openPicker, openEditor, showHint, refreshButtons, fit, sx, sy, wx, wy, act, startReplay, setSpeed, setTool, undo, redo, bridgeCode, readBridge, loadAnyCode, selectIn, selectAll, selClear, copySel, pasteClip, placeFloat, floatTo, flipSel, deleteSel, trySel, probeAt, worldOf, closeGifCard };
 try { window.claude?.hot?.snapshot?.(() => S.save); } catch (e) { /* no hot reload */ }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 })();

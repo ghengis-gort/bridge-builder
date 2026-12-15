@@ -304,5 +304,24 @@ for (const [name, fn] of Object.entries(lazy)) {
   if (!ok) bad++;
   console.log(`${ok ? 'PASS' : 'FAIL'} ${name.padEnd(36)} ${r.status}${r.reason ? '/' + r.reason : ''} t=${r.t}s peak=${r.peak} (${r.peakMat}) broke=${r.broke} cost=$${r.cost}`);
 }
+console.log('--- replays (running the same steps again must give the same run) ---');
+// The game records each step size (slow motion takes smaller steps) and when Lift was pressed, then replays them.
+for (const id of ['draw', 'convoy', 'lower']) {
+  if (only && !id.includes(only)) continue;
+  const L = byId[id], design = solutions[id](L), steps = [], presses = [];
+  const live = new P.World(L, design);
+  for (let n = 0; live.status === 'running' || live.time < live.endTime + 1; n++) {
+    const d = live.dt * (n % 700 < 200 ? 0.25 : 1);          // a stretch of slow motion now and then
+    if (n === 900) { live.toggleHydraulics(); presses.push([n, -1]); }
+    live.step(d); steps.push(d);
+  }
+  const again = new P.World(L, design);
+  let k = 0;
+  steps.forEach((d, n) => { while (k < presses.length && presses[k][0] <= n) { again.toggleHydraulics(presses[k][1] < 0 ? undefined : presses[k][1]); k++; } again.step(d); });
+  const same = live.status === again.status && live.endTime === again.endTime && live.broke === again.broke &&
+    live.nodes.every((q, i) => q.x === again.nodes[i].x && q.y === again.nodes[i].y);
+  if (!same) bad++;
+  console.log(`${same ? 'PASS' : 'FAIL'} ${id.padEnd(8)} ${steps.length} steps, ${live.status} at t=${live.endTime.toFixed(2)}s, replayed exactly: ${same}`);
+}
 console.log(bad ? `${bad} problem(s)` : 'all good');
 process.exitCode = bad ? 1 : 0;
