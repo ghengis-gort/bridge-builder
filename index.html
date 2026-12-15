@@ -2292,7 +2292,21 @@ function shareBridge() {
 
 /* ---------- GIFs: film a replay and save it as an animated picture ---------- */
 const GIF_MAX = 300;
-let lzwTab = null, lzwStamp = null, lzwGen = 0, gifUrl = null, gifFile = null;
+let lzwTab = null, lzwStamp = null, lzwGen = 0, gifUrl = null, gifFile = null, gifBlob = null, gifName = 'bridge.gif';
+/* Inside Claude's artifact viewer a plain download link does nothing, so the GIF is saved through the viewer's downloads there. */
+const inViewer = !!(window.claude && typeof window.claude.use === 'function');
+let saver = null;
+if (inViewer) { try { window.claude.use('downloads').then(d => { saver = d; }, () => {}); } catch (e) { /* not offered */ } }
+function saveGif(e) {
+  if (!inViewer || !gifBlob) return;           // on a normal website the link downloads it
+  e.preventDefault();
+  if (!saver) { toast('Saving isn’t available here. Right-click the picture, or press and hold it, to save it.'); return; }
+  saver.save({ filename: gifName, data: gifBlob }).then(() => toast('Saved ' + gifName), err => {
+    const c = err && err.code;
+    if (c === 'declined') return;
+    toast(c === 'rate_limited' ? 'One moment, then try again' : 'Couldn’t save it here. Right-click the picture, or press and hold it, to save it.');
+  });
+}
 class Bytes {
   constructor() { this.b = new Uint8Array(1 << 20); this.n = 0; }
   byte(v) { if (this.n === this.b.length) { const nb = new Uint8Array(this.b.length * 2); nb.set(this.b); this.b = nb; } this.b[this.n++] = v; }
@@ -2463,7 +2477,8 @@ function gifReady(job, blob) {
   S.gifJob = null;
   if (gifUrl) URL.revokeObjectURL(gifUrl);
   const url = gifUrl = URL.createObjectURL(blob);
-  const name = ((job.name || 'bridge').replace(/[^A-Za-z0-9 -]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'bridge') + '.gif';
+  const name = gifName = ((job.name || 'bridge').replace(/[^A-Za-z0-9 -]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'bridge') + '.gif';
+  gifBlob = blob;
   const img = $('gifImg');
   img.src = url; img.alt = 'A replay of your bridge on ' + job.name;
   const a = $('gifSave');
@@ -3674,6 +3689,7 @@ $('stressBtn').addEventListener('click', () => { S.stress = !S.stress; refreshBu
 $('speed').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) setSpeed(+b.dataset.k); });
 $('resMore').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act); });
 $('gifClose').addEventListener('click', closeGifCard);
+$('gifSave').addEventListener('click', saveGif);
 $('gifShare').addEventListener('click', () => { if (gifFile) navigator.share({ files: [gifFile], title: 'My bridge' }).catch(() => {}); });
 $('pauseBtn').addEventListener('click', togglePause);
 $('lifts').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) toggleLift(+b.dataset.g); });
