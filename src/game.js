@@ -1489,6 +1489,15 @@ function gifReady(job, blob) {
   openGifCard(false);
   sfx('ding');
 }
+/* a friend's link: the bridge (or level) code rides after the # */
+function fromLink() {
+  let h = '';
+  try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) { /* not a code */ }
+  if (!/^BB[12]-/.test(h)) return;
+  if (S.gifJob) closeGifCard();
+  if (loadAnyCode(h)) hide('card'); else toast('That link’s code didn’t work');
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* fine */ }
+}
 function closeGifCard() {
   S.gifJob = null;
   hide('gifCard');
@@ -2836,12 +2845,8 @@ function start(data) {
   const ro = new ResizeObserver(() => fit(true));
   ro.observe(stage);
   if (S.save.cid && S.save.custom.some(c => c.id === S.save.cid)) setCustom(S.save.cid, true); else setLevel(S.li, true);
-  let h = '';
-  try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) { /* not a code */ }
-  if (/^BB[12]-/.test(h)) {           // opened from a friend's link
-    if (loadAnyCode(h)) hide('card'); else toast('That link’s code didn’t work');
-    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* fine */ }
-  }
+  fromLink();
+  addEventListener('hashchange', fromLink);   // a friend's link pasted into this tab only changes the #part
   requestAnimationFrame(t => { last = t; frame(t); });
 }
 if (/[?&]debug\b/.test(location.search)) window.__bb = { S, P, LEVELS, setLevel, setCustom, startTest, stopTest, commit, reindex, openPicker, openEditor, showHint, refreshButtons, fit, sx, sy, wx, wy, act, startReplay, setSpeed, setTool, undo, redo, bridgeCode, readBridge, loadAnyCode, selectIn, selectAll, selClear, copySel, pasteClip, placeFloat, floatTo, flipSel, deleteSel, trySel, probeAt, worldOf, closeGifCard };

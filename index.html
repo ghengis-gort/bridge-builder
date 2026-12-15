@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bridge Builder</title>
+<meta name="description" content="Build bridges from road, wood, steel, rope, cable, springs and hydraulics, then watch cars, buses, motorcycles and dump trucks try to cross. Free in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Bridge Builder">
+<meta property="og:description" content="Build bridges from road, wood, steel, rope, cable, springs and hydraulics, then watch cars, buses, motorcycles and dump trucks try to cross. Free in your browser.">
+<meta property="og:image" content="https://ghengis-gort.github.io/bridge-builder/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="A side-view bridge building physics game. Drag road, wood, steel and cable beams between red anchors to span a canyon river on a budget, then press Test to watch a car or truck drive across while the beams flex, glow red under stress and snap. Includes reinforced road, rope and springs, split joints, hydraulic pistons in three phases, checkpoints, a mirror tool, a select tool for moving, copying and flipping parts, test speeds from quarter speed to four times, exact replays you can save as GIFs, bridge codes to share your bridge, three worlds, three-star challenges, a level editor with share codes, and zoom and pan. Similar to Poly Bridge and classic bridge construction puzzle games, with fifteen levels and a sandbox.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"%3E %3Cdefs%3E %3ClinearGradient id="sky" x1="0" y1="0" x2="0" y2="1"%3E%3Cstop offset="0" stop-color="%232f86d6"/%3E%3Cstop offset="1" stop-color="%23a6d8f2"/%3E%3C/linearGradient%3E %3ClinearGradient id="river" x1="0" y1="0" x2="0" y2="1"%3E%3Cstop offset="0" stop-color="%232b96b8"/%3E%3Cstop offset="1" stop-color="%230e4a63"/%3E%3C/linearGradient%3E %3C/defs%3E %3Crect width="512" height="512" fill="url(%23sky)"/%3E %3Ccircle cx="404" cy="104" r="44" fill="%23fff3c2"/%3E %3Crect y="408" width="512" height="104" fill="url(%23river)"/%3E %3Cpath d="M40 440h70M300 462h90M180 486h60" stroke="%23d2f2fb" stroke-width="7" stroke-linecap="round" opacity=".55"/%3E %3Crect x="0" y="276" width="122" height="236" fill="%23c4623a"/%3E %3Crect x="390" y="276" width="122" height="236" fill="%23c4623a"/%3E %3Cpath d="M0 334h122M0 396h122M390 334h122M390 396h122" stroke="%239d4627" stroke-width="18" opacity=".6"/%3E %3Cpath d="M98 276h24v236H98Z" fill="%23e8996a" opacity=".8"/%3E %3Cpath d="M390 276h22v236h-22Z" fill="%237e3519" opacity=".75"/%3E %3Cpath d="M120 290L154 348L188 290L222 348L256 290L290 348L324 290L358 348L392 290M154 348H358M120 290L122 360M392 290L390 360" fill="none" stroke="%236a3f1d" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/%3E %3Cpath d="M120 290L154 348L188 290L222 348L256 290L290 348L324 290L358 348L392 290M154 348H358" fill="none" stroke="%23d39a5a" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/%3E %3Crect x="0" y="262" width="512" height="30" fill="%233b3e45"/%3E %3Crect x="0" y="262" width="512" height="5" fill="%235d626b"/%3E %3Cpath d="M8 278H504" stroke="%23ffc52e" stroke-width="5" stroke-dasharray="26 18"/%3E %3Cg transform="translate(196 186)"%3E %3Cpath d="M6 74H110Q120 74 120 66V58Q119 50 108 49L88 46L72 26Q66 19 56 19H28Q20 19 15 26L4 46Q0 52 0 60V68Q0 74 6 74Z" fill="%232f7fe0"/%3E %3Cpath d="M22 44L31 28H48V44ZM54 28H62Q66 28 70 33L78 44H54Z" fill="%23cfe9f7"/%3E %3Crect x="0" y="62" width="120" height="12" rx="4" fill="%231e5db8"/%3E %3Ccircle cx="28" cy="74" r="15" fill="%231b1d21"/%3E%3Ccircle cx="28" cy="74" r="7" fill="%23cdd2da"/%3E %3Ccircle cx="94" cy="74" r="15" fill="%231b1d21"/%3E%3Ccircle cx="94" cy="74" r="7" fill="%23cdd2da"/%3E %3C/g%3E %3Ccircle cx="120" cy="277" r="15" fill="%23e2483d" stroke="%237a1c14" stroke-width="5"/%3E %3Ccircle cx="392" cy="277" r="15" fill="%23e2483d" stroke="%237a1c14" stroke-width="5"/%3E %3Cg fill="%23f7f3e8" stroke="%23202226" stroke-width="4"%3E %3Ccircle cx="154" cy="348" r="9"/%3E%3Ccircle cx="222" cy="348" r="9"/%3E%3Ccircle cx="290" cy="348" r="9"/%3E%3Ccircle cx="358" cy="348" r="9"/%3E %3C/g%3E %3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -42,10 +50,13 @@ h2,p{margin:0}
 .icon{width:44px;height:44px;display:grid;place-items:center;border-radius:10px;background:transparent;border:1px solid var(--line);font-weight:800;font-size:19px}
 .icon svg{width:22px;height:22px}
 #snd[aria-pressed=false] .on,#snd[aria-pressed=true] .off{display:none}
+#arcade{flex:none;color:inherit;text-decoration:none}#arcade:hover{background:var(--bar2)}#arcade svg{width:24px;height:24px}
 @media(max-width:700px){.brand b,#lvl span{display:none}#budget{min-width:0}#top{gap:8px}}
-@media(max-width:440px){#help{display:none}}
+@media(max-width:440px){#help{display:none}#top:has(#arcade:not([hidden])) .brand{display:none}}
 </style>
 <header id="top">
+  <a id="arcade" class="icon" href="https://ghengis-gort.github.io/math/" hidden title="Back to Gort Arcade" aria-label="Back to Gort Arcade"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="40" width="52" height="18" rx="7" fill="#ffc52e"/><rect x="6" y="52" width="52" height="6" rx="3" fill="#d69e10"/><rect x="29" y="18" width="6" height="26" rx="3" fill="#f8f1e7"/><circle cx="32" cy="16" r="12" fill="#e5483b"/><circle cx="28" cy="12" r="4" fill="#ff9d94"/><circle cx="47" cy="47" r="3.5" fill="#e5483b"/></svg></a>
+  <script>(function () { var a = document.getElementById('arcade'); if (/(^|\.)github\.io$/.test(location.hostname)) { a.href = location.origin + '/math/'; a.hidden = false; } })();</script>
   <div class="brand"><svg viewBox="0 0 42 24" aria-hidden="true"><path d="M2 19h38M2 19 8 8h26l6 11M8 8l6.5 11L21 8l6.5 11L34 8" fill="none" stroke="#ffc52e" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg><b>Bridge Builder</b></div>
   <button id="lvl" aria-haspopup="dialog" aria-label="Choose a level"><span id="lvlNo">Level 1</span><b id="lvlName">Creek Crossing</b><svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
   <div id="budget" aria-live="polite"><div class="nums"><span id="cost">$0</span><span id="of">of $2,250</span></div><div class="meter"><i id="fill"></i></div></div>
@@ -253,6 +264,7 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border
 #test.stop .stopi{display:block}
 #test.stop{background:var(--red);color:#fff}
 @media(max-width:1180px){#dock{flex-wrap:wrap}.mats{flex-basis:100%}.mat{max-width:none}.acts{flex:1;justify-content:flex-end}#test{flex:1;max-width:260px}}
+@media(min-width:1181px) and (max-width:1340px){.mat{min-width:72px}.acts .ghost{padding-inline:13px}.acts .ghost span{display:none}}
 @media(max-width:820px){.mat{flex:0 0 80px;min-width:80px;min-height:54px}.mat span{font-size:13px}.mat small{display:none}.acts .ghost span{display:none}}
 </style>
 <footer id="dock">
@@ -268,7 +280,7 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border
     <i class="sep" aria-hidden="true"></i>
     <button class="mat" data-tool="select" aria-pressed="false" aria-label="Select and move" title="Select and move (S)"><svg viewBox="0 0 30 18" aria-hidden="true"><rect x="1.5" y="1.5" width="19" height="12.5" rx="1.5" fill="rgba(84,190,255,.18)" stroke="#54beff" stroke-width="1.8" stroke-dasharray="3.6 2.6"/><path d="M16.5 7.5l10.5 4.4-4.6 1.3 2.8 3.8-1.8 1.3-2.8-3.8-2.9 3.6z" fill="#f3f0e7" stroke="#1b1c1f" stroke-width=".9" stroke-linejoin="round"/></svg><span>Select</span><small>&amp; move</small></button>
     <button class="mat" data-tool="split" aria-pressed="false" aria-label="Split joints" title="Split a joint (9)"><svg viewBox="0 0 30 16" aria-hidden="true"><path d="M13.6 1.5a6.5 6.5 0 0 0 0 13z" fill="#f7f3e8" stroke="#202226" stroke-width="1.4"/><path d="M16.4 1.5a6.5 6.5 0 0 1 0 13z" fill="#f7f3e8" stroke="#202226" stroke-width="1.4"/><path d="M1 8h9M20 8h9" stroke="#ffc52e" stroke-width="2.4" stroke-linecap="round"/></svg><span>Split</span><small>joints</small></button>
-    <button class="mat" data-tool="erase" aria-pressed="false" title="Delete (X)"><svg viewBox="0 0 30 22" aria-hidden="true" style="height:18px"><path d="M4 15.5 13.5 6l9 9-5.5 5.5H9z" fill="#e5483b"/><path d="M4 15.5 13.5 6l9 9-5.5 5.5H9zM9 10.5l9 9M12 20.5h14" fill="none" stroke="#f3f0e7" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Delete</span><small>or right-click</small></button>
+    <button class="mat" data-tool="erase" aria-pressed="false" title="Delete (X)"><svg viewBox="0 0 30 22" aria-hidden="true" style="height:18px"><path d="M4 15.5 13.5 6l9 9-5.5 5.5H9z" fill="#e5483b"/><path d="M4 15.5 13.5 6l9 9-5.5 5.5H9zM9 10.5l9 9M12 20.5h14" fill="none" stroke="#f3f0e7" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Delete</span><small>right-click</small></button>
   </div>
   <div class="acts">
     <button id="undo" class="ghost" aria-label="Undo"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5 4 10l5 5M4 10h10a5.5 5.5 0 0 1 0 11h-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Undo</span></button>
@@ -2489,6 +2501,15 @@ function gifReady(job, blob) {
   openGifCard(false);
   sfx('ding');
 }
+/* a friend's link: the bridge (or level) code rides after the # */
+function fromLink() {
+  let h = '';
+  try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) { /* not a code */ }
+  if (!/^BB[12]-/.test(h)) return;
+  if (S.gifJob) closeGifCard();
+  if (loadAnyCode(h)) hide('card'); else toast('That link’s code didn’t work');
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* fine */ }
+}
 function closeGifCard() {
   S.gifJob = null;
   hide('gifCard');
@@ -3836,12 +3857,8 @@ function start(data) {
   const ro = new ResizeObserver(() => fit(true));
   ro.observe(stage);
   if (S.save.cid && S.save.custom.some(c => c.id === S.save.cid)) setCustom(S.save.cid, true); else setLevel(S.li, true);
-  let h = '';
-  try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) { /* not a code */ }
-  if (/^BB[12]-/.test(h)) {           // opened from a friend's link
-    if (loadAnyCode(h)) hide('card'); else toast('That link’s code didn’t work');
-    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* fine */ }
-  }
+  fromLink();
+  addEventListener('hashchange', fromLink);   // a friend's link pasted into this tab only changes the #part
   requestAnimationFrame(t => { last = t; frame(t); });
 }
 if (/[?&]debug\b/.test(location.search)) window.__bb = { S, P, LEVELS, setLevel, setCustom, startTest, stopTest, commit, reindex, openPicker, openEditor, showHint, refreshButtons, fit, sx, sy, wx, wy, act, startReplay, setSpeed, setTool, undo, redo, bridgeCode, readBridge, loadAnyCode, selectIn, selectAll, selClear, copySel, pasteClip, placeFloat, floatTo, flipSel, deleteSel, trySel, probeAt, worldOf, closeGifCard };

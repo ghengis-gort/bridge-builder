@@ -4,7 +4,7 @@ A side-view bridge building physics game that runs in the browser, in the spirit
 
 ## Play
 
-**Play online:** https://ghengis-gort.github.io/math/bridge-builder/ (on Gort Arcade)
+**Play online:** https://ghengis-gort.github.io/math/bridge-builder/ (on Gort Arcade; the joystick button at the top left goes back to the arcade)
 
 Or download `index.html` and open it in Chrome. It's one self-contained file with nothing to install.
 
@@ -84,7 +84,7 @@ Open the level menu and press **Make a level**. Set the gap, the height of each 
 
 **Share code** copies a code like `BB1-eyJ…`. A friend pastes it into **Load** in their level menu to play your level.
 
-Bridge codes start with `BB2-` and go in the same **Load** box. They carry the level (even one you made) and the bridge on it. On the website, **Share bridge** copies a link instead, with the code after the `#`.
+Bridge codes start with `BB2-` and go in the same **Load** box. They carry the level (even one you made) and the bridge on it. On the website, **Share bridge** copies a link instead, with the code after the `#`. Opening the link loads the bridge, even in a tab that already has the game open.
 
 ## Materials and vehicles
 
