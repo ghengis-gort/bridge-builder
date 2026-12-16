@@ -140,6 +140,7 @@ a.go,a.ghost{text-decoration:none;color:#1b1c1f}
 #levels .w-pine::before{background:#4c8a58;box-shadow:inset 0 -5px #2c5d3c}
 #levels .w-snow::before{background:#f5f9fc;box-shadow:inset 0 -5px #9cb2c6}
 #levels .w-sandbox::before{background:var(--sign);box-shadow:none}
+#levels .w-daily::before{background:#ffc52e;box-shadow:inset 0 -5px #c9961c}
 .lv{display:flex;align-items:center;gap:14px;min-height:68px;padding:10px 14px;text-align:left;background:var(--bar2);border:1px solid var(--line);border-radius:12px}
 .lv .n{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:8px;background:var(--sign);color:#1b1c1f;font-weight:800;font-size:18px}
 .lv b{display:block;font-size:17px}
@@ -289,6 +290,7 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--bar2);border
     <button id="test" class="go"><svg class="playi" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 3l12 7-12 7z" fill="currentColor"/></svg><svg class="stopi" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="4" y="4" width="12" height="12" rx="2" fill="currentColor"/></svg><span id="testLabel">Test</span></button>
   </div>
 </footer>
+<script src="/math/kit/kit.js"></script>
 <script>
 /* Bridge Builder physics.
    XPBD "small steps" solver: pin-jointed beams with real axial forces,
@@ -1118,7 +1120,7 @@ const S = {
   save: { li: 0, cid: null, done: {}, stars: {}, designs: {}, custom: [], sound: true, mirror: false },
   parts: [], shake: 0, endAt: 0, shown: false, snap: null, pop: null, cpFlash: [],
   v: { s: 30, ox: 0, oy: 0, w: 1, h: 1, dpr: 1 }, base: null, scene: null, night: false,
-  ptrs: new Map(), gesture: null, edit: null
+  ptrs: new Map(), gesture: null, edit: null, daily: false
 };
 
 /* ---------- small helpers ---------- */
@@ -1773,7 +1775,7 @@ function loadLevel(L, card = true) {
   reindex();
   fit();
   writeSave();
-  $('lvlNo').textContent = L.custom ? 'Yours' : 'Level ' + (S.li + 1);
+  $('lvlNo').textContent = L.custom ? 'Yours' : L.daily ? 'Daily' : 'Level ' + (S.li + 1);
   $('lvlName').textContent = L.name;
   refreshBudget();
   refreshButtons();
@@ -1782,19 +1784,72 @@ function loadLevel(L, card = true) {
 }
 function setLevel(i, card = true) {
   S.li = clamp(i | 0, 0, LEVELS.length - 1);
-  S.cid = null; S.save.li = S.li; S.save.cid = null;
+  S.cid = null; S.daily = false; S.save.li = S.li; S.save.cid = null;
   loadLevel(LEVELS[S.li], card);
 }
 function setCustom(id, card = true) {
   const c = S.save.custom.find(q => q.id === id);
   if (!c) { setLevel(S.li, card); return; }
-  S.cid = id; S.save.cid = id;
+  S.cid = id; S.save.cid = id; S.daily = false;
   loadLevel(compileLevel(c.p, id), card);
 }
+/* ---------- the daily bridge: a level made from today's date, the same for everyone, cheapest bridge wins ---------- */
+const KIT = window.Kit && window.Kit.ach ? window.Kit : null;
+function today() {
+  if (KIT) return KIT.daily('bridge-builder');
+  const d = new Date(), date = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  return { date, label: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), seed: seedOf('bridge-builder:' + date) };
+}
+function dailyLevel() {
+  const D = today(), r = rng(D.seed), pick = a => a[Math.floor(r() * a.length)];
+  const kind = pick(['truss', 'truss', 'deep', 'pillar', 'towers', 'hill']);
+  let gap = 10, lh = 0, rh = 0, depth = 6, veh = ['car'], anchors = [], pillars = [], towers = [];
+  if (kind === 'truss') { gap = pick([8, 10, 12]); veh = gap > 10 ? ['car'] : pick([['car'], ['truck'], ['car', 'truck']]); anchors = [[-gap / 2, -4], [gap / 2, -4]]; }
+  else if (kind === 'deep') { gap = pick([8, 10]); depth = 8; veh = pick([['truck'], ['dump']]); anchors = [[-gap / 2, -4], [gap / 2, -4], [-gap / 2, -6], [gap / 2, -6]]; }
+  else if (kind === 'pillar') { gap = pick([14, 18]); veh = gap < 16 ? pick([['car'], ['car', 'bus']]) : ['car']; pillars = [[0, -3]]; anchors = [[-gap / 2, -4], [gap / 2, -4]]; }
+  else if (kind === 'towers') { gap = pick([16, 18, 20]); depth = 7; towers = [[-gap / 2 - 1, 6], [gap / 2 + 1, 6]]; }
+  else { gap = pick([10, 12]); lh = -1; rh = 1; anchors = [[-gap / 2, -3], [gap / 2, -1]]; }
+  const world = pick([null, 'pine', 'snow']);
+  const L = compileLevel(cleanParams({ name: 'Daily bridge, ' + D.label, gap, lh, rh, depth, budget: null, veh, anchors, pillars, towers, world }), 'daily-' + D.date);
+  L.custom = false; L.daily = true;
+  L.hint = 'A new bridge every day, the same for everyone. Get ' + whoText(L.vehicles).toLowerCase() + ' across for as little money as you can, then share your price with friends.';
+  return L;
+}
+function setDaily(card = true) {
+  S.cid = null; S.daily = true;
+  loadLevel(dailyLevel(), card);
+}
+const ACHS = [
+  { id: 'first', name: 'Open for traffic', desc: 'Get a vehicle across a level.' },
+  { id: 'three', name: 'Three stars', desc: 'Get all three stars on a level.' },
+  { id: 'eight', name: 'Bridge engineer', desc: 'Clear 8 levels.' },
+  { id: 'all', name: 'Master builder', desc: 'Clear all 15 levels.' },
+  { id: 'allstars', name: 'Perfectionist', desc: 'Get every star on every level.' },
+  { id: 'ship', name: 'Make way', desc: 'Let a ship through and still get across.' },
+  { id: 'jump', name: 'Airtime', desc: 'Clear Jump!' },
+  { id: 'cables', name: 'Hanging on', desc: 'Clear The Big Gap.' },
+  { id: 'convoy', name: 'Rush hour', desc: 'Clear Convoy.' },
+  { id: 'collapse', name: 'Back to the drawing board', desc: 'Watch a bridge fall down.' },
+  { id: 'editor', name: 'Level designer', desc: 'Make a level of your own.' },
+  { id: 'gif', name: 'Instant replay', desc: 'Make a GIF of a test.' },
+  { id: 'daily', name: 'Daily builder', desc: 'Get across the daily bridge.' }
+];
+if (KIT) KIT.ach.setup('bridge-builder', ACHS);
+function ach(id) {
+  if (!KIT) return;
+  KIT.muted = !S.sound || !!KIT.load('gortArcade.muted', false);
+  KIT.ach.earn(id);
+}
+function shareDaily() {
+  if (!KIT) return;
+  const b = KIT.daily('bridge-builder').best();
+  KIT.daily('bridge-builder').share('Bridge Builder daily bridge: ' + (b ? b.text.charAt(0).toLowerCase() + b.text.slice(1) : '') + '.').then(r => toast(r === 'copied' ? 'Copied. Paste it to your friends.' : r === 'shared' ? 'Shared' : 'Couldn’t copy it here'));
+}
+
 /* ---------- stars: get across, nothing snaps, come in under the challenge price ---------- */
 const STAR = { clear: 1, safe: 2, cheap: 4 };
 function goalsOf(L) {
-  if (L.budget === Infinity && !L.custom) return [];          // the sandbox has no goals
+  if (L.budget === Infinity && !L.custom && !L.daily) return [];          // the sandbox has no goals
   const list = L.vehicles || ['car'], g = [['clear', 'Get ' + (list.length > 1 ? 'every vehicle' : 'the ' + vehName(list[0]).toLowerCase()) + ' across' + (L.budget === Infinity ? '' : ' under budget')], ['safe', 'Don’t let a single beam snap']];
   if (L.par != null && L.budget !== Infinity) g.push(['cheap', 'Spend ' + money(L.par) + ' or less']);
   return g;
@@ -1806,12 +1861,12 @@ function starText(L, have) {
 }
 function showHint() {
   const L = S.L, best = S.save.done[L.id];
-  $('cardNo').textContent = L.custom ? 'A level you made' : (L.budget === Infinity ? 'Free build' : WORLDS[worldOf(L)].name) + ' · Level ' + (S.li + 1) + ' of ' + LEVELS.length;
+  $('cardNo').textContent = L.custom ? 'A level you made' : L.daily ? 'Daily bridge · the same for everyone today' : (L.budget === Infinity ? 'Free build' : WORLDS[worldOf(L)].name) + ' · Level ' + (S.li + 1) + ' of ' + LEVELS.length;
   $('cardTitle').textContent = L.name;
   $('cardHint').textContent = L.hint;
   $('cardBudget').textContent = L.budget === Infinity ? 'No limit' : money(L.budget);
   $('cardVeh').textContent = (L.vehicles || ['car']).map(vehName).join(' + ') + (L.boat ? ' + ship' : '');
-  $('cardBest').textContent = best != null ? 'Cleared for ' + money(best) : 'Not cleared yet';
+  $('cardBest').textContent = L.daily ? (best != null ? 'Your cheapest today: ' + money(best) : 'Not built yet today') : best != null ? 'Cleared for ' + money(best) : 'Not cleared yet';
   const ul = $('cardGoals'), have = starsOf(L.id), goals = goalsOf(L);
   ul.textContent = '';
   for (const [k, text] of goals) {
@@ -1849,6 +1904,9 @@ function openPicker() {
   closePop();
   const list = $('levels'), mine = $('mine');
   list.textContent = ''; mine.textContent = '';
+  { const dl = dailyLevel(), db = S.save.done[dl.id], h = document.createElement('h3');
+    h.className = 'world w-daily'; h.textContent = 'Daily bridge'; list.append(h);
+    list.append(levelButton(dl.name, db != null ? 'Your cheapest today: ' + money(db) : 'New today. Cheapest bridge wins', '★', (S.daily ? 'cur' : '') + (db != null ? ' done' : ''), { daily: '1' }, '')); }
   let lastW = null;
   LEVELS.forEach((L, i) => {
     const w = L.budget === Infinity ? 'sandbox' : worldOf(L);
@@ -1860,7 +1918,7 @@ function openPicker() {
     }
     const best = S.save.done[L.id];
     const sub = best != null ? 'Cleared for ' + money(best) : L.budget === Infinity ? 'Free build' : 'Budget ' + money(L.budget);
-    list.append(levelButton(L.name, sub, String(i + 1), (i === S.li && !S.cid ? 'cur' : '') + (best != null ? ' done' : ''), { i }, starText(L, starsOf(L.id))));
+    list.append(levelButton(L.name, sub, String(i + 1), (i === S.li && !S.cid && !S.daily ? 'cur' : '') + (best != null ? ' done' : ''), { i }, starText(L, starsOf(L.id))));
   });
   if (!S.save.custom.length) {
     const p = document.createElement('p'); p.className = 'none';
@@ -1933,6 +1991,7 @@ function editorPlay() {
   if (!id) {
     id = 'c' + Date.now().toString(36);
     S.save.custom.push({ id, p });
+    ach('editor');
   } else {
     const c = S.save.custom.find(q => q.id === id);
     const before = JSON.stringify(compileLevel(c.p, id).anchors);
@@ -2137,10 +2196,19 @@ function showResult() {
     const prev = S.save.done[L.id], better = prev == null || cost < prev;
     if (better) S.save.done[L.id] = cost;
     writeSave();
+    ach('first');
+    if (goals.length === 3 && ((had | got) & 7) === 7) ach('three');
+    { const real = LEVELS.filter(q => q.budget !== Infinity), cleared = real.filter(q => S.save.done[q.id] != null).length;
+      if (cleared >= 8) ach('eight'); if (cleared >= real.length) ach('all');
+      if (real.every(q => (starsOf(q.id) & 7) === 7)) ach('allstars'); }
+    if (L.boat) ach('ship');
+    if (L.id === 'jump') ach('jump'); else if (L.id === 'gap') ach('cables'); else if (L.id === 'convoy') ach('convoy');
+    if (L.daily) { ach('daily'); if (KIT) KIT.daily('bridge-builder').save({ score: Math.round(cost), text: 'Built it for ' + money(cost), lower: true }); }
     title = 'It holds!';
     text = L.budget === Infinity
       ? who + ' made it across. Total cost ' + money(cost) + '.'
       : who + ' made it across for ' + money(cost) + ' of your ' + money(L.budget) + ' budget.' + (better && prev != null ? ' New best!' : '');
+    if (L.daily) text = who + ' made it across for ' + money(cost) + '.' + (better && prev != null ? ' That\u2019s your cheapest today!' : prev != null && !better ? ' Your cheapest today is ' + money(prev) + '.' : '') + ' Friends who build it cheaper beat you.';
     const miss = [];
     if (goals.length && !(got & STAR.safe)) miss.push(w.broke === 1 ? 'One beam snapped, so no star for that one' : w.broke + ' beams snapped, so no star for that one');
     if (goals.some(q => q[0] === 'cheap') && !(got & STAR.cheap)) miss.push('Spend ' + money(L.par) + ' or less for the challenge star');
@@ -2153,7 +2221,8 @@ function showResult() {
       stars.append(el);
     });
     stars.setAttribute('aria-label', goals.filter(([k]) => got & STAR[k]).length + ' of ' + goals.length + ' stars');
-    acts = after ? [['build', 'Keep building', 1], ['edit', 'Edit level']]
+    acts = L.daily ? [['build', 'Make it cheaper', 1], ['dshare', 'Share your price'], ['levels', 'All levels']]
+      : after ? [['build', 'Keep building', 1], ['edit', 'Edit level']]
       : S.li < LEVELS.length - 1 ? [['next', 'Next level', 1], ['build', 'Keep building']] : [['levels', 'All levels', 1], ['build', 'Keep building']];
     sfx('win');
   } else if (w.status === 'success') {
@@ -2169,7 +2238,7 @@ function showResult() {
       title = 'Ship hit!';
       text = 'The ship crashed into your bridge. Use hydraulic pistons to swing the middle up out of its way. The dashed outline shows the room it needs.';
     } else if (w.reason === 'splash' && w.broke) {
-      title = 'Collapse!';
+      title = 'Collapse!'; ach('collapse');
       text = 'A ' + w.firstBreak.mat.name.toLowerCase() + ' beam snapped first. Turn on Stress view and watch which beams turn red.';
     } else if (w.reason === 'splash') {
       title = 'Splash!';
@@ -2212,6 +2281,7 @@ function act(k) {
   else if (k === 'replay') startReplay(false);
   else if (k === 'gif') startReplay(true);
   else if (k === 'share') shareBridge();
+  else if (k === 'dshare') shareDaily();
 }
 
 /* ---------- replays ---------- */
@@ -2500,12 +2570,14 @@ function gifReady(job, blob) {
   $('gifShare').hidden = !(gifFile && navigator.canShare && navigator.canShare({ files: [gifFile] }));
   $('gifInfo').textContent = (blob.size / 1048576).toFixed(1) + ' MB. If Download doesn’t work here, right-click the picture (or press and hold it on a phone) to save or copy it.';
   openGifCard(false);
+  ach('gif');
   sfx('ding');
 }
 /* a friend's link: the bridge (or level) code rides after the # */
 function fromLink() {
   let h = '';
   try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) { /* not a code */ }
+  if (h === 'daily') { setDaily(); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* fine */ } return; }
   if (!/^BB[12]-/.test(h)) return;
   if (S.gifJob) closeGifCard();
   if (loadAnyCode(h)) hide('card'); else toast('That link’s code didn’t work');
@@ -3731,7 +3803,8 @@ $('picker').addEventListener('click', e => {
   const t = e.target.closest('button');
   if (e.target.id === 'picker') { hide('picker'); return; }
   if (!t) return;
-  if (t.dataset.i != null) setLevel(+t.dataset.i);
+  if (t.dataset.daily) setDaily();
+  else if (t.dataset.i != null) setLevel(+t.dataset.i);
   else if (t.dataset.c) setCustom(t.dataset.c);
   else if (t.dataset.edit) openEditor(t.dataset.edit);
   else if (t.dataset.del) deleteCustom(t.dataset.del, t);
@@ -3854,6 +3927,8 @@ function start(data) {
   };
   S.sound = S.save.sound;
   S.mirror = S.save.mirror;
+  { const keep = 'daily-' + today().date;
+    for (const k of ['done', 'stars', 'designs']) for (const id of Object.keys(S.save[k])) if (id.startsWith('daily-') && id !== keep) delete S.save[k][id]; }
   S.li = clamp(S.save.li | 0, 0, LEVELS.length - 1);
   const ro = new ResizeObserver(() => fit(true));
   ro.observe(stage);
@@ -3862,7 +3937,7 @@ function start(data) {
   addEventListener('hashchange', fromLink);   // a friend's link pasted into this tab only changes the #part
   requestAnimationFrame(t => { last = t; frame(t); });
 }
-if (/[?&]debug\b/.test(location.search)) window.__bb = { S, P, LEVELS, setLevel, setCustom, startTest, stopTest, commit, reindex, openPicker, openEditor, showHint, refreshButtons, fit, sx, sy, wx, wy, act, startReplay, setSpeed, setTool, undo, redo, bridgeCode, readBridge, loadAnyCode, selectIn, selectAll, selClear, copySel, pasteClip, placeFloat, floatTo, flipSel, deleteSel, trySel, probeAt, worldOf, closeGifCard };
+if (/[?&]debug\b/.test(location.search)) window.__bb = { S, P, LEVELS, setLevel, setCustom, setDaily, dailyLevel, showResult, startTest, stopTest, commit, reindex, openPicker, openEditor, showHint, refreshButtons, fit, sx, sy, wx, wy, act, startReplay, setSpeed, setTool, undo, redo, bridgeCode, readBridge, loadAnyCode, selectIn, selectAll, selClear, copySel, pasteClip, placeFloat, floatTo, flipSel, deleteSel, trySel, probeAt, worldOf, closeGifCard };
 try { window.claude?.hot?.snapshot?.(() => S.save); } catch (e) { /* no hot reload */ }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 })();
